@@ -2,6 +2,10 @@ import { registrar } from './idioma.js';
 
 registrar({
   en: {
+    'Proxies não são permitidas. Todas as cartas do deck precisam ser originais.':
+      'Proxies are not allowed. Every card in the deck must be an original.',
+    'O sistema de brackets do Commander não se aplica ao formato. O que limita o deck é o teto de R$ 500 e a lista de banidas.':
+      'The Commander brackets system does not apply to this format. Decks are limited by the R$ 500 cap and the banned list.',
     'Regras do deck': 'Deck rules',
     'Valem as regras normais do Commander: 100 cartas contando o comandante, sem repetir nenhuma além dos terrenos básicos, só com cores da identidade do comandante e respeitando a lista oficial de banidas.':
       'Normal Commander rules apply: 100 cards including the commander, no repeats other than basic lands, only colors in the commander’s identity, and the official banned list.',
