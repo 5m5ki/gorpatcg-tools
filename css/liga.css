@@ -56,8 +56,8 @@ main #aviso { margin: 0 0 14px; }
 #folha .lugar { width: 46px; padding-left: 0; text-align: left; font: 800 1.45rem/1 Titulo, sans-serif; }
 #folha thead .lugar { font: inherit; font-size: .92rem; }
 #folha .nome { text-align: left; font-weight: 400; }
-#folha .total { padding-right: 0; font-size: 1.6rem; font-weight: 800; }
-#folha thead .total { font-size: .92rem; font-weight: 600; }
+#folha .total { padding-right: 0; font: 800 1.6rem/1.4 Titulo, sans-serif; }
+#folha thead .total { font: inherit; font-size: .92rem; font-weight: 600; }
 #folha .menor { color: var(--cinza); }
 #folha .pontos .lugar { width: 58px; padding-left: 14px; }
 #folha .dentro > * { background: rgb(255 201 74 / .1); }
