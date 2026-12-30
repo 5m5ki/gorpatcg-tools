@@ -1,0 +1,120 @@
+main > [role=tablist] { grid-column: 1 / -1; }
+.tabela { grid-column: 2; grid-row: 2; min-width: 0; }
+.editor { grid-row: 2; }
+[role=tab] { white-space: normal; line-height: 1.15; }
+.nota { margin: -10px 0 0; color: var(--apoio); }
+.acoes { padding: 16px 20px 20px; }
+.placares { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.placares legend { padding: 0; margin-bottom: 8px; color: var(--apoio); }
+.placares label { display: grid; grid-template-columns: minmax(0, 1fr) 110px; align-items: center; gap: 10px; color: var(--tinta); }
+.placares select { margin: 0; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.etapa { padding: 0 20px 14px; }
+
+#folha {
+  --azul: #1f4fe0;
+  --preto: #0e1116;
+  --cinza: #566070;
+  --risco: #d5dbe3;
+  padding: 36px clamp(16px, 3vw, 44px) 40px;
+  background: #f4f6f9;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  color: var(--preto);
+  font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 32px; margin-bottom: 24px; }
+.titulo h2 { font: 800 clamp(2rem, 4vw, 3.4rem)/1 Archivo, sans-serif; font-stretch: 110%; letter-spacing: -.02em; }
+.titulo .logo { max-width: 200px; max-height: 64px; }
+.titulo .contraste { padding: 8px 12px; border-radius: 6px; background: var(--preto); }
+.titulo p { margin: 0 0 0 auto; color: var(--cinza); }
+
+.rolar { overflow-x: auto; }
+#folha table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+#folha th, #folha td { padding: 9px 10px; border-bottom: 1px solid var(--risco); text-align: right; }
+#folha thead th { padding-bottom: 12px; border-bottom: 2px solid var(--preto); font-size: .92rem; font-weight: 600; color: var(--cinza); vertical-align: bottom; }
+#folha .lugar { width: 46px; padding-left: 0; text-align: left; font: 800 1.45rem/1 Archivo, sans-serif; }
+#folha thead .lugar { font: inherit; font-size: .92rem; }
+#folha .nome { text-align: left; font-weight: 400; }
+#folha .total { padding-right: 0; font-size: 1.6rem; font-weight: 800; }
+#folha thead .total { font-size: .92rem; font-weight: 600; }
+#folha .menor { color: var(--cinza); }
+#folha .dentro .lugar { color: var(--azul); }
+#folha .corte > * { border-bottom: 2px solid var(--azul); }
+
+.pessoa { display: flex; align-items: center; gap: 14px; }
+.pessoa b { display: block; font-size: 1.15rem; font-weight: 700; }
+.pessoa small { display: block; font-size: .95rem; color: var(--cinza); }
+.pessoa .campanha { display: none; }
+.recorte { position: relative; flex: none; width: 88px; height: 48px; overflow: hidden; border-radius: 4px; background: var(--risco); }
+.recorte img { position: absolute; max-width: none; }
+
+#folha .grade td.jogo { min-width: 54px; height: 64px; padding: 0 4px; border: solid #f4f6f9; border-width: 0 2px 2px 0; text-align: center; font-size: 1.2rem; }
+#folha .grade thead th { border-bottom: 0; }
+#folha .grade thead .contra { text-align: center; }
+#folha .grade .vitoria { font-weight: 800; }
+.vitoria { background: #cfe0ff; color: #0b2c8a; }
+.empate { background: #e3e7ed; color: #3a4454; }
+.derrota { background: #fff; color: var(--cinza); }
+.aberto { background: #ebeff5; color: var(--cinza); }
+.diagonal { background: var(--preto); }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 18px 0 0; padding: 0; list-style: none; color: var(--cinza); }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 20px; height: 20px; border: 1px solid #b6c0ce; }
+
+.individual { display: none; }
+.fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); margin-bottom: 18px; }
+.fichas button { min-width: 0; padding: 0; border: 0; border-radius: 0; background: #e3e8f0; color: var(--preto); font-family: inherit; }
+.fichas [aria-pressed=true] { background: var(--preto); color: #fff; }
+.resumo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.resumo > strong { font-size: 2.4rem; line-height: 1; font-weight: 800; color: var(--azul); }
+.resumo .campanha { display: block; }
+.jogos-de { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.jogos-de li { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 6px 16px; border-radius: 4px; }
+.jogos-de b { display: block; font-size: 1.05rem; }
+.jogos-de strong { font-size: 1.5rem; font-weight: 800; }
+
+.ganho { display: block; width: 52px; margin: 0 auto; padding: 8px 0; border-radius: 4px; text-align: center; font-size: 1.15rem; font-weight: 700; }
+#folha .etapas td { padding: 6px 4px; }
+#folha .etapas td.lugar { padding-left: 0; }
+#folha .etapas .contra { text-align: center; }
+#folha .etapas thead th { border-bottom-width: 1px; }
+#folha .etapas .nome b { font-size: 1.1rem; }
+#folha .etapas .soma { width: 28%; padding: 6px 0 6px 20px; }
+#folha .etapas thead .soma { text-align: left; }
+.medidor { display: flex; align-items: center; gap: 14px; }
+.medidor b { width: 2.2ch; font-size: 1.5rem; font-weight: 800; text-align: right; }
+.medidor span { flex: 1; }
+.medidor i { display: block; height: 10px; background: var(--preto); }
+
+@media (max-width: 1200px) {
+  #folha .etapas .soma { width: auto; }
+  .medidor span { display: none; }
+}
+
+@media (max-width: 900px) {
+  .tabela, .editor { grid-column: 1; grid-row: auto; }
+  main { gap: 16px; }
+}
+
+@media (max-width: 640px) {
+  #folha { margin: 0 -16px; padding: 24px 16px; border-width: 1px 0; border-radius: 0; }
+  .titulo { display: grid; justify-items: start; margin-bottom: 18px; }
+  .titulo p { margin: 0; }
+  .pontos .so-largo { display: none; }
+  .pessoa .campanha { display: inline; white-space: nowrap; }
+  .pessoa { gap: 12px; }
+  .pontos .recorte { width: 60px; height: 44px; }
+  #folha .pontos .lugar { width: 34px; }
+  .completa, .legenda { display: none; }
+  .individual { display: block; }
+  .ganho { width: 40px; }
+  #folha .etapas .lugar { width: 30px; font-size: 1.2rem; }
+  #folha .etapas thead .lugar { font-size: .92rem; }
+  #folha .etapas .nome { position: sticky; left: 0; background: #f4f6f9; }
+  #folha .etapas .soma { position: sticky; right: 0; padding-left: 8px; background: #f4f6f9; }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t>Tabelas · Cimitarra Astral</title>
+  <meta name="description" content="Monte tabelas de classificação, todos contra todos e temporada para torneios de Magic, Pokémon, Yu-Gi-Oh! e One Piece.">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/tabelas.css">
+  <script type="module" src="js/topo.js"></script>
+  <script type="module" src="js/tabelas.js"></script>
+</head>
+<body>
+  <header class="topo"></header>
+
+  <div class="barra">
+    <div class="centro">
+      <h1 data-t>Tabelas</h1>
+      <button id="baixar" class="principal" type="button" data-t>Exportar PNG</button>
+    </div>
+  </div>
+
+  <main>
+    <div role="tablist" data-t-rotulo aria-label="Tipo de tabela">
+      <button role="tab" id="aba-pontos" data-tipo="pontos" aria-controls="painel-editor" type="button" data-t>Pontos</button>
+      <button role="tab" id="aba-todos" data-tipo="todos" aria-controls="painel-editor" type="button" data-t>Todos contra todos</button>
+      <button role="tab" id="aba-temporada" data-tipo="temporada" aria-controls="painel-editor" type="button" data-t>Temporada</button>
+    </div>
+
+    <section class="tabela" data-t-rotulo aria-label="Tabelas">
+      <div id="folha"></div>
+      <p id="aviso" role="status"></p>
+    </section>
+
+    <section class="editor" data-t-rotulo aria-label="Editor">
+      <div id="painel-editor" role="tabpanel">
+        <fieldset class="jogos">
+          <legend data-t>Jogo</legend>
+          <label><input type="radio" name="jogo" value="magic">Magic</label>
+          <label><input type="radio" name="jogo" value="pokemon">Pokémon</label>
+          <label><input type="radio" name="jogo" value="yugioh">Yu-Gi-Oh!</label>
+          <label><input type="radio" name="jogo" value="onepiece">One Piece</label>
+        </fieldset>
+
+        <div class="campos">
+          <label class="largo"><span data-t>Título</span><input data-campo="titulo" maxlength="60"></label>
+          <label class="largo"><span data-t>Detalhe</span><input data-campo="detalhe" maxlength="90" data-t-placeholder placeholder="Formato, rodada, local"></label>
+          <label data-so="pontos"><span data-t>Classificam</span><input data-campo="corte" type="number" min="0" max="64" inputmode="numeric"></label>
+          <label class="largo" data-so="temporada"><span data-t>Pontos por colocação</span><input data-campo="premios" placeholder="10, 7, 5, 5, 3"></label>
+          <p class="largo nota" data-so="temporada" data-t>O último valor vale para as colocações seguintes.</p>
+          <div class="largo linha">
+            <label class="botao"><span data-t>Enviar logo da loja</span><input id="logo" type="file" accept="image/*"></label>
+            <button id="tirar-logo" class="discreto" type="button" data-t hidden>Remover logo</button>
+          </div>
+        </div>
+
+        <details class="colar" data-so="pontos todos">
+          <summary data-t>Colar jogadores</summary>
+          <label><span id="formato-colar"></span>
+            <textarea id="colar" rows="5"></textarea>
+          </label>
+          <button id="aplicar" type="button" data-t>Substituir jogadores</button>
+        </details>
+
+        <div id="itens"></div>
+        <div class="linha acoes">
+          <button id="adicionar" type="button"></button>
+          <button id="limpar" class="discreto" type="button" data-t>Começar do zero</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer></footer>
+</body>
+</html>

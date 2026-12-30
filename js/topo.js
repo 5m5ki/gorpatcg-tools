@@ -2,6 +2,7 @@ import { idioma, registrar, trocar } from './idioma.js';
 
 const SECOES = [
   ['top8.html', 'Top 8'],
+  ['tabelas.html', 'Tabelas'],
   ['leaderboard.html', 'Leaderboard', true],
   ['historico.html', 'Histórico', true],
 ];
@@ -44,6 +45,8 @@ registrar({
       'Magic, Pokémon, Yu-Gi-Oh! and One Piece. Fill in the results and export the image as PNG.',
     'Gerador de Top 8': 'Top 8 generator',
     'Painéis com a arte das cartas para post, story e transmissão.': 'Panels with card art for posts, stories and streams.',
+    'Classificação por pontos, todos contra todos e temporada, prontas para postar.':
+      'Points standings, round robin and season tables, ready to post.',
     'Classificação, rodadas e metagame do torneio.': 'Standings, rounds and metagame for your tournament.',
     'Ranking dos jogadores ao longo da temporada.': 'Player ranking across the season.',
     'Torneios que já aconteceram e os que estão em andamento.': 'Past tournaments and the ones in progress.',
