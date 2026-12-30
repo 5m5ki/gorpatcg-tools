@@ -64,7 +64,6 @@ registrar({
 });
 
 const CHAVE = 'tabelas';
-const FONTE = 'Archivo, "Helvetica Neue", Arial, sans-serif';
 const PLACARES = ['2–0', '2–1', '1–0', '1–1', '0–0', '0–1', '1–2', '0–2'];
 const TONS = [['#1f4fe0', '#ffffff'], ['#8fb0ff', '#0b1f5c'], ['#cfe0ff', '#0b2c8a'], ['#e6ecf6', '#3a4454']];
 const CORES = {
@@ -592,7 +591,7 @@ $('#limpar').addEventListener('click', () => {
 function escrever(ctx, texto, x, y, larg, tam, { peso = 400, largura = '', cor, lado = 'left' } = {}) {
   let frase = String(texto);
   const min = tam * 0.65;
-  const fonte = () => { ctx.font = `${peso} ${largura} ${tam}px ${FONTE}`; };
+  const fonte = () => { ctx.font = `${peso} ${largura} ${tam}px ${peso >= 700 ? 'Titulo' : 'Texto'}, sans-serif`; };
   fonte();
   while (ctx.measureText(frase).width > larg && tam > min) {
     tam -= 1;
@@ -778,7 +777,7 @@ $('#baixar').addEventListener('click', async () => {
     return;
   }
   const { tipo } = est;
-  await Promise.all(['400', '600', '700 semi-condensed', '800', '800 semi-expanded'].map(f => document.fonts.load(`${f} 20px Archivo`, 'Aãő')));
+  await Promise.all(['400 20px Texto', '600 20px Texto', '700 20px Titulo', '800 20px Titulo'].map(f => document.fonts.load(f, 'Aãő')));
   await esperarArte(localStorage.getItem('logo'));
   if (tipo === 'pontos') await esperarArte(classificar()[0].arte);
   const canvas = el('canvas', { width: 1080, height: 1350 });

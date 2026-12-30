@@ -9,17 +9,27 @@
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/tabelas.css">
   <script type="module" src="js/topo.js"></script>
-  <script type="module" src="js/tabelas.js"></script>
 </head>
 <body>
-  <header class="topo"></header>
+  <header class="topo">
+    <p class="marca">Cimitarra Astral</p>
+  </header>
 
-  <div class="barra">
-    <div class="centro">
-      <h1 data-t>Tabelas</h1>
+  <main class="espera">
+    <p class="selo" data-t>Em desenvolvimento</p>
+    <h1 data-t>Tabelas</h1>
+    <p class="chamada" data-t>Classificação por pontos, todos contra todos e temporada, prontas para postar.</p>
+    <a href="top8.html" data-t>Ir para o gerador de Top 8</a>
+  </main>
+
+  <!-- página pronta, fora do ar até ser liberada: tirar o template e o main acima -->
+  <template>
+  <header class="topo">
+    <h1 data-t>Tabelas</h1>
+    <div class="exportar">
       <button id="baixar" class="principal" type="button" data-t>Exportar PNG</button>
     </div>
-  </div>
+  </header>
 
   <main>
     <div role="tablist" data-t-rotulo aria-label="Tipo de tabela">
@@ -71,6 +81,8 @@
       </div>
     </section>
   </main>
+  <script type="module" src="js/tabelas.js"></script>
+  </template>
 
   <footer></footer>
 </body>

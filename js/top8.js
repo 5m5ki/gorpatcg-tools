@@ -624,4 +624,4 @@ preencherOpcoes();
 preencherCampos();
 escolha.showModal();
 est.lista.forEach(j => imagem(j.arte, redesenhar));
-Promise.all([400, 500, 700, 800].map(p => document.fonts.load(`${p} 20px Archivo`, 'Aãő'))).finally(redesenhar);
+Promise.all(['500 20px Texto', '400 20px Texto', '700 20px Titulo', '800 20px Titulo'].map(f => document.fonts.load(f, 'Aãő'))).finally(redesenhar);

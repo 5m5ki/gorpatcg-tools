@@ -264,7 +264,7 @@ const onepiece = {
     ['Enel', 'OP05-098'],
     ['Lucci', 'OP07-079'],
     ['Teach', 'OP09-081'],
-    ['Sabo', 'OP05-001'],
+    ['Rocks', 'OP17-039'],
   ] },
   ...listaLocal('dados/onepiece.json', d => d.cartas.map(([nome, img, detalhe]) => {
     const url = espelho(`https://optcgapi.com/media/static/Card_Images/${img}`);

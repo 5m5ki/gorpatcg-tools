@@ -1,27 +1,16 @@
 import { idioma, registrar, trocar } from './idioma.js';
 
-const SECOES = [
-  ['top8.html', 'Top 8'],
-  ['tabelas.html', 'Tabelas'],
-  ['leaderboard.html', 'Leaderboard', true],
-  ['historico.html', 'Histórico', true],
-];
-
-const pagina = location.pathname.split('/').pop() || 'index.html';
 const topo = document.querySelector('.topo');
 
-topo.innerHTML = `
-  <div class="centro">
-    <a class="marca" href="./"><img src="icone.svg" alt="" width="30" height="30">Cimitarra Astral</a>
-    <nav class="secoes" aria-label="Seções" data-t-rotulo>
-      ${SECOES.map(([href, nome, parada]) => `<a href="${href}"${href === pagina ? ' aria-current="page"' : ''}${
-        parada ? ' class="parada"' : ''} data-t>${nome}</a>`).join('')}
-    </nav>
-    <div class="idiomas" role="group" aria-label="Idioma" data-t-rotulo>
-      <button type="button" lang="pt-BR" value="pt" aria-label="Português">PT</button>
-      <button type="button" lang="en" value="en" aria-label="English">EN</button>
-    </div>
-  </div>`;
+topo.insertAdjacentHTML('afterbegin', `
+  <a class="casa" href="./" aria-label="Página inicial" data-t-rotulo>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3 2.5 11.2l1.3 1.5L5 11.7V20a1 1 0 0 0 1 1h4.2v-6h3.6v6H18a1 1 0 0 0 1-1v-8.3l1.2 1 1.3-1.5z"/></svg>
+  </a>`);
+topo.insertAdjacentHTML('beforeend', `
+  <div class="idiomas" role="group" aria-label="Idioma" data-t-rotulo>
+    <button type="button" lang="pt-BR" value="pt" aria-label="Português" title="Português"><img src="img/br.svg" alt="" width="30" height="21"></button>
+    <button type="button" lang="en" value="en" aria-label="English" title="English"><img src="img/us.svg" alt="" width="30" height="21"></button>
+  </div>`);
 
 document.querySelector('footer').innerHTML = `<span data-t>Imagens das cartas:</span>
   <a href="https://scryfall.com">Scryfall</a>, <a href="https://pokemontcg.io">Pokémon TCG API</a>, <a href="https://ygoprodeck.com">YGOPRODeck</a>, <a href="https://optcgapi.com">OPTCG API</a>`;
@@ -36,7 +25,7 @@ registrar({
   en: {
     Tabelas: 'Tables',
     Histórico: 'History',
-    Seções: 'Sections',
+    'Página inicial': 'Home',
     Idioma: 'Language',
     'Em desenvolvimento': 'In development',
     'Histórico · Cimitarra Astral': 'History · Cimitarra Astral',

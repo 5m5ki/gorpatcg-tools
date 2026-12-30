@@ -79,13 +79,13 @@ function corNaFaixa({ cor, tema }) {
   return (a + 0.05) / (b + 0.05) >= 4.5 ? tema.fundo : textoSobre(cor);
 }
 
-// larguras da Archivo
+// Titulo e Texto são definidas em css/estilo.css
 const ESTREITA = 'condensed';
 const MEDIA = 'semi-condensed';
 const NORMAL = 'normal';
 const LARGA = 'semi-expanded';
 
-const fonte = (tam, peso, largura) => `${peso} ${largura} ${tam}px Archivo, sans-serif`;
+const fonte = (tam, peso, largura) => `${peso} ${largura} ${tam}px ${peso >= 700 ? 'Titulo' : 'Texto'}, sans-serif`;
 
 function escrever(ctx, texto, x, y, larg, tam, { cor, peso = 400, largura = NORMAL, lado = 'left' }) {
   if (!texto) return 0;
