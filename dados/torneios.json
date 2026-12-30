@@ -174,6 +174,93 @@
       ],
       "placares": {},
       "planilha": "https://docs.google.com/spreadsheets/d/1ulHSjvbLLRf6VG1LvG9wR4wYL-KAn2OqZBe6M6fKev8/edit"
+    },
+    {
+      "id": "ygngenum",
+      "nome": "Genesys #1",
+      "jogo": "yugioh",
+      "formato": "Genesys",
+      "local": "",
+      "inicio": "",
+      "fim": "",
+      "rodada": "3",
+      "rodadas": "3",
+      "link": "",
+      "challonge": "",
+      "tipo": "suico",
+      "pontos": [3, 0, 0],
+      "corte": 0,
+      "premios": "",
+      "jogadores": [
+        {
+          "id": "elisonhk",
+          "nome": "Elison",
+          "deck": "Blue-Eyes",
+          "carta": "Blue-Eyes White Dragon",
+          "v": 2,
+          "e": 0,
+          "d": 1,
+          "extra": 0,
+          "desempate": 55.6
+        },
+        {
+          "id": "ferpaqwz",
+          "nome": "Ferpa",
+          "deck": "Blue-Eyes",
+          "carta": "Blue-Eyes White Dragon",
+          "v": 1,
+          "e": 0,
+          "d": 2,
+          "extra": 0,
+          "desempate": 44.4
+        },
+        {
+          "id": "juliobnt",
+          "nome": "Julio",
+          "deck": "Blue-Eyes",
+          "carta": "Blue-Eyes White Dragon",
+          "v": 1,
+          "e": 0,
+          "d": 2,
+          "extra": 0,
+          "desempate": 55.6
+        },
+        {
+          "id": "gianxrtp",
+          "nome": "Gian",
+          "deck": "Toon",
+          "carta": "Toon Dark Magician Girl",
+          "v": 0,
+          "e": 0,
+          "d": 3,
+          "extra": 0,
+          "desempate": 44.4
+        },
+        {
+          "id": "mateusvd",
+          "nome": "Mateus",
+          "deck": "Sky Striker",
+          "carta": "Sky Striker Ace - Raye",
+          "v": 3,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": 55.6
+        },
+        {
+          "id": "brucelmk",
+          "nome": "Bruce",
+          "deck": "Branded Dracotail",
+          "carta": "Mirrorjade the Iceblade Dragon",
+          "v": 2,
+          "e": 0,
+          "d": 1,
+          "extra": 0,
+          "desempate": 44.4
+        }
+      ],
+      "placares": {},
+      "planilha": "https://docs.google.com/spreadsheets/d/1WAHwYmA5dJrOB1r9HCtm40pefdby0_q-lvCltOTDJzI/edit"
     }
   ],
   "torneios": []

@@ -40,6 +40,8 @@ registrar({
       'Points standings, round robin and season tables, ready to post.',
     'Classificação, rodadas e metagame do torneio.': 'Standings, rounds and metagame for your tournament.',
     'Torneios que já aconteceram e os que estão em andamento.': 'Past tournaments and the ones in progress.',
+    'Verificador de deck': 'Deck checker',
+    'Confere se um deck de Yu-Gi-Oh! fecha nos 100 pontos do Genesys.': 'Checks whether a Yu-Gi-Oh! deck fits the 100 points of Genesys.',
     'Ir para o gerador de Top 8': 'Go to the Top 8 generator',
     'Imagens das cartas:': 'Card images:',
   },

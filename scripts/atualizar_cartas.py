@@ -84,6 +84,8 @@ def genesys():
             continue
         tipo = 'L' if c['frameType'] == 'link' else 'P' if 'pendulum' in c['frameType'] else ''
         nome = chave(c['name'])
+        if nome == '_':
+            continue
         vale = chave(info.get('treated_as', c['name']))
         linhas[nome] = f'{nome},{tipo},{vale if vale != nome else ""}'
     (DADOS / 'genesys.csv').write_text('\n'.join(['carta,tipo,nome', *sorted(linhas.values())]) + '\n', encoding='utf-8')

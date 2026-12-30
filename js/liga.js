@@ -1,6 +1,6 @@
-import { apurar, carregar, classificar, lerPlanilha, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
+import { apurar, apurarSuico, carregar, classificar, lerPlanilha, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
-import { local, registrar, t } from './idioma.js';
+import { idioma, local, registrar, t } from './idioma.js';
 import { imagem } from './painel.js';
 import { gravar, letra } from './planilha.js';
 import { ligarSorteio } from './sorteio.js';
@@ -25,6 +25,16 @@ registrar({
     'faltam {n} partidas': '{n} games to go',
     'falta 1 partida': '1 game to go',
     'Classificação parcial': 'Standings so far',
+    'Classificação após a rodada {rodada}': 'Standings after round {rodada}',
+    'Derrota dupla': 'Double loss',
+    Rodadas: 'Rounds',
+    Rodada: 'Round',
+    'Baixar imagem da rodada': 'Download image of the round',
+    '% dos adversários': "Opponents' win rate",
+    'Deck válido, {n} pontos': 'Valid deck, {n} points',
+    'Deck inválido': 'Invalid deck',
+    'Deck não verificado': 'Deck not checked',
+    'Sem decklist': 'No decklist',
     'Mesa {mesa}': 'Table {mesa}',
     'Não consegui ler os resultados agora. A tabela pode estar desatualizada.': 'Could not read the results right now. The table may be out of date.',
     'Ver no Challonge': 'View on Challonge',
@@ -74,6 +84,7 @@ const CORES = {
 // formatos com página de regras
 const PAGINAS = {
   EDH500: 'edh500.html', cEDH: 'cedh.html', Pioneer: 'pioneer.html', Modern: 'modern.html', Pauper: 'pauper.html',
+  Genesys: 'genesys.html',
 };
 const NOMES = { vitoria: 'Vitória', empate: 'Empate', derrota: 'Derrota', aberto: 'A jogar' };
 const EXEMPLO = ['Ana Prado', 'Caio Menezes', 'Lívia Torres', 'Rafael Nunes', 'Júlia Sá', 'Otávio Reis', 'Bia Camargo', 'Téo Vasques'];
@@ -134,10 +145,12 @@ function avisar(texto = '') {
   $('#aviso').textContent = texto;
 }
 
+const suico = () => liga.tipo === 'suico';
+
 const detalhe = (formato = liga.formato) => [
   JOGOS[liga.jogo].nome, formato, liga.local,
   liga.tipo !== 'temporada' && liga.rodada && t(liga.rodadas ? 'Rodada {rodada} de {rodadas}' : 'Rodada {rodada}', liga),
-  liga.ultimo && t('resultados até {data}', { data: nomeDia(liga.ultimo) }),
+  !suico() && liga.ultimo && t('resultados até {data}', { data: nomeDia(liga.ultimo) }),
 ].filter(Boolean).join(', ');
 
 // contas
@@ -183,7 +196,8 @@ function somarEtapas() {
 
 // quem está indo para a mesa final e a linha em que as vagas acabam
 function vagas(lista) {
-  const { corte, regras } = liga;
+  const { corte } = liga;
+  const regras = liga.regras?.vagas && liga.regras;
   const dentro = regras ? lista.filter(j => j.partidas >= regras.minimo).slice(0, regras.vagas) : lista.slice(0, corte);
   const fim = regras ? Math.max(regras.vagas - 1, lista.indexOf(dentro.at(-1))) : corte - 1;
   return { dentro, fim };
@@ -194,11 +208,11 @@ function faltam({ partidas }) {
   return t(n === 1 ? 'falta 1 partida' : 'faltam {n} partidas', { n });
 }
 
-const LISTA = { pontos: () => classificar(liga), todos: confrontos, temporada: () => somarEtapas().lista };
+const LISTA = { pontos: () => classificar(liga), suico: () => classificar(liga), todos: confrontos, temporada: () => somarEtapas().lista };
 const arteDe = j => artes[`${liga.jogo} ${j.carta}`];
 
 const comSinal = n => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
-const campanha = j => `${j.v}-${j.e}-${j.d}`;
+const campanha = j => (suico() ? `${j.v}-${j.d}` : `${j.v}-${j.e}-${j.d}`);
 
 // arte
 
@@ -228,7 +242,7 @@ function recorte(j) {
 
 async function completarArtes() {
   const { jogo, tipo, jogadores } = liga;
-  if (tipo !== 'pontos') return;
+  if (tipo !== 'pontos' && tipo !== 'suico') return;
   const nomes = [...new Set(jogadores.map(j => j.carta).filter(c => c && !artes[`${jogo} ${c}`]))];
   if (!nomes.length) return;
   try {
@@ -254,8 +268,19 @@ function linkDeck({ nome, link }) {
   return el('a', { className: 'decklist', href: link, target: '_blank', rel: 'noopener', title: titulo, 'aria-label': titulo, innerHTML: ICONE_DECK });
 }
 
+// a planilha confere o deck pelo link
+function conferencia({ situacao, pontosDeck }) {
+  if (!situacao) return null;
+  const [estado, ...motivo] = situacao.split(': ');
+  const invalido = estado === 'Inválido';
+  const texto = estado === 'Válido' ? t('Deck válido, {n} pontos', { n: pontosDeck })
+    : t(invalido ? 'Deck inválido' : estado === 'Sem link' ? 'Sem decklist' : 'Deck não verificado');
+  const completo = idioma() === 'pt' && motivo.length ? `${texto}: ${motivo.join(': ')}` : texto;
+  return el('span', { className: invalido ? 'conferencia invalido' : 'conferencia' }, completo);
+}
+
 function identificar(j, rec, nota) {
-  const deck = [j.deck, rec && el('span', { className: 'campanha' }, j.deck ? ', ' : '', el('span', {}, rec)), nota && el('span', { className: 'nota' }, nota)].filter(Boolean);
+  const deck = [j.deck, rec && el('span', { className: 'campanha' }, j.deck ? ', ' : '', el('span', {}, rec)), nota && el('span', { className: 'nota' }, nota), conferencia(j)].filter(Boolean);
   return el('div', { className: 'pessoa' }, recorte(j), el('span', {}, el('b', {}, j.nome), el('small', {}, ...deck)), j.link ? linkDeck(j) : null);
 }
 
@@ -273,26 +298,26 @@ function montarPontos() {
   const lista = classificar(liga);
   const comDesempate = lista.some(j => j.desempate !== '');
   const comPartidas = lista.some(j => j.partidas != null);
-  const { regras } = liga;
+  const regras = liga.regras?.vagas && liga.regras;
   const final = vagas(lista);
   const nota = (j, i) => regras && i <= final.fim && !final.dentro.includes(j) && faltam(j);
   const linhas = lista.map((j, i) => (
     el('tr', { className: [final.dentro.includes(j) && 'dentro', i === final.fim && i < lista.length - 1 && 'corte'].filter(Boolean).join(' ') },
       celula('td', 'lugar', i + 1),
       el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j), nota(j, i))),
-      celula('td', 'so-largo', j.v), celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
+      celula('td', 'so-largo', j.v), suico() ? null : celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
       comPartidas ? celula('td', 'so-largo', j.partidas) : null,
-      comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local()) + (comPartidas ? '%' : '')) : null,
-      comPartidas ? celula('td', 'so-largo menor', j.soma.toLocaleString(local())) : null,
+      comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local(), { maximumFractionDigits: 1 }) + (comPartidas ? '%' : '')) : null,
+      comPartidas && !suico() ? celula('td', 'so-largo menor', j.soma.toLocaleString(local())) : null,
       celula('td', 'total', j.pontos.toLocaleString(local())))
   ));
   return [el('table', { className: 'pontos' },
     el('thead', {}, el('tr', {},
       coluna(t('Pos.'), 'lugar'), coluna(t('Jogador'), 'nome'),
-      coluna(t('Vitórias'), 'so-largo'), coluna(t('Empates'), 'so-largo'), coluna(t('Derrotas'), 'so-largo'),
+      coluna(t('Vitórias'), 'so-largo'), suico() ? null : coluna(t('Empates'), 'so-largo'), coluna(t('Derrotas'), 'so-largo'),
       comPartidas ? coluna(t('Partidas'), 'so-largo') : null,
-      comDesempate ? coluna(t(comPartidas ? '% de vitórias' : 'Desempate'), 'so-largo') : null,
-      comPartidas ? coluna(t('Soma total'), 'so-largo') : null, coluna(t('Pontos'), 'total'))),
+      comDesempate ? coluna(t(suico() ? '% dos adversários' : comPartidas ? '% de vitórias' : 'Desempate'), 'so-largo') : null,
+      comPartidas && !suico() ? coluna(t('Soma total'), 'so-largo') : null, coluna(t('Pontos'), 'total'))),
     el('tbody', {}, ...linhas)), regras ? el('p', { className: 'final' },
     t('Em dourado, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.', regras)) : ''];
 }
@@ -360,7 +385,7 @@ function montarTemporada() {
     el('tbody', {}, ...linhas)))];
 }
 
-const MONTAR = { pontos: montarPontos, todos: montarTodos, temporada: montarTemporada };
+const MONTAR = { pontos: montarPontos, suico: montarPontos, todos: montarTodos, temporada: montarTemporada };
 
 function montarFolha() {
   const vazia = !LISTA[liga.tipo]().length;
@@ -370,10 +395,12 @@ function montarFolha() {
 
 const nomeDia = dia => new Date(`${dia}T12:00`).toLocaleDateString(local(), { day: 'numeric', month: 'long' });
 
-function estadoMesa({ nomes, vencedor, certa }) {
+const nomeEtapa = dia => (suico() ? t('Rodada {rodada}', { rodada: dia }) : nomeDia(dia));
+
+function estadoMesa({ nomes, vencedor, certa, placar }) {
   if (!vencedor) return t('A jogar');
   if (!certa) return t('Conferir resultado');
-  return nomes.includes(vencedor) ? '' : t('Empate');
+  return nomes.includes(vencedor) ? placar || '' : t(vencedor);
 }
 
 function montarMesas(dia) {
@@ -382,7 +409,11 @@ function montarMesas(dia) {
   const aberto = dias.includes(dia) ? dia : dias[0];
   $('#mesas').hidden = !liga.mesas;
   $('#dia').hidden = $('#baixar-dia').hidden = !dias.length;
-  $('#dia').replaceChildren(...dias.map(d => new Option(nomeDia(d), d)));
+  $('#abrir-sorteio').hidden = suico();
+  $('#mesas h2').textContent = t(suico() ? 'Rodadas' : 'Mesas');
+  $('#dia').setAttribute('aria-label', t(suico() ? 'Rodada' : 'Dia'));
+  $('#baixar-dia').setAttribute('aria-label', t(suico() ? 'Baixar imagem da rodada' : 'Baixar imagem do dia'));
+  $('#dia').replaceChildren(...dias.map(d => new Option(nomeEtapa(d), d)));
   $('#dia').value = aberto;
   $('#lista-mesas').replaceChildren(...mesas.filter(m => m.dia === aberto).map((m, i) => (
     el('div', { className: 'mesa' },
@@ -674,7 +705,7 @@ function posterTemporada(ctx, W, H) {
 
 function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
   const [claro, apoio, ouro] = ['#ffffff', '#afada8', '#f6d98a'];
-  const { nomes, vencedor, certa } = m;
+  const { nomes, vencedor, certa, placar } = m;
   const { vitoria, empate, derrota } = liga.regras;
   const cabeca = Math.min(58, h * 0.3);
   const campeao = liga.jogadores.find(j => j.nome === vencedor);
@@ -698,13 +729,13 @@ function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
   const estado = estadoMesa(m);
   escrever(ctx, t('Mesa {mesa}', { mesa }), x + 24, y + cabeca * 0.72, w / 2, Math.min(26, cabeca * 0.5), { ...NOME, cor: apoio });
   if (estado) escrever(ctx, estado, x + w - 24, y + cabeca * 0.72, w / 2 - 40, Math.min(24, cabeca * 0.48), { cor: apoio, lado: 'right' });
-  const alt = (h - cabeca - 10) / Math.max(nomes.length, 3);
+  const alt = (h - cabeca - 10) / Math.max(nomes.length, suico() ? 2 : 3);
   nomes.forEach((nome, i) => {
     const linha = y + cabeca + alt * (i + 0.5) + tam * 0.35;
     const venceu = nome === vencedor;
+    const pontos = venceu ? (placar === 'Bye' ? liga.regras.bye : vitoria) : vencedor === 'Empate' ? empate : derrota;
     escrever(ctx, nome, x + 24, linha, w - 130, tam, { ...NOME, peso: venceu ? 800 : 600, cor: venceu ? ouro : claro });
-    if (!certa) return;
-    const pontos = venceu ? vitoria : vencedor === 'Empate' ? empate : derrota;
+    if (!certa || !pontos) return;
     escrever(ctx, `+${pontos.toLocaleString(local())}`, x + w - 24, linha, 90, tam * 1.05, { ...FORTE, cor: venceu ? ouro : claro, lado: 'right' });
   });
 }
@@ -715,7 +746,7 @@ function posterDia(ctx, W, H, dia) {
   const [claro, apoio, ouro] = ['#ffffff', '#afada8', '#f6d98a'];
   ctx.fillStyle = '#0c0c0d';
   ctx.fillRect(0, 0, W, H);
-  escrever(ctx, nomeDia(dia), 60, 132, 960, 84, { ...FORTE, largura: 'semi-expanded', cor: claro });
+  escrever(ctx, nomeEtapa(dia), 60, 132, 960, 84, { ...FORTE, largura: 'semi-expanded', cor: claro });
   escrever(ctx, [liga.nome, liga.formato].filter(Boolean).join(', '), 60, 182, 960, 30, { cor: apoio });
 
   const topo = 222;
@@ -735,9 +766,9 @@ function posterDia(ctx, W, H, dia) {
 
   if (jogadas) {
     const inicio = topo + linhas * (h + 20) + 52;
-    const titulo = jogadas < mesas.length ? 'Classificação parcial' : 'Classificação até {data}';
-    escrever(ctx, t(titulo, { data: nomeDia(dia) }), 60, inicio, 960, 34, { ...FORTE, cor: claro });
-    const lista = classificar({ jogadores: apurar(liga, dia) }).filter(j => j.partidas);
+    const titulo = jogadas < mesas.length ? 'Classificação parcial' : suico() ? 'Classificação após a rodada {rodada}' : 'Classificação até {data}';
+    escrever(ctx, t(titulo, { rodada: dia, data: nomeDia(dia) }), 60, inicio, 960, 34, { ...FORTE, cor: claro });
+    const lista = classificar({ jogadores: suico() ? apurarSuico(liga, dia) : apurar(liga, dia) }).filter(j => j.partidas);
     const final = vagas(lista);
     const cabem = Math.floor((fim - inicio - 20) / 42);
     const lados = lista.length > cabem ? 2 : 1;
@@ -760,7 +791,7 @@ function posterDia(ctx, W, H, dia) {
   }
 }
 
-const POSTER = { pontos: posterPontos, todos: posterTodos, temporada: posterTemporada };
+const POSTER = { pontos: posterPontos, suico: posterPontos, todos: posterTodos, temporada: posterTemporada };
 
 // planilha
 
@@ -831,14 +862,14 @@ async function exportar(desenhar, jogadores, nome) {
 }
 
 $('#baixar').addEventListener('click', () => {
-  exportar(POSTER[liga.tipo], liga.tipo === 'pontos' ? classificar(liga).slice(0, 4) : []);
+  exportar(POSTER[liga.tipo], LISTA[liga.tipo]().slice(0, 4));
 });
 
 $('#baixar-dia').addEventListener('click', () => {
   const dia = $('#dia').value;
   const vencedores = liga.mesas.filter(m => m.dia === dia).map(m => m.vencedor);
   exportar((ctx, W, H) => posterDia(ctx, W, H, dia), liga.jogadores.filter(j => vencedores.includes(j.nome)),
-    `${nomeArquivo()}-${dia}`);
+    `${nomeArquivo()}-${suico() ? 'rodada-' : ''}${dia}`);
 });
 
 ligarSorteio(() => liga, arteDe);

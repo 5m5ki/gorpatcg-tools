@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificador de deck</title>
+  <meta name="description" content="Confere se um deck de Yu-Gi-Oh! fecha nos 100 pontos do Genesys.">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/deck.css">
+  <script type="module" src="js/topo.js"></script>
+  <script type="module" src="js/deck.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <p class="marca"></p>
+  </header>
+
+  <main>
+    <h1 data-t>Verificador de deck</h1>
+    <p class="chamada" data-t>Confere se um deck de Yu-Gi-Oh! segue as regras do Genesys.</p>
+    <form id="verificar">
+      <label><span data-t>Lista do deck</span>
+        <textarea id="lista" rows="9" spellcheck="false" data-t-placeholder placeholder="Cole aqui o conteúdo do YDK ou a lista de cartas, uma por linha"></textarea>
+      </label>
+      <div class="barra">
+        <button class="principal" data-t>Verificar</button>
+        <label class="botao"><span data-t>Abrir arquivo YDK</span><input id="arquivo" type="file" accept=".ydk,.txt"></label>
+      </div>
+    </form>
+    <p id="aviso" role="status"></p>
+    <section id="resultado" aria-live="polite" hidden></section>
+    <p class="fonte"><span data-t>Pontos consultados na hora, no YGOPRODeck.</span> <a href="https://www.yugioh-card.com/en/genesys/" data-t>Lista oficial da Konami</a></p>
+  </main>
+
+  <footer></footer>
+</body>
+</html>

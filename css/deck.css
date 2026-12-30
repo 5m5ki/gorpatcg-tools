@@ -1,0 +1,28 @@
+main { display: block; max-width: 860px; padding-top: 32px; }
+form { margin-top: 24px; }
+.barra { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+#resultado { margin-top: 28px; padding: 24px; background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; }
+.placar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.placar h2 { font-size: 1.9rem; }
+.placar p { margin: 0; color: var(--apoio); }
+.placar b { font: 800 2.6rem/1 Titulo, sans-serif; color: var(--tinta); }
+.valido h2 { color: var(--ouro); }
+.invalido h2, .invalido .placar b { color: #ff8f80; }
+.medida { height: 8px; margin-top: 14px; overflow: hidden; background: var(--realce); border-radius: 4px; }
+.medida i { display: block; height: 100%; background: var(--destaque); }
+.invalido .medida i { background: #ff8f80; }
+.problemas { margin: 18px 0 0; padding-left: 20px; }
+.problemas li { margin-top: 6px; overflow-wrap: anywhere; }
+.partes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 32px; margin-top: 28px; }
+.partes h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.partes h3 small { color: var(--apoio); font-size: 1rem; font-weight: 500; }
+.partes ul { margin: 0; padding: 0; list-style: none; }
+.partes li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--linha); line-height: 1.3; }
+.partes li span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.partes .custo { color: var(--ouro); font-weight: 700; }
+.partes .erro { color: #ff8f80; }
+.fonte { margin: 20px 0 0; color: var(--apoio); font-size: .92rem; }
+
+@media (max-width: 640px) {
+  #resultado { margin-inline: -16px; padding: 20px 16px; border-width: 1px 0; border-radius: 0; }
+}

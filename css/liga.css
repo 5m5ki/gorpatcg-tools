@@ -70,6 +70,8 @@ main #aviso { margin: 0 0 14px; }
 .pessoa small { display: block; font-size: .95rem; color: var(--cinza); }
 .pessoa .campanha { display: none; }
 .pessoa .nota { display: block; color: var(--ouro); }
+.pessoa .conferencia { display: block; font-size: .88rem; }
+.pessoa .invalido { color: #ff8f80; font-weight: 700; }
 .decklist { display: grid; margin-left: -8px; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 6px; color: var(--apoio); }
 .decklist:hover { background: var(--realce); color: var(--tinta); }
 .decklist svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

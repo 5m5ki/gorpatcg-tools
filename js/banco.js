@@ -90,12 +90,70 @@ export function apurar({ regras, mesas, jogadores }, ate = '9999') {
   }));
 }
 
-function linkLigaMagic(texto) {
+function linkDaLiga(texto) {
   const link = URL.canParse(texto) ? new URL(texto) : null;
-  return link?.protocol === 'https:' && /(^|\.)ligamagic\.com\.br$/.test(link.hostname) ? link.href : '';
+  return link?.protocol === 'https:' && /(^|\.)liga(magic|yugioh)\.com\.br$/.test(link.hostname) ? link.href : '';
+}
+
+const media = lista => (lista.length ? Math.round(1e8 * lista.reduce((s, v) => s + v, 0) / lista.length) / 1e6 : 0);
+
+// 1 contra 1: mesma conta da aba Classificação da planilha, parando na rodada pedida
+export function apurarSuico({ regras, mesas, jogadores }, ate = Infinity) {
+  const jogadas = mesas.filter(m => Number(m.dia) <= ate && m.certa && m.vencedor);
+  const suas = nome => jogadas.filter(m => m.nomes.includes(nome));
+  const rivais = nome => suas(nome).flatMap(m => m.nomes.filter(n => n !== nome));
+  const lista = jogadores.map(j => {
+    const partidas = suas(j.nome);
+    const v = partidas.filter(m => m.vencedor === j.nome).length;
+    const byes = partidas.filter(m => m.nomes.length === 1).length;
+    return {
+      ...j, v, e: 0, d: partidas.length - v, partidas: partidas.length,
+      pontos: (v - byes) * regras.vitoria + byes * regras.bye + (partidas.length - v) * regras.derrota,
+      aproveitamento: partidas.length > byes ? (v - byes) / (partidas.length - byes) : 0,
+    };
+  });
+  const dos = (nomes, campo) => nomes.map(n => lista.find(j => j.nome === n)?.[campo] ?? 0);
+  for (const j of lista) j.desempate = media(dos(rivais(j.nome), 'aproveitamento'));
+  for (const j of lista) j.confronto = media(dos(rivais(j.nome), 'desempate')) / 100;
+  return lista;
+}
+
+async function lerSuico(liga) {
+  const [gente, linhas, valores] = await Promise.all([
+    lerAba(liga.planilha, 'Jogadores', 'A:F', 'Jogador'), lerAba(liga.planilha, 'Partidas', 'A:F', 'Data'),
+    lerAba(liga.planilha, 'Classificação', 'L:M', 'Regra'),
+  ]);
+  const regra = nome => numero(valores.find(l => l[0] === nome)?.[1]);
+  const regras = { vitoria: regra('Vitória'), empate: 0, derrota: regra('Derrota'), bye: regra('Bye') };
+  const mesas = linhas.filter(l => l[1] && l[2] && l[3]).map(([, dia, a, b, resultado, situacao]) => {
+    const [x, y] = resultado.split(' x ').map(Number);
+    const bye = b === 'Bye';
+    return {
+      dia, nomes: bye ? [a] : [a, b], placar: bye ? 'Bye' : resultado,
+      vencedor: bye || x > y ? a : y > x ? b : resultado,
+      certa: situacao === 'Ok',
+    };
+  }).sort((a, b) => a.dia - b.dia);
+  const capas = {};
+  for (const [, deck, carta] of gente) capas[semAcento(deck)] ||= carta;
+  const nova = {
+    ...liga,
+    mesas,
+    regras,
+    rodada: mesas.filter(m => m.certa).at(-1)?.dia || '',
+    rodadas: regra('Rodadas') || '',
+    ultimo: mesas.at(-1)?.dia || '',
+    jogadores: gente.map(([nome, deck, , link, pontosDeck, situacao]) => ({
+      id: nome, nome, deck, link: linkDaLiga(link), extra: 0, pontosDeck, situacao,
+      // decks iguais usam a mesma arte
+      carta: capas[semAcento(deck)],
+    })),
+  };
+  return { ...nova, jogadores: apurarSuico(nova) };
 }
 
 export async function lerPlanilha(liga) {
+  if (liga.tipo === 'suico') return lerSuico(liga);
   const [gente, linhas, valores] = await Promise.all([
     lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:F', 'Data'),
     lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
@@ -115,7 +173,7 @@ export async function lerPlanilha(liga) {
     regras,
     ultimo: mesas.at(-1)?.dia || '',
     jogadores: gente.map(([nome, comandante, link]) => ({
-      id: nome, nome, deck: comandante, link: linkLigaMagic(link), extra: 0,
+      id: nome, nome, deck: comandante, link: linkDaLiga(link), extra: 0,
       // com dois comandantes, a arte é a do primeiro
       carta: comandante.split(/ \/\/? | \+ /)[0],
     })),

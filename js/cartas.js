@@ -91,7 +91,7 @@ const magic = {
 
 // Yu-Gi-Oh!
 
-const YGO = 'https://db.ygoprodeck.com/api/v7/cardinfo.php';
+export const YGO = 'https://db.ygoprodeck.com/api/v7/cardinfo.php';
 
 const artesYgo = c => c.card_images.map(i => ({
   carta: c.name,
