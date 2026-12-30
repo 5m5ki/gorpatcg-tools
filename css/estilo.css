@@ -122,6 +122,15 @@ a.liga:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: m
 .liga:only-child p + p { grid-row: 4; }
 a.liga:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
+#noticias { display: grid; gap: 14px; margin-top: 20px; }
+.noticia { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 24px; overflow: hidden; background: var(--folha); border-radius: 6px; color: #fff; text-decoration: none; }
+.noticia img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 15%; }
+.noticia div { padding: 16px 24px 16px 0; }
+.noticia time { color: var(--apoio); font-size: .9rem; }
+.noticia h3 { margin: 2px 0 0; font-size: 1.35rem; }
+.noticia p { max-width: 65ch; margin: 6px 0 0; color: var(--apoio); }
+.noticia:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
 #sem-ligas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; min-height: 260px; margin-top: 20px; overflow: hidden; background: var(--folha); border-radius: 6px; color: #fff; }
 #sem-ligas > div:first-child { padding: 28px; }
 #sem-ligas h2 { font-size: 1.9rem; text-wrap: balance; }
@@ -350,6 +359,8 @@ footer a { color: inherit; }
   .cartoes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   a.liga:only-child { display: block; padding: 0 20px 18px; }
   .liga:only-child img { width: calc(100% + 40px); height: 150px; margin: 0 -20px 16px; }
+  .noticia { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .noticia div { padding: 14px 20px 18px; }
   #sem-ligas { grid-template-columns: minmax(0, 1fr); }
   #sem-ligas > div:first-child { padding: 22px 20px; }
   .capas { order: -1; margin: 0 -14px; }
