@@ -61,8 +61,8 @@ async function lerAba(link, aba, colunas, titulo) {
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
 // resultado com vencedor de fora da mesa ou jogador repetido não entra até ser corrigido
-const conferida = ({ nomes, vencedor, desistiram, sairam }) => new Set(nomes).size === nomes.length
-  && ['Empate', ...nomes].includes(vencedor) && [...desistiram, ...sairam].every((n, i, l) => nomes.includes(n) && n !== vencedor && l.indexOf(n) === i);
+const conferida = ({ nomes, vencedor, desistiram }) => new Set(nomes).size === nomes.length
+  && ['Empate', ...nomes].includes(vencedor) && desistiram.every(n => nomes.includes(n) && n !== vencedor);
 
 // mesma conta da aba Classificação, parando no dia pedido
 export function apurar({ regras, mesas, jogadores }, ate = '9999') {
@@ -71,18 +71,17 @@ export function apurar({ regras, mesas, jogadores }, ate = '9999') {
   const lista = jogadores.map(j => {
     const suas = jogadas.filter(m => m.nomes.includes(j.nome));
     const partidas = suas.length;
-    // abandono é derrota sem ponto; quem desistiu fica com a derrota mesmo no empate
-    const abandonos = suas.filter(m => m.sairam.includes(j.nome)).length;
     const v = suas.filter(m => m.vencedor === j.nome).length;
-    const e = suas.filter(m => m.vencedor === 'Empate' && ![...m.desistiram, ...m.sairam].includes(j.nome)).length;
+    // quem desistiu fica com a derrota mesmo no empate
+    const e = suas.filter(m => m.vencedor === 'Empate' && !m.desistiram.includes(j.nome)).length;
     const d = partidas - v - e;
     const contamV = Math.min(v, melhores);
     const contamE = Math.min(e, melhores - contamV);
     return {
       ...j, v, e, d, partidas,
       desempate: partidas ? Math.round(1000 * v / partidas) / 10 : 0,
-      soma: v * vitoria + e * empate + (d - abandonos) * derrota,
-      pontos: contamV * vitoria + contamE * empate + Math.min(d - abandonos, melhores - contamV - contamE) * derrota,
+      soma: v * vitoria + e * empate + d * derrota,
+      pontos: contamV * vitoria + contamE * empate + Math.min(d, melhores - contamV - contamE) * derrota,
     };
   });
   const empatados = (a, b) => a.pontos === b.pontos && a.desempate === b.desempate;
@@ -100,7 +99,7 @@ function linkLigaMagic(texto) {
 
 export async function lerPlanilha(liga) {
   const [gente, linhas, valores] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:H', 'Data'),
+    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:G', 'Data'),
     lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
   ]);
   const regra = nome => numero(valores.find(l => l[0] === nome)?.[1]);
@@ -109,10 +108,9 @@ export async function lerPlanilha(liga) {
     melhores: regra('Melhores que contam'), minimo: regra('Mínimo para a mesa final'), vagas: regra('Vagas na mesa final'),
     dias: regra('Dias de liga'), porDia: regra('Sorteios por dia'),
   };
-  const nomesDe = texto => (texto ? texto.split(', ') : []);
-  const mesas = linhas.map(([data, a, b, c, d, vencedor, desistiram, sairam]) => ({
+  const mesas = linhas.map(([data, a, b, c, d, vencedor, desistiram]) => ({
     dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor,
-    desistiram: nomesDe(desistiram), sairam: nomesDe(sairam),
+    desistiram: desistiram ? desistiram.split(', ') : [],
   }))
     .filter(m => m.nomes.length > 2).map(m => ({ ...m, certa: conferida(m) })).sort((a, b) => a.dia.localeCompare(b.dia));
   const nova = {

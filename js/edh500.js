@@ -124,16 +124,16 @@ registrar({
     'Tirar dois 4 naturais não vence tudo: na liga, vale 8, como qualquer outro resultado.':
       'Rolling two natural 4s is not an automatic win: in the league it counts as 8, like any other roll.',
     Tempo: 'Time',
-    'Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado. Quem desistiu fica com 1 ponto, e quem abandonou, com 0.':
-      'Each game lasts 60 minutes. When time runs out, the game stops right there and it is a draw for everyone at the table, including anyone already eliminated. Players who conceded get 1 point, and players who left get 0.',
+    'Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado. Quem desistiu ou abandonou fica com 1 ponto, o da derrota.':
+      'Each game lasts 60 minutes. When time runs out, the game stops right there and it is a draw for everyone at the table, including anyone already eliminated. Players who conceded or left get 1 point, for the loss.',
     'Empate combinado é proibido. A partida só empata quando o tempo acaba ou quando o próprio jogo termina sem vencedor.':
       'Agreeing to a draw is not allowed. A game is only a draw when time runs out or when the game itself ends with no winner.',
     Desistência: 'Conceding',
     'Só é permitido desistir no seu próprio turno e sem magias na pilha. Quem desiste assim fica com 1 ponto, o da derrota, mesmo se o tempo acabar.':
       'You may only concede on your own turn, with no spells on the stack. Conceding that way still gives you 1 point, for the loss, even if time runs out.',
-    'Quem abandona a partida de outra forma faz 0 pontos nela.':
-      'Leaving the game any other way gives you 0 points for it.',
-    Abandono: 'Leaving',
+    'Abandonar a partida conta como derrota e também vale 1 ponto. Só quem está ausente e não joga fica com 0.':
+      'Leaving the game counts as a loss and is also worth 1 point. Only players who are absent and don’t play get 0.',
+    Ausência: 'Absence',
     'Quando há mesas de 3, o sorteio reveza quem joga nelas, porque é mais fácil vencer com menos adversários.':
       'When there are tables of 3, the draw rotates who plays at them, because it is easier to win against fewer opponents.',
     'Se alguém faltar à mesa final, entra o próximo da classificação. O mesmo vale se menos de 4 jogadores chegarem às 8 partidas.':
