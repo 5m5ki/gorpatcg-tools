@@ -248,7 +248,7 @@ async function completarArtes() {
 const celula = (tag, classe, texto) => el(tag, { className: classe }, texto);
 const coluna = (texto, classe = '') => el('th', { scope: 'col', className: classe }, texto);
 
-const ICONE_DECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13"/><rect x="4" y="6.5" width="12.5" height="14" rx="1.5"/><path d="M7.5 10.5h5.5M7.5 13.5h5.5M7.5 16.5h3"/></svg>';
+const ICONE_DECK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13"/><rect x="4" y="6.5" width="12.5" height="14" rx="1.5"/><path d="M7.5 10.5h5.5M7.5 13.5h5.5M7.5 16.5h3"/></svg>';
 
 function linkDeck({ nome, link }) {
   const titulo = t('Decklist de {nome}', { nome });
