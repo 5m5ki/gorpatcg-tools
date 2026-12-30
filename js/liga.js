@@ -40,6 +40,10 @@ registrar({
     Empates: 'Draws',
     Derrotas: 'Losses',
     Desempate: 'Tiebreaker',
+    Eventos: 'Events',
+    '% de vitórias': 'Win rate',
+    'Soma total': 'Full total',
+    'Regras da liga': 'League rules',
     Saldo: 'Diff.',
     'V-E-D': 'W-D-L',
     Etapa: 'Event',
@@ -237,20 +241,25 @@ function cabecalho() {
 function montarPontos() {
   const lista = classificar(liga);
   const comDesempate = lista.some(j => j.desempate !== '');
+  const comEventos = lista.some(j => j.eventos != null);
   const linhas = lista.map((j, i) => {
     const { corte } = liga;
     return el('tr', { className: [i < corte && 'dentro', i === corte - 1 && i < lista.length - 1 && 'corte'].filter(Boolean).join(' ') },
       celula('td', 'lugar', i + 1),
       el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j))),
       celula('td', 'so-largo', j.v), celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
-      comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local())) : null,
+      comEventos ? celula('td', 'so-largo', j.eventos) : null,
+      comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local()) + (comEventos ? '%' : '')) : null,
+      comEventos ? celula('td', 'so-largo menor', j.soma.toLocaleString(local())) : null,
       celula('td', 'total', j.pontos.toLocaleString(local())));
   });
   return [el('table', { className: 'pontos' },
     el('thead', {}, el('tr', {},
       coluna(t('Pos.'), 'lugar'), coluna(t('Jogador'), 'nome'),
       coluna(t('Vitórias'), 'so-largo'), coluna(t('Empates'), 'so-largo'), coluna(t('Derrotas'), 'so-largo'),
-      comDesempate ? coluna(t('Desempate'), 'so-largo') : null, coluna(t('Pontos'), 'total'))),
+      comEventos ? coluna(t('Eventos'), 'so-largo') : null,
+      comDesempate ? coluna(t(comEventos ? '% de vitórias' : 'Desempate'), 'so-largo') : null,
+      comEventos ? coluna(t('Soma total'), 'so-largo') : null, coluna(t('Pontos'), 'total'))),
     el('tbody', {}, ...linhas))];
 }
 
@@ -411,6 +420,7 @@ function abrir(nova) {
   $('#tirar-logo').hidden = !localStorage.getItem('logo');
   $('#folha').hidden = false;
   $('#planilha').hidden = Boolean(liga.planilha);
+  $('#regras').hidden = !liga.planilha;
   montarFolha();
   montarMesas();
   montarChaves();

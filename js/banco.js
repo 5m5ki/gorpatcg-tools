@@ -62,7 +62,7 @@ const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
 export async function lerPlanilha(liga) {
   const [gente, rodadas, eventos] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:G', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:I', 'Rodada'),
+    lerAba(liga.planilha, 'Jogadores', 'A:J', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:I', 'Rodada'),
     lerAba(liga.planilha, 'Eventos', 'A:B', 'Rodada'),
   ]);
   const mesas = rodadas.map(([rodada, mesa, , a, b, c, d, e, vencedor]) => (
@@ -72,8 +72,10 @@ export async function lerPlanilha(liga) {
     mesas,
     datas: Object.fromEntries(eventos.map(([rodada, data]) => [numero(rodada), data])),
     rodada: Math.max(0, ...mesas.map(m => m.rodada)) || '',
-    jogadores: gente.map(([nome, deck, carta, v, e, d, pontos]) => ({
-      id: nome, nome, deck, carta, v: numero(v), e: numero(e), d: numero(d), extra: 0, desempate: '', pontos: numero(pontos),
+    jogadores: gente.map(([nome, deck, carta, v, e, d, eventos, , soma, pontos]) => ({
+      id: nome, nome, deck, carta, v: numero(v), e: numero(e), d: numero(d), extra: 0,
+      desempate: Math.round(1000 * numero(v) / (numero(eventos) || 1)) / 10,
+      eventos: numero(eventos), soma: numero(soma), pontos: numero(pontos),
     })),
   };
 }

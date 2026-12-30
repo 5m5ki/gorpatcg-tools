@@ -9,15 +9,11 @@
       "inicio": "",
       "fim": "",
       "rodada": "",
-      "rodadas": "",
+      "rodadas": 8,
       "link": "",
       "challonge": "",
       "tipo": "pontos",
-      "pontos": [
-        3,
-        1,
-        0
-      ],
+      "pontos": [4, 2, 1],
       "corte": 0,
       "premios": "",
       "jogadores": [
