@@ -61,8 +61,7 @@ async function lerAba(link, aba, colunas, titulo) {
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
 // resultado com vencedor de fora da mesa ou jogador repetido não entra até ser corrigido
-const conferida = ({ nomes, vencedor, desistiram }) => new Set(nomes).size === nomes.length
-  && ['Empate', ...nomes].includes(vencedor) && desistiram.every(n => nomes.includes(n) && n !== vencedor);
+const conferida = ({ nomes, vencedor }) => new Set(nomes).size === nomes.length && ['Empate', ...nomes].includes(vencedor);
 
 // mesma conta da aba Classificação, parando no dia pedido
 export function apurar({ regras, mesas, jogadores }, ate = '9999') {
@@ -72,8 +71,7 @@ export function apurar({ regras, mesas, jogadores }, ate = '9999') {
     const suas = jogadas.filter(m => m.nomes.includes(j.nome));
     const partidas = suas.length;
     const v = suas.filter(m => m.vencedor === j.nome).length;
-    // quem desistiu fica com a derrota mesmo no empate
-    const e = suas.filter(m => m.vencedor === 'Empate' && !m.desistiram.includes(j.nome)).length;
+    const e = suas.filter(m => m.vencedor === 'Empate').length;
     const d = partidas - v - e;
     const contamV = Math.min(v, melhores);
     const contamE = Math.min(e, melhores - contamV);
@@ -99,7 +97,7 @@ function linkLigaMagic(texto) {
 
 export async function lerPlanilha(liga) {
   const [gente, linhas, valores] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:G', 'Data'),
+    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:F', 'Data'),
     lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
   ]);
   const regra = nome => numero(valores.find(l => l[0] === nome)?.[1]);
@@ -108,10 +106,8 @@ export async function lerPlanilha(liga) {
     melhores: regra('Melhores que contam'), minimo: regra('Mínimo para a mesa final'), vagas: regra('Vagas na mesa final'),
     dias: regra('Dias de liga'), porDia: regra('Sorteios por dia'),
   };
-  const mesas = linhas.map(([data, a, b, c, d, vencedor, desistiram]) => ({
-    dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor,
-    desistiram: desistiram ? desistiram.split(', ') : [],
-  }))
+  const mesas = linhas.map(([data, a, b, c, d, vencedor]) => (
+    { dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor }))
     .filter(m => m.nomes.length > 2).map(m => ({ ...m, certa: conferida(m) })).sort((a, b) => a.dia.localeCompare(b.dia));
   const nova = {
     ...liga,

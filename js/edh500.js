@@ -39,8 +39,8 @@ registrar({
     'Pontos por partida': 'Points per game',
     Resultado: 'Result',
     Pontos: 'Points',
-    'Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa, menos para quem desistiu.':
-      'You score just for playing, because a loss is also worth 1 point. If the game ends with no winner, it is a draw for everyone at the table, except anyone who conceded.',
+    'Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa.':
+      'You score just for playing, because a loss is also worth 1 point. If the game ends with no winner, it is a draw for everyone at the table.',
     'Os pontos são os mesmos em mesas de 3 e de 4.':
       'Points are the same at tables of 3 and of 4.',
     'Dias de liga': 'League days',
@@ -124,13 +124,13 @@ registrar({
     'Tirar dois 4 naturais não vence tudo: na liga, vale 8, como qualquer outro resultado.':
       'Rolling two natural 4s is not an automatic win: in the league it counts as 8, like any other roll.',
     Tempo: 'Time',
-    'Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado. Quem desistiu fica com 1 ponto, o da derrota.':
-      'Each game lasts 60 minutes. When time runs out, the game stops right there and it is a draw for everyone at the table, including anyone already eliminated. Players who conceded get 1 point, for the loss.',
+    'Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado ou desistiu.':
+      'Each game lasts 60 minutes. When time runs out, the game stops right there and it is a draw for everyone at the table, including anyone who was eliminated or conceded.',
     'Empate combinado é proibido. A partida só empata quando o tempo acaba ou quando o próprio jogo termina sem vencedor.':
       'Agreeing to a draw is not allowed. A game is only a draw when time runs out or when the game itself ends with no winner.',
     'Desistência (forfeit)': 'Conceding (forfeit)',
-    'Só é permitido desistir no seu próprio turno e sem magias na pilha. Desistir conta como derrota e vale 1 ponto, mesmo se o tempo acabar depois.':
-      'You may only concede on your own turn, with no spells on the stack. Conceding counts as a loss and is worth 1 point, even if time runs out later.',
+    'Só é permitido desistir no seu próprio turno e sem magias na pilha. Desistir conta como derrota e vale 1 ponto. Se o tempo acabar depois, vale o empate, como para o resto da mesa.':
+      'You may only concede on your own turn, with no spells on the stack. Conceding counts as a loss and is worth 1 point. If time runs out after that, the draw applies, as it does for the rest of the table.',
     'Quando há mesas de 3, o sorteio reveza quem joga nelas, porque é mais fácil vencer com menos adversários.':
       'When there are tables of 3, the draw rotates who plays at them, because it is easier to win against fewer opponents.',
     'Se alguém faltar à mesa final, entra o próximo da classificação. O mesmo vale se menos de 4 jogadores chegarem às 8 partidas.':
