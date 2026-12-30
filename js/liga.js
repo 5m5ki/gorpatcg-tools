@@ -34,9 +34,6 @@ registrar({
     Pontos: 'Points',
     'Todos contra todos': 'Round robin',
     Temporada: 'Season',
-    'Enviar logo da loja': 'Upload store logo',
-    'Remover logo': 'Remove logo',
-    'Logo da loja': 'Store logo',
     'Pos.': 'Rank',
     Jogador: 'Player',
     Vitórias: 'Wins',
@@ -57,7 +54,6 @@ registrar({
     'Placar do jogador da linha contra o da coluna.': 'Score of the row player against the column player.',
     'Cartas não encontradas. Confira o nome:': 'Cards not found. Check the name:',
     'Imagem exportada: 1080 × 1350.': 'Image exported: 1080 × 1350.',
-    'Não consegui abrir essa imagem. Use PNG, JPG ou WebP.': 'Could not open that image. Use PNG, JPG or WebP.',
     'Liga de exemplo': 'Sample league',
   },
 });
@@ -237,16 +233,14 @@ function identificar(j, rec) {
   return el('div', { className: 'pessoa' }, recorte(j), el('span', {}, el('b', {}, j.nome), el('small', {}, ...deck)));
 }
 
+const acoes = $('.acoes');
+
 function cabecalho() {
-  const logo = localStorage.getItem('logo');
+  for (const b of acoes.children) b.title = b.getAttribute('aria-label');
   const pagina = PAGINAS[liga.formato];
   const formato = liga.formato && el('p', { className: 'formato' }, `${t('Formato')} `,
     pagina ? el('a', { href: pagina }, liga.formato) : el('b', {}, liga.formato));
-  return el('div', { className: 'titulo' }, el('div', {}, el('h2', {}, liga.nome), formato || null), el('p', {}, detalhe('')),
-    logo && el('img', {
-      className: 'logo', alt: t('Logo da loja'), src: logo,
-      onload: e => e.target.classList.toggle('contraste', precisaPlaca(e.target, false)),
-    }));
+  return el('div', { className: 'titulo' }, el('div', {}, el('div', { className: 'nome-liga' }, el('h2', {}, liga.nome), acoes), formato || null), el('p', {}, detalhe('')));
 }
 
 function montarPontos() {
@@ -428,7 +422,6 @@ function abrir(nova) {
   $('#escolha-liga').hidden = dados.ligas.length < 2;
   $('#info').hidden = !/^https?:\/\//.test(liga.link);
   $('#info a').href = liga.link;
-  $('#tirar-logo').hidden = !localStorage.getItem('logo');
   $('#folha').hidden = false;
   $('#planilha').hidden = Boolean(liga.planilha);
   montarFolha();
@@ -468,41 +461,6 @@ function escrever(ctx, texto, x, y, larg, tam, { peso = 400, largura = '', cor, 
 
 const FORTE = { peso: 800 };
 const NOME = { peso: 700, largura: 'semi-condensed' };
-
-// logo clara em fundo claro, ou escura em fundo escuro, ganha uma placa de contraste
-function precisaPlaca(img, escuro) {
-  const c = el('canvas', { width: 40, height: 40 });
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0, 40, 40);
-  const { data } = ctx.getImageData(0, 0, 40, 40);
-  let soma = 0;
-  let peso = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    soma += (data[i] * 0.21 + data[i + 1] * 0.72 + data[i + 2] * 0.07) * data[i + 3];
-    peso += data[i + 3];
-  }
-  const media = peso ? soma / peso : 128;
-  return escuro ? media < 90 : media > 205;
-}
-
-// devolve a largura que sobra para o texto do rodapé
-function desenharLogo(ctx, W, H, escuro) {
-  const logo = imagem(localStorage.getItem('logo'), () => {});
-  if (!logo) return W - 120;
-  const e = Math.min(260 / logo.naturalWidth, 72 / logo.naturalHeight);
-  const [w, h] = [logo.naturalWidth * e, logo.naturalHeight * e];
-  const y = H - 68 - h / 2;
-  const folga = precisaPlaca(logo, escuro) ? 12 : 0;
-  const x = W - 60 - w - folga;
-  if (folga) {
-    ctx.fillStyle = escuro ? '#ffffff' : '#0e1116';
-    ctx.beginPath();
-    ctx.roundRect(x - folga, y - folga, w + folga * 2, h + folga * 2, 6);
-    ctx.fill();
-  }
-  ctx.drawImage(logo, x, y, w, h);
-  return x - folga - 84;
-}
 
 function risco(ctx, y, cor, alt = 1) {
   ctx.fillStyle = cor;
@@ -547,9 +505,8 @@ function posterPontos(ctx, W, H) {
     escrever(ctx, j.pontos, W - 60, linha, 90, tam * 1.16, { ...FORTE, cor: claro, lado: 'right' });
     risco(ctx, y + alt - 1, '#323a47');
   });
-  const livre = desenharLogo(ctx, W, H, true);
-  escrever(ctx, liga.nome, 60, H - 78, livre, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
-  escrever(ctx, detalhe(), 60, H - 44, livre, 22, { cor: apoio });
+  escrever(ctx, liga.nome, 60, H - 78, 960, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
+  escrever(ctx, detalhe(), 60, H - 44, 960, 22, { cor: apoio });
 }
 
 function folhaClara(ctx, W, H) {
@@ -557,12 +514,11 @@ function folhaClara(ctx, W, H) {
   ctx.fillRect(0, 0, W, H);
   escrever(ctx, liga.nome, 60, 124, 960, 72, { ...FORTE, largura: 'semi-expanded', cor: '#0e1116' });
   escrever(ctx, detalhe(), 60, 172, 960, 27, { cor: '#566070' });
-  return desenharLogo(ctx, W, H, false);
 }
 
 function posterTodos(ctx, W, H) {
   const lista = confrontos();
-  const livre = folhaClara(ctx, W, H);
+  folhaClara(ctx, W, H);
   const n = lista.length;
   const x0 = 330;
   const lado = (W - 60 - 90 - x0) / n;
@@ -586,7 +542,7 @@ function posterTodos(ctx, W, H) {
     });
     escrever(ctx, j.pontos, W - 60, meio + 13, 80, 38, { ...FORTE, cor: '#0e1116', lado: 'right' });
   });
-  escrever(ctx, t('Placar do jogador da linha contra o da coluna.'), 60, H - 60, livre, 21, { cor: cinza });
+  escrever(ctx, t('Placar do jogador da linha contra o da coluna.'), 60, H - 60, 960, 21, { cor: cinza });
 }
 
 function posterTemporada(ctx, W, H) {
@@ -703,7 +659,6 @@ function posterRodada(ctx, W, H, rodada) {
       ctx.fillRect(x, y + alt - 1, larg, 1);
     });
   }
-  desenharLogo(ctx, W, H, true);
 }
 
 const POSTER = { pontos: posterPontos, todos: posterTodos, temporada: posterTemporada };
@@ -767,7 +722,6 @@ function esperarArte(url) {
 
 async function exportar(desenhar, jogadores, nome) {
   await Promise.all(['400 20px Texto', '600 20px Texto', '700 20px Titulo', '800 20px Titulo'].map(f => document.fonts.load(f, 'Aãő')));
-  await esperarArte(localStorage.getItem('logo'));
   await Promise.all(jogadores.map(j => esperarArte(arteDe(j))));
   const canvas = el('canvas', { width: 1080, height: 1350 });
   desenhar(canvas.getContext('2d'), 1080, 1350);
@@ -786,27 +740,6 @@ $('#baixar-rodada').addEventListener('click', () => {
   const vencedores = liga.mesas.filter(m => m.rodada === rodada).map(m => m.vencedor);
   exportar((ctx, W, H) => posterRodada(ctx, W, H, rodada), liga.jogadores.filter(j => vencedores.includes(j.nome)),
     `${nomeArquivo()}-rodada-${rodada}`);
-});
-
-$('#logo').addEventListener('change', async e => {
-  const [arquivo] = e.target.files;
-  e.target.value = '';
-  if (!arquivo) return;
-  try {
-    const img = await createImageBitmap(arquivo);
-    const k = Math.min(1, 500 / Math.max(img.width, img.height));
-    const c = el('canvas', { width: Math.round(img.width * k), height: Math.round(img.height * k) });
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    localStorage.setItem('logo', c.toDataURL());
-    abrir(liga);
-  } catch {
-    avisar(t('Não consegui abrir essa imagem. Use PNG, JPG ou WebP.'));
-  }
-});
-
-$('#tirar-logo').addEventListener('click', () => {
-  localStorage.removeItem('logo');
-  abrir(liga);
 });
 
 document.addEventListener('idioma', () => {

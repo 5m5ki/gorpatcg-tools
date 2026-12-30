@@ -14,10 +14,6 @@
 <body>
   <header class="topo">
     <p class="marca">Cimitarra Astral</p>
-    <div class="exportar">
-      <button id="planilha" type="button" data-t disabled>Exportar planilha</button>
-      <button id="baixar" class="principal" type="button" data-t disabled>Exportar PNG</button>
-    </div>
   </header>
 
   <main>
@@ -29,17 +25,24 @@
         <button data-tipo="todos" type="button" data-t>Todos contra todos</button>
         <button data-tipo="temporada" type="button" data-t>Temporada</button>
       </div>
-      <label class="botao"><span data-t>Enviar logo da loja</span><input id="logo" type="file" accept="image/*"></label>
-      <button id="tirar-logo" class="discreto" type="button" data-t hidden>Remover logo</button>
     </div>
     <p id="nota" data-t hidden>Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga começar.</p>
     <p id="aviso" role="status"></p>
-    <div id="folha" hidden></div>
+    <div id="folha" hidden>
+      <div class="acoes">
+        <button id="baixar" class="icone" type="button" data-t-rotulo aria-label="Exportar PNG">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+        </button>
+        <button id="planilha" class="icone" type="button" data-t-rotulo aria-label="Exportar planilha">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></svg>
+        </button>
+      </div>
+    </div>
     <section id="mesas" hidden>
       <div class="barra">
         <h2 data-t>Mesas</h2>
         <select id="rodada" data-t-rotulo aria-label="Rodada"></select>
-        <button id="baixar-rodada" type="button" data-t-rotulo aria-label="Baixar imagem da rodada">
+        <button id="baixar-rodada" class="icone" type="button" data-t-rotulo aria-label="Baixar imagem da rodada">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
         </button>
       </div>

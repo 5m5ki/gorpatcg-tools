@@ -1,6 +1,7 @@
 main { display: block; }
 main > h1 { margin-bottom: 16px; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.barra:not(:has(> :not([hidden]))) { display: none; }
 #mesas, #chaves { margin-top: 32px; }
 #lista-mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .mesa { padding: 16px 18px; background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; }
@@ -10,8 +11,9 @@ main > h1 { margin-bottom: 16px; }
 .mesa li { padding: 7px 0; border-top: 1px solid var(--linha); overflow-wrap: anywhere; }
 .mesa .venceu { color: var(--ouro); font-weight: 700; }
 #mesas select, #chaves select { width: auto; max-width: 100%; margin: 0; }
-#baixar-rodada { display: grid; place-items: center; width: 44px; padding: 0; }
-#baixar-rodada svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone { display: grid; place-items: center; width: 44px; padding: 0; background: none; border-color: transparent; color: var(--apoio); }
+.icone:hover { color: var(--tinta); }
+.icone svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #chaves iframe { display: block; width: 100%; height: 620px; border: 1px solid var(--linha); border-radius: 6px; }
 .barra a { color: inherit; text-decoration: none; }
 #escolha-liga { display: flex; align-items: center; gap: 10px; }
@@ -38,8 +40,8 @@ main #aviso { margin: 0 0 14px; }
 
 .titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 32px; margin-bottom: 24px; }
 .titulo h2 { font: 800 clamp(2rem, 4vw, 3.4rem)/1 Titulo, sans-serif; letter-spacing: -.02em; }
-.titulo .logo { max-width: 200px; max-height: 64px; }
-.titulo .contraste { padding: 8px 12px; border-radius: 6px; background: var(--preto); }
+.nome-liga { display: flex; align-items: center; gap: 10px; }
+.acoes { display: flex; }
 .titulo p { margin: 0 0 0 auto; color: var(--cinza); }
 .titulo .formato { margin: 10px 0 0; font-size: 1.15rem; }
 .formato a, .formato b { color: var(--azul); font-weight: 700; }
@@ -62,8 +64,8 @@ main #aviso { margin: 0 0 14px; }
 .pessoa b { display: block; font-size: 1.15rem; font-weight: 700; }
 .pessoa small { display: block; font-size: .95rem; color: var(--cinza); }
 .pessoa .campanha { display: none; }
-.pessoa small a { color: inherit; text-underline-offset: 3px; }
-.pessoa small a:hover { color: var(--azul); }
+.pessoa small a { text-underline-offset: 3px; }
+.pessoa small a:not(:hover) { text-decoration: none; }
 .recorte { position: relative; flex: none; width: 88px; height: 48px; overflow: hidden; border-radius: 4px; background: var(--risco); }
 .recorte img { position: absolute; max-width: none; }
 
