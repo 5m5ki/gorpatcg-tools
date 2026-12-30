@@ -29,9 +29,7 @@ registrar({
     Idioma: 'Language',
     'Em desenvolvimento': 'In development',
     'Histórico · Cimitarra Astral': 'History · Cimitarra Astral',
-    'Ferramentas para torneios de card game': 'Tools for card game tournaments',
-    'Magic, Pokémon, Yu-Gi-Oh! e One Piece. Preencha os resultados e exporte a imagem em PNG.':
-      'Magic, Pokémon, Yu-Gi-Oh! and One Piece. Fill in the results and export the image as PNG.',
+    Ferramentas: 'Tools',
     'Gerador de Top 8': 'Top 8 generator',
     'Painéis com a arte das cartas para post, story e transmissão.': 'Panels with card art for posts, stories and streams.',
     'Classificação por pontos, todos contra todos e temporada, prontas para postar.':

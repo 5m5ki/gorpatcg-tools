@@ -8,6 +8,7 @@
   <link rel="icon" href="icone.svg">
   <link rel="stylesheet" href="css/estilo.css">
   <script type="module" src="js/topo.js"></script>
+  <script type="module" src="js/ligas.js"></script>
 </head>
 <body>
   <header class="topo">
@@ -15,8 +16,17 @@
   </header>
 
   <main class="inicio">
-    <h1 data-t>Ferramentas para torneios de card game</h1>
-    <p class="chamada" data-t>Magic, Pokémon, Yu-Gi-Oh! e One Piece. Preencha os resultados e exporte a imagem em PNG.</p>
+    <h1 data-t>Ligas ativas</h1>
+    <div id="ligas"></div>
+    <div id="sem-ligas" hidden>
+      <div>
+        <h2 data-t>Nenhuma liga ativa no momento</h2>
+        <p data-t>Quando uma liga começar, ela aparece aqui.</p>
+      </div>
+      <div class="capas"><img src="img/magic.webp" alt=""><img src="img/pokemon.webp" alt=""><img src="img/yugioh.webp" alt=""><img src="img/onepiece.webp" alt=""></div>
+    </div>
+
+    <h2 class="secao" data-t>Ferramentas</h2>
     <div class="cartoes">
       <a class="cartao" href="top8.html">
         <img src="img/top8.webp" alt="" width="960" height="540">
