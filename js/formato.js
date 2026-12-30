@@ -1,0 +1,31 @@
+import { registrar } from './idioma.js';
+
+registrar({
+  en: {
+    'Regras do deck': 'Deck rules',
+    Partida: 'The game',
+    'Página oficial do formato': 'Official format page',
+    'Commander jogado para vencer, com os decks mais fortes possíveis.': 'Commander played to win, with the strongest decks possible.',
+    'Cartas de Return to Ravnica (2012) em diante.': 'Cards from Return to Ravnica (2012) forward.',
+    'Cartas da Oitava Edição (2003) em diante.': 'Cards from Eighth Edition (2003) forward.',
+    'Só cartas que já saíram como comuns.': 'Only cards that have been printed at common.',
+    '100 cartas, contando o comandante': '100 cards, commander included',
+    'Uma cópia de cada carta, fora terrenos básicos': 'One copy of each card, except basic lands',
+    'Só cartas com as cores da identidade do comandante': "Only cards within the commander's color identity",
+    'Sem limite de preço': 'No price limit',
+    'Mesas de 4, todos contra todos': 'Pods of 4, free for all',
+    'Cada jogador começa com 40 pontos de vida': 'Each player starts at 40 life',
+    'Cada jogador começa com 20 pontos de vida': 'Each player starts at 20 life',
+    'O comandante custa 2 manas a mais por vez que já foi conjurado da zona de comando': 'The commander costs 2 more mana for each previous time it was cast from the command zone',
+    'Quem recebe 21 de dano de combate do mesmo comandante perde': '21 combat damage from the same commander knocks you out',
+    'Mínimo de 60 cartas': '60 cards minimum',
+    'Até 4 cópias de cada carta, fora terrenos básicos': 'Up to 4 copies of each card, except basic lands',
+    'Reserva de até 15 cartas': 'Sideboard of up to 15 cards',
+    'Partidas de 1 contra 1': 'One-on-one matches',
+    'Se a carta já foi comum em papel ou no Magic Online, qualquer versão dela vale': 'If a card was ever common in paper or on Magic Online, any version of it is legal',
+    'Vale a lista oficial de banidas do Commander': 'The official Commander banned list applies',
+    'Vale a lista oficial de banidas do Pioneer': 'The official Pioneer banned list applies',
+    'Vale a lista oficial de banidas do Modern': 'The official Modern banned list applies',
+    'Vale a lista oficial de banidas do Pauper': 'The official Pauper banned list applies',
+  },
+});
