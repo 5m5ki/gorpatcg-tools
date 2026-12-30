@@ -1,7 +1,7 @@
 const CHAVE = 'idioma';
 const textos = { pt: {}, en: {} };
 
-let atual = localStorage.getItem(CHAVE) || (navigator.language.startsWith('pt') ? 'pt' : 'en');
+let atual = localStorage.getItem(CHAVE) || (navigator.languages.some(l => l.startsWith('pt')) ? 'pt' : 'en');
 
 export const idioma = () => atual;
 export const local = () => (atual === 'pt' ? 'pt-BR' : 'en-US');
