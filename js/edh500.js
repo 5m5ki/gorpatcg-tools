@@ -13,8 +13,8 @@ registrar({
       'My commander costs more than R$ 500. Is that allowed?',
     'Pode. O preço do comandante não conta. O teto vale para as outras 99 cartas.':
       'Yes. The commander’s price doesn’t count. The cap applies to the other 99 cards.',
-    'Commander com deck de até R$ 500, em uma liga suíça de mesas de quatro, feita para quem nem sempre consegue aparecer.':
-      'Commander with decks up to R$ 500, in a Swiss league of four-player tables made for people who can’t always show up.',
+    'Commander com deck de até R$ 500, em uma liga suíça de mesas de quatro.':
+      'Commander with decks up to R$ 500, in a Swiss league of four-player tables.',
     'eventos em um ou dois meses': 'events over one or two months',
     'jogadores por mesa, todos contra todos': 'players per table, free for all',
     'melhores eventos contam para cada jogador': 'best events count for each player',
@@ -34,10 +34,10 @@ registrar({
     Mesas: 'Tables',
     'O sorteio procura juntar jogadores com pontuação parecida e evitar que você enfrente de novo quem já enfrentou. Com pouca gente, alguma repetição pode acontecer.':
       'The draw tries to group players with similar scores and to keep you from facing the same people again. With few players, some repeats can happen.',
-    'As mesas são de quatro. Quando o número de presentes não fecha, entram mesas de três. Com cinco presentes, todo mundo joga na mesma mesa.':
-      'Tables have four players. When the numbers don’t work out, some tables have three. With five players, everyone plays at one table.',
+    'As mesas são de quatro, que também é o máximo. Quando o número de presentes não fecha, entram mesas de três. Com cinco presentes, fica uma mesa de três e uma de duas pessoas.':
+      'Tables have four players, which is also the maximum. When the numbers don’t work out, some tables have three. With five players, there is one table of three and one of two.',
     Presentes: 'Players',
-    'uma de 5': 'one of 5',
+    'uma de 3 e uma de 2': 'one of 3 and one of 2',
     'duas de 3': 'two of 3',
     'uma de 4 e uma de 3': 'one of 4 and one of 3',
     'duas de 4': 'two of 4',
@@ -98,11 +98,6 @@ registrar({
     'Quando a classificação atualiza?': 'When are the standings updated?',
     'A página da liga mostra o resultado cerca de um minuto depois de ele ser lançado.':
       'The league page shows a result about a minute after it is entered.',
-    'De onde vem a ideia': 'Where the idea comes from',
-    'Contar só os melhores resultados é comum em campeonatos longos. Na Fórmula 1 de 1988 valiam os 11 melhores de 16. Prost somou mais pontos no total, 105 contra 94, mas Senna foi campeão por 90 a 87 na conta dos melhores.':
-      'Counting only the best results is common in long championships. In the 1988 Formula 1 season, the best 11 of 16 counted. Prost scored more points overall, 105 to 94, but Senna took the title 90 to 87 on best results.',
-    'As regatas de vela fazem parecido: em séries longas, cada barco descarta os piores resultados.':
-      'Sailing does something similar: in long series, each boat drops its worst results.',
     'Ver a classificação': 'See the standings',
   },
 });
