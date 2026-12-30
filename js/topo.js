@@ -17,7 +17,7 @@ topo.insertAdjacentHTML('beforeend', `
   </div>`);
 
 document.querySelector('footer').innerHTML = `<span data-t>Imagens das cartas:</span>
-  <a href="https://scryfall.com">Scryfall</a>, <a href="https://pokemontcg.io">Pokémon TCG API</a>, <a href="https://ygoprodeck.com">YGOPRODeck</a>, <a href="https://optcgapi.com">OPTCG API</a>`;
+  <a href="https://magic.wizards.com">Magic: The Gathering</a>, <a href="https://scryfall.com">Scryfall</a>, <a href="https://pokemontcg.io">Pokémon TCG API</a>, <a href="https://ygoprodeck.com">YGOPRODeck</a>, <a href="https://optcgapi.com">OPTCG API</a>`;
 
 const botoes = [...topo.querySelectorAll('.idiomas button')];
 const marcar = () => botoes.forEach(b => b.setAttribute('aria-pressed', b.value === idioma()));
