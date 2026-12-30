@@ -43,7 +43,7 @@ registrar({
     Eventos: 'Events',
     '% de vitórias': 'Win rate',
     'Soma total': 'Full total',
-    'Regras da liga': 'League rules',
+    Formato: 'Format',
     Saldo: 'Diff.',
     'V-E-D': 'W-D-L',
     Etapa: 'Event',
@@ -65,6 +65,10 @@ const CORES = {
   empate: ['#e3e7ed', '#3a4454', 500],
   derrota: ['#ffffff', '#566070', 500],
   aberto: ['#ebeff5', '#566070', 500],
+};
+// formatos com página de regras
+const PAGINAS = {
+  EDH500: 'edh500.html', cEDH: 'cedh.html', Pioneer: 'pioneer.html', Modern: 'modern.html', Pauper: 'pauper.html',
 };
 const NOMES = { vitoria: 'Vitória', empate: 'Empate', derrota: 'Derrota', aberto: 'A jogar' };
 const EXEMPLO = ['Ana Prado', 'Caio Menezes', 'Lívia Torres', 'Rafael Nunes', 'Júlia Sá', 'Otávio Reis', 'Bia Camargo', 'Téo Vasques'];
@@ -125,8 +129,8 @@ function avisar(texto = '') {
   $('#aviso').textContent = texto;
 }
 
-const detalhe = () => [
-  JOGOS[liga.jogo].nome, liga.formato, liga.local,
+const detalhe = (formato = liga.formato) => [
+  JOGOS[liga.jogo].nome, formato, liga.local,
   liga.tipo !== 'temporada' && liga.rodada && t(liga.rodadas ? 'Rodada {rodada} de {rodadas}' : 'Rodada {rodada}', liga),
 ].filter(Boolean).join(', ');
 
@@ -231,7 +235,10 @@ function identificar(j, rec) {
 
 function cabecalho() {
   const logo = localStorage.getItem('logo');
-  return el('div', { className: 'titulo' }, el('h2', {}, liga.nome), el('p', {}, detalhe()),
+  const pagina = PAGINAS[liga.formato];
+  const formato = liga.formato && el('p', { className: 'formato' }, `${t('Formato')} `,
+    pagina ? el('a', { href: pagina }, liga.formato) : el('b', {}, liga.formato));
+  return el('div', { className: 'titulo' }, el('div', {}, el('h2', {}, liga.nome), formato || null), el('p', {}, detalhe('')),
     logo && el('img', {
       className: 'logo', alt: t('Logo da loja'), src: logo,
       onload: e => e.target.classList.toggle('contraste', precisaPlaca(e.target, false)),
@@ -420,7 +427,6 @@ function abrir(nova) {
   $('#tirar-logo').hidden = !localStorage.getItem('logo');
   $('#folha').hidden = false;
   $('#planilha').hidden = Boolean(liga.planilha);
-  $('#regras').hidden = !liga.planilha;
   montarFolha();
   montarMesas();
   montarChaves();

@@ -39,6 +39,9 @@ main #aviso { margin: 0 0 14px; }
 .titulo .logo { max-width: 200px; max-height: 64px; }
 .titulo .contraste { padding: 8px 12px; border-radius: 6px; background: var(--preto); }
 .titulo p { margin: 0 0 0 auto; color: var(--cinza); }
+.titulo .formato { margin: 10px 0 0; font-size: 1.15rem; }
+.formato a, .formato b { color: var(--azul); font-weight: 700; }
+.formato b { color: var(--preto); }
 
 .rolar { overflow-x: auto; }
 #folha table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
