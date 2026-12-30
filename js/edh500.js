@@ -5,8 +5,8 @@ registrar({
     Vitória: 'Win',
     Empate: 'Draw',
     Derrota: 'Loss',
-    'Commander com deck de até R$ 500, em uma liga aberta: você joga quando puder, com quem estiver disponível.':
-      'Commander with decks up to R$ 500, in an open league: you play when you can, with whoever is available.',
+    'Commander com deck de até R$ 500, em uma liga aberta: você joga quando puder, em mesas sorteadas entre os presentes.':
+      'Commander with decks up to R$ 500, in an open league: you play when you can, at tables drawn among the players who are there.',
     'O sistema de brackets do Commander não se aplica ao formato. O que limita o deck é o teto de R$ 500 e a lista de banidas.':
       'The Commander brackets system does not apply to this format. Decks are limited by the R$ 500 cap and the banned list.',
     'meses de liga': 'months of play',
@@ -21,17 +21,19 @@ registrar({
     'Os preços são travados na inscrição. Se uma carta subir depois disso, o deck inscrito continua valendo.':
       'Prices are locked when you sign up. If a card goes up after that, your registered deck is still legal.',
     'Como funciona': 'How it works',
-    'A liga dura 2 meses. Nesse tempo, cada um joga nos dias em que puder ir, com quem estiver lá. Não tem dia obrigatório, e ninguém é eliminado.':
-      'The league lasts 2 months. During that time, you play on the days you can make it, with whoever is there. No day is mandatory, and nobody gets knocked out.',
-    'Antes de começar a partida, os jogadores combinam que ela vale para a liga. No fim, enviam o resultado à organização: a data, quem jogou e quem venceu.':
-      'Before the game starts, the players agree that it counts for the league. When it ends, they send the result to the organizers: the date, who played and who won.',
+    'A liga dura 2 meses. Nesse tempo, cada um joga nos dias em que puder ir. Não tem dia obrigatório, e ninguém é eliminado.':
+      'The league lasts 2 months. During that time, you play on the days you can make it. No day is mandatory, and nobody gets knocked out.',
+    'Em cada partida, a organização sorteia as mesas entre os presentes. No fim, os jogadores enviam o resultado: a data, quem jogou e quem venceu.':
+      'For each game, the organizers draw the tables among the players who are there. When it ends, the players send in the result: the date, who played and who won.',
     'Quando os 2 meses acabam, os 4 primeiros da classificação jogam a mesa final. Quem vencer é o campeão.':
       'When the 2 months are over, the top 4 in the standings play the final table. The winner is the champion.',
     Mesas: 'Tables',
     'Toda mesa tem 3 ou 4 jogadores inscritos, todos contra todos. Mesa com menos de 3 não pode acontecer.':
       'Every table has 3 or 4 registered players, free for all. Tables with fewer than 3 are not allowed.',
-    'Vocês podem montar as mesas por conta própria ou usar o botão “Sortear mesas”, na página da liga. O sorteio usa só quem está presente e evita repetir adversários.':
-      'You can set up the tables yourselves or use the “Draw tables” button on the league page. The draw only uses the players who are there and avoids repeat opponents.',
+    'As mesas são formadas só pelo botão “Sortear mesas”, na página da liga, entre quem está presente. Mesa combinada entre os jogadores não vale. A única exceção é a mesa final.':
+      'Tables are only formed by the “Draw tables” button on the league page, among the players who are there. Tables arranged by the players don’t count. The only exception is the final table.',
+    'O sorteio evita ao máximo repetir uma mesa com os mesmos jogadores e, depois disso, repetir adversários. Se não houver outra combinação, como quando só 4 pessoas aparecem, a mesa se repete.':
+      'The draw does everything it can to avoid repeating a table with the same players, and after that, repeat opponents. If there is no other combination, such as when only 4 people show up, the table repeats.',
     'Com 5 presentes, sai uma mesa de 3 e duas pessoas aguardam. No sorteio da partida seguinte, elas entram primeiro.':
       'With 5 players, there is one table of 3 and two people wait. In the draw for the next game, they go first.',
     'Pontos por partida': 'Points per game',

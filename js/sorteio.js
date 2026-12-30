@@ -25,6 +25,7 @@ registrar({
     'Mesa {mesa}': 'Table {mesa}',
     Aguardando: 'Waiting',
     'Entram primeiro na próxima partida.': 'They go first in the next game.',
+    'Esta mesa se repete: o grupo já jogou 1 vez.': 'This table is a repeat: the group already played once.',
     'Este grupo já jogou {n} vezes. A partida é casual.': 'This group already played {n} times. The game is casual.',
   },
 });
@@ -59,15 +60,16 @@ function contagem(lista) {
   return x => vezes.get(x) || 0;
 }
 
-export function sortear(presentes, jogadas, limite, primeiro = []) {
+// quem aguardou entra primeiro; depois, o que mais pesa é não repetir a mesma mesa
+export function sortear(presentes, jogadas, primeiro = []) {
   const doGrupo = contagem(jogadas.map(grupo));
   const doPar = contagem(jogadas.flatMap(pares));
   const em3 = contagem(jogadas.filter(m => m.length === 3).flat());
   const custo = (nomes, espera) => {
-    if (espera) return nomes.filter(n => primeiro.includes(n)).length * 1e6;
+    if (espera) return nomes.filter(n => primeiro.includes(n)).length * 1e10;
     const repetidos = pares(nomes).reduce((s, p) => s + 100 * doPar(p) ** 2, 0);
     const curta = nomes.length === 3 ? nomes.reduce((s, n) => s + 40 * em3(n), 0) : 0;
-    return repetidos + curta + (doGrupo(grupo(nomes)) >= limite ? 1e4 : 0);
+    return repetidos + curta + 1e7 * doGrupo(grupo(nomes)) ** 2;
   };
   let melhor = null;
   for (let tentativa = 0; tentativa < (presentes.length > 24 ? 10 : 40); tentativa++) {
@@ -190,20 +192,25 @@ export function ligarSorteio(ligaAberta, arteDe) {
 
   function fazerSorteio() {
     const espera = dia.partidas[vendo - 1]?.espera || [];
-    dia.partidas[vendo] = sortear(dia.presentes, jogadas(vendo).todas, liga.regras.porGrupo, espera);
+    dia.partidas[vendo] = sortear(dia.presentes, jogadas(vendo).todas, espera);
     guardar();
     mostrarMesas(true);
+  }
+
+  function avisoRepetida(n) {
+    if (!n) return null;
+    const texto = n < liga.regras.porGrupo ? 'Esta mesa se repete: o grupo já jogou 1 vez.' : 'Este grupo já jogou {n} vezes. A partida é casual.';
+    return el('p', {}, t(texto, { n }));
   }
 
   function mostrarMesas(animar = false) {
     const { mesas, espera } = dia.partidas[vendo];
     const vezes = contagem(jogadas(vendo).todas.map(grupo));
-    const limite = liga.regras.porGrupo;
     const ultima = vendo === dia.partidas.length - 1;
     const blocos = mesas.map((nomes, i) => el('section', {},
       el('h3', {}, t('Mesa {mesa}', { mesa: i + 1 })),
       el('div', { className: 'lugares' }, ...nomes.map(n => carta(n))),
-      vezes(grupo(nomes)) >= limite && el('p', {}, t('Este grupo já jogou {n} vezes. A partida é casual.', { n: vezes(grupo(nomes)) }))));
+      avisoRepetida(vezes(grupo(nomes)))));
     if (espera.length) {
       blocos.push(el('section', { className: 'espera-mesa' }, el('h3', {}, t('Aguardando')),
         el('div', { className: 'lugares' }, ...espera.map(n => carta(n))), el('p', {}, t('Entram primeiro na próxima partida.'))));
