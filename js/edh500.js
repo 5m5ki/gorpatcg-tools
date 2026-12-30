@@ -25,8 +25,8 @@ registrar({
       'The league lasts 2 months and has 8 league days, with dates announced before it starts. You come on the days you can: none is mandatory, and nobody gets knocked out.',
     'Cada dia tem 2 sorteios de mesas entre os presentes. No fim de cada partida, os jogadores enviam o resultado: a data, quem jogou e quem venceu.':
       'Each day has 2 table draws among the players who are there. After each game, the players send in the result: the date, who played and who won.',
-    'Depois do último dia, os 4 primeiros da classificação jogam a mesa final. Quem vencer é o campeão.':
-      'After the last day, the top 4 in the standings play the final table. The winner is the champion.',
+    'Depois do último dia, os 4 primeiros da classificação jogam a mesa final, que decide o campeão.':
+      'After the last day, the top 4 in the standings play the final table, which decides the champion.',
     Mesas: 'Tables',
     'Toda mesa tem 3 ou 4 jogadores inscritos, todos contra todos. Mesa com menos de 3 não pode acontecer.':
       'Every table has 3 or 4 registered players, free for all. Tables with fewer than 3 are not allowed.',
@@ -39,8 +39,8 @@ registrar({
     'Pontos por partida': 'Points per game',
     Resultado: 'Result',
     Pontos: 'Points',
-    'Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa.':
-      'You score just for playing, because a loss is also worth 1 point. If the game ends with no winner, it is a draw for everyone at the table.',
+    'Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa, menos para quem abandonou.':
+      'You score just for playing, because a loss is also worth 1 point. If the game ends with no winner, it is a draw for everyone at the table, except anyone who left.',
     'Os pontos são os mesmos em mesas de 3 e de 4.':
       'Points are the same at tables of 3 and of 4.',
     'Dias de liga': 'League days',
@@ -97,8 +97,8 @@ registrar({
     'O dia é remarcado, porque a mesa precisa de pelo menos 3 jogadores inscritos.':
       'The day is rescheduled, because a table needs at least 3 registered players.',
     'Posso entrar no meio da liga?': 'Can I join halfway through?',
-    'Pode. Você começa com zero e soma a partir da primeira partida. Para ir à mesa final, ainda precisa de pelo menos 8 partidas, ou seja, 4 dias completos.':
-      'Yes. You start at zero and score from your first game. To reach the final table you still need at least 8 games, which means 4 full days.',
+    'Pode, até o 4º dia de liga. Você começa com zero e soma a partir da primeira partida. Quem entra no 4º dia ainda tem 5 dias para jogar, e 4 completos já dão o mínimo de 8 partidas.':
+      'Yes, up to the 4th league day. You start at zero and score from your first game. Joining on the 4th day still leaves you 5 days to play, and 4 full ones already give you the minimum of 8 games.',
     'Já joguei 10 partidas. Vale a pena continuar?':
       'I’ve played 10 games. Is it worth playing more?',
     'Vale. Um resultado melhor entra no lugar do pior, e seus pontos nunca caem por jogar mais. O que pode mudar é a porcentagem de vitórias, que só é usada para desempatar.':
@@ -109,6 +109,43 @@ registrar({
     'Quando a classificação atualiza?': 'When are the standings updated?',
     'A página da liga mostra o resultado cerca de um minuto depois de ele ser lançado.':
       'The league page shows a result about a minute after it is entered.',
+    'Vale destacar': 'Good to know',
+    'Dá para entrar na liga até o 4º dia.': 'You can join the league up to the 4th league day.',
+    'Depois da inscrição, o deck não pode mais ser alterado até o fim da liga.':
+      'Once registered, a deck can’t be changed until the league ends.',
+    'Desistir da partida só é permitido no seu próprio turno e sem magias na pilha.':
+      'You may only concede on your own turn, with no spells on the stack.',
+    'O deck inscrito é o mesmo até o fim da liga, inclusive o comandante. Nenhuma carta pode ser trocada, nem entre um dia e outro.':
+      'Your registered deck stays the same until the league ends, commander included. No card can be swapped, not even between league days.',
+    Partida: 'The game',
+    'Quem começa': 'Who goes first',
+    'Cada jogador rola dois dados, e o maior total começa. Se empatar, os empatados rolam de novo.':
+      'Each player rolls two dice, and the highest total goes first. If there is a tie, the tied players roll again.',
+    'Tirar dois 4 naturais não vence tudo: na liga, vale 8, como qualquer outro resultado.':
+      'Rolling two natural 4s is not an automatic win: in the league it counts as 8, like any other roll.',
+    Tempo: 'Time',
+    'Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado ou desistiu do jeito permitido. Só quem abandonou continua com 0.':
+      'Each game lasts 60 minutes. When time runs out, the game stops right there and it is a draw for everyone at the table, including anyone already eliminated or who conceded properly. Only players who left stay at 0.',
+    'Empate combinado é proibido. A partida só empata quando o tempo acaba ou quando o próprio jogo termina sem vencedor.':
+      'Agreeing to a draw is not allowed. A game is only a draw when time runs out or when the game itself ends with no winner.',
+    Desistência: 'Conceding',
+    'Só é permitido desistir no seu próprio turno e sem magias na pilha. Quem desiste assim fica com 1 ponto, o da derrota.':
+      'You may only concede on your own turn, with no spells on the stack. Conceding that way still gives you 1 point, for the loss.',
+    'Quem abandona a partida de outra forma faz 0 pontos nela.':
+      'Leaving the game any other way gives you 0 points for it.',
+    Abandono: 'Leaving',
+    'Quando há mesas de 3, o sorteio reveza quem joga nelas, porque é mais fácil vencer com menos adversários.':
+      'When there are tables of 3, the draw rotates who plays at them, because it is easier to win against fewer opponents.',
+    'Se alguém faltar à mesa final, entra o próximo da classificação. O mesmo vale se menos de 4 jogadores chegarem às 8 partidas.':
+      'If someone misses the final table, the next player in the standings takes the spot. The same goes if fewer than 4 players reach 8 games.',
+    'Na mesa final não há rolagem de dados: o 1º da classificação escolhe a posição dele na ordem de turno. Se a partida terminar empatada, ele é o campeão.':
+      'There is no dice roll at the final table: the top player in the standings chooses their place in the turn order. If the game ends in a draw, they are the champion.',
+    'Último dia para entrar': 'Last day to join',
+    'Sem voltis': 'No take-backs',
+    'Uma jogada errada só pode ser desfeita se todos na mesa concordarem.':
+      'A misplay can only be undone if everyone at the table agrees.',
+    'Se alguma informação já foi revelada, como uma carta comprada ou a mão de alguém, não tem volta, nem com acordo.':
+      'If any information has been revealed, such as a drawn card or someone’s hand, there is no going back, even if everyone agrees.',
     'Ver a classificação': 'See the standings',
   },
 });

@@ -26,24 +26,50 @@
       <li><b>10</b><span data-t>melhores partidas contam na classificação</span></li>
       <li><b>4</b><span data-t>primeiros vão para a mesa final</span></li>
     </ul>
+    <section id="atencao">
+      <h2 data-t>Vale destacar</h2>
+      <ul class="limites">
+        <li data-t>Dá para entrar na liga até o 4º dia.</li>
+        <li data-t>Depois da inscrição, o deck não pode mais ser alterado até o fim da liga.</li>
+        <li data-t>Desistir da partida só é permitido no seu próprio turno e sem magias na pilha.</li>
+      </ul>
+    </section>
     <section id="deck">
       <h2 data-t>Regras do deck</h2>
       <p data-t>Valem as regras normais do Commander: 100 cartas contando o comandante, sem repetir nenhuma além dos terrenos básicos, só com cores da identidade do comandante e respeitando a lista oficial de banidas.</p>
       <p data-t>O que muda é o preço: o deck pode custar no máximo R$ 500, somando o menor preço de cada carta na LigaMagic. O comandante não entra na conta.</p>
       <p data-t>Os preços são travados na inscrição. Se uma carta subir depois disso, o deck inscrito continua valendo.</p>
+      <p data-t>O deck inscrito é o mesmo até o fim da liga, inclusive o comandante. Nenhuma carta pode ser trocada, nem entre um dia e outro.</p>
     </section>
     <section id="como">
       <h2 data-t>Como funciona</h2>
       <p data-t>A liga dura 2 meses e tem 8 dias de liga, com datas avisadas antes de começar. Você vai nos dias em que puder: nenhum é obrigatório, e ninguém é eliminado.</p>
       <p data-t>Cada dia tem 2 sorteios de mesas entre os presentes. No fim de cada partida, os jogadores enviam o resultado: a data, quem jogou e quem venceu.</p>
-      <p data-t>Depois do último dia, os 4 primeiros da classificação jogam a mesa final. Quem vencer é o campeão.</p>
+      <p data-t>Depois do último dia, os 4 primeiros da classificação jogam a mesa final, que decide o campeão.</p>
     </section>
     <section id="mesas">
       <h2 data-t>Mesas</h2>
       <p data-t>Toda mesa tem 3 ou 4 jogadores inscritos, todos contra todos. Mesa com menos de 3 não pode acontecer.</p>
       <p data-t>As mesas são formadas só pelo botão “Sortear mesas”, na página da liga, entre quem está presente. A única exceção é a mesa final.</p>
       <p data-t>O sorteio evita ao máximo repetir uma mesa com os mesmos jogadores e, depois disso, repetir adversários. Se não houver outra combinação, como quando só 4 pessoas aparecem, a mesa se repete.</p>
+      <p data-t>Quando há mesas de 3, o sorteio reveza quem joga nelas, porque é mais fácil vencer com menos adversários.</p>
       <p data-t>Com 5 presentes, sai uma mesa de 3 e duas pessoas aguardam. No segundo sorteio do dia, elas entram primeiro.</p>
+    </section>
+    <section id="partida">
+      <h2 data-t>Partida</h2>
+      <h3 data-t>Quem começa</h3>
+      <p data-t>Cada jogador rola dois dados, e o maior total começa. Se empatar, os empatados rolam de novo.</p>
+      <p data-t>Tirar dois 4 naturais não vence tudo: na liga, vale 8, como qualquer outro resultado.</p>
+      <h3 data-t>Tempo</h3>
+      <p data-t>Cada partida tem 60 minutos. Quando o tempo acaba, a partida para na hora e é empate para todos da mesa, inclusive quem já foi eliminado ou desistiu do jeito permitido. Só quem abandonou continua com 0.</p>
+      <h3 data-t>Empate</h3>
+      <p data-t>Empate combinado é proibido. A partida só empata quando o tempo acaba ou quando o próprio jogo termina sem vencedor.</p>
+      <h3 data-t>Sem voltis</h3>
+      <p data-t>Uma jogada errada só pode ser desfeita se todos na mesa concordarem.</p>
+      <p data-t>Se alguma informação já foi revelada, como uma carta comprada ou a mão de alguém, não tem volta, nem com acordo.</p>
+      <h3 data-t>Desistência</h3>
+      <p data-t>Só é permitido desistir no seu próprio turno e sem magias na pilha. Quem desiste assim fica com 1 ponto, o da derrota.</p>
+      <p data-t>Quem abandona a partida de outra forma faz 0 pontos nela.</p>
     </section>
     <section id="pontos">
       <h2 data-t>Pontos por partida</h2>
@@ -53,9 +79,10 @@
           <tr><td data-t>Vitória</td><td><b>4</b></td></tr>
           <tr><td data-t>Empate</td><td><b>2</b></td></tr>
           <tr><td data-t>Derrota</td><td><b>1</b></td></tr>
+          <tr><td data-t>Abandono</td><td><b>0</b></td></tr>
         </tbody>
       </table>
-      <p data-t>Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa.</p>
+      <p data-t>Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa, menos para quem abandonou.</p>
       <p data-t>Os pontos são os mesmos em mesas de 3 e de 4.</p>
     </section>
     <section id="dias">
@@ -109,6 +136,8 @@
     <section id="final">
       <h2 data-t>Mesa final</h2>
       <p data-t>Os 4 melhores da classificação jogam a mesa final, que decide o campeão. Para ter direito à vaga, é preciso ter jogado pelo menos 8 partidas.</p>
+      <p data-t>Se alguém faltar à mesa final, entra o próximo da classificação. O mesmo vale se menos de 4 jogadores chegarem às 8 partidas.</p>
+      <p data-t>Na mesa final não há rolagem de dados: o 1º da classificação escolhe a posição dele na ordem de turno. Se a partida terminar empatada, ele é o campeão.</p>
       <h3 data-t>Desempate</h3>
       <p data-t>Se houver empate em pontos na disputa por uma vaga, vale esta ordem:</p>
       <ol class="limites">
@@ -129,6 +158,7 @@
           <tr><th scope="row" data-t>Melhores que contam</th><td>10</td><td>6</td></tr>
           <tr><th scope="row" data-t>Mínimo para a mesa final</th><td>8</td><td>5</td></tr>
           <tr><th scope="row" data-t>Pontuação máxima</th><td>40</td><td>24</td></tr>
+          <tr><th scope="row" data-t>Último dia para entrar</th><td>4º</td><td>3º</td></tr>
         </tbody>
       </table>
     </section>
@@ -148,7 +178,7 @@
       </details>
       <details>
         <summary data-t>Posso entrar no meio da liga?</summary>
-        <p data-t>Pode. Você começa com zero e soma a partir da primeira partida. Para ir à mesa final, ainda precisa de pelo menos 8 partidas, ou seja, 4 dias completos.</p>
+        <p data-t>Pode, até o 4º dia de liga. Você começa com zero e soma a partir da primeira partida. Quem entra no 4º dia ainda tem 5 dias para jogar, e 4 completos já dão o mínimo de 8 partidas.</p>
       </details>
       <details>
         <summary data-t>Já joguei 10 partidas. Vale a pena continuar?</summary>

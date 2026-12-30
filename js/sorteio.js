@@ -65,7 +65,7 @@ function contagem(lista) {
   return x => vezes.get(x) || 0;
 }
 
-// quem aguardou entra primeiro; depois, o que mais pesa é não repetir a mesma mesa
+// quem aguardou entra primeiro; depois pesam não repetir a mesma mesa, revezar as mesas de 3 e não repetir adversários
 export function sortear(presentes, jogadas, primeiro = []) {
   const doGrupo = contagem(jogadas.map(grupo));
   const doPar = contagem(jogadas.flatMap(pares));
@@ -73,8 +73,8 @@ export function sortear(presentes, jogadas, primeiro = []) {
   const custo = (nomes, espera) => {
     if (espera) return nomes.filter(n => primeiro.includes(n)).length * 1e10;
     const repetidos = pares(nomes).reduce((s, p) => s + 100 * doPar(p) ** 2, 0);
-    const curta = nomes.length === 3 ? nomes.reduce((s, n) => s + 40 * em3(n), 0) : 0;
-    return repetidos + curta + 1e7 * doGrupo(grupo(nomes)) ** 2;
+    const curta = nomes.length === 3 ? nomes.reduce((s, n) => s + 1e4 * em3(n) ** 2, 0) : 0;
+    return repetidos + curta + 1e8 * doGrupo(grupo(nomes)) ** 2;
   };
   let melhor = null;
   for (let tentativa = 0; tentativa < (presentes.length > 24 ? 10 : 40); tentativa++) {

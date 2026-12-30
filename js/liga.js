@@ -19,6 +19,7 @@ registrar({
     'Classificação até {data}': 'Standings through {data}',
     'resultados até {data}': 'results through {data}',
     'Conferir resultado': 'Check the result',
+    Abandonou: 'Left the game',
     'Em dourado, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.':
       'In gold, who is heading to the final table: the top {vagas} with at least {minimo} games.',
     'Decklist de {nome}': 'Decklist: {nome}',
@@ -388,7 +389,8 @@ function montarMesas(dia) {
     el('div', { className: 'mesa' },
       el('h3', {}, t('Mesa {mesa}', { mesa: i + 1 }), el('small', {}, estadoMesa(m))),
       el('ul', {}, ...m.nomes.map(nome => el('li', { className: nome === m.vencedor ? 'venceu' : '' },
-        nome === m.vencedor ? `${nome} · ${t('Vitória')}` : nome)))))));
+        nome === m.vencedor ? `${nome} · ${t('Vitória')}` : nome,
+        m.sairam.includes(nome) ? el('small', {}, t('Abandonou')) : null)))))));
 }
 
 $('#dia').addEventListener('change', e => montarMesas(e.target.value));
@@ -619,7 +621,7 @@ function posterTemporada(ctx, W, H) {
 
 function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
   const [claro, apoio, ouro] = ['#ffffff', '#afada8', '#f6d98a'];
-  const { nomes, vencedor, certa } = m;
+  const { nomes, vencedor, sairam, certa } = m;
   const { vitoria, empate, derrota } = liga.regras;
   const cabeca = Math.min(58, h * 0.3);
   const campeao = liga.jogadores.find(j => j.nome === vencedor);
@@ -649,7 +651,7 @@ function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
     const venceu = nome === vencedor;
     escrever(ctx, nome, x + 24, linha, w - 130, tam, { ...NOME, peso: venceu ? 800 : 600, cor: venceu ? ouro : claro });
     if (!certa) return;
-    const pontos = venceu ? vitoria : vencedor === 'Empate' ? empate : derrota;
+    const pontos = venceu ? vitoria : sairam.includes(nome) ? 0 : vencedor === 'Empate' ? empate : derrota;
     escrever(ctx, `+${pontos.toLocaleString(local())}`, x + w - 24, linha, 90, tam * 1.05, { ...FORTE, cor: venceu ? ouro : claro, lado: 'right' });
   });
 }
