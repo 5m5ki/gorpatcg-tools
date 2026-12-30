@@ -25,7 +25,7 @@ tbody th { border-bottom-width: 1px; border-bottom-color: var(--linha); color: i
 .eventos li:not(.vale) b { text-decoration: line-through; }
 .eventos b { display: block; font-size: 1.5rem; }
 .eventos span { font-size: .9rem; }
-.eventos .vale { background: #1f4fe0; border: 1px solid #1f4fe0; color: #fff; }
+.eventos .vale { background: var(--botao); border: 1px solid var(--botao); color: var(--sobre); }
 
 details { border-bottom: 1px solid var(--linha); }
 #duvidas h2 { margin-bottom: 10px; }

@@ -20,15 +20,15 @@ export const TELAS = {
 
 export const TEMAS = {
   noite: {
-    nome: 'Noite', destaque: '#ffc94a', fundo: '#0e1116', texto: '#ffffff', apoio: '#b4becc',
-    vazio: '#262d38', cartao: '#262d38', apagado: '#181d25', linha: '#4b5667',
+    nome: 'Noite', destaque: '#f6d98a', fundo: '#0c0c0d', texto: '#ffffff', apoio: '#afada8',
+    vazio: '#2f2f30', cartao: '#2f2f30', apagado: '#151517', linha: '#5f5e5d',
   },
   claro: {
-    nome: 'Claro', destaque: '#1f4fe0', fundo: '#f4f6f9', texto: '#0e1116', apoio: '#566070',
+    nome: 'Claro', destaque: '#1f4fe0', fundo: '#f4f6f9', texto: '#0c0c0d', apoio: '#566070',
     vazio: '#d3dae4', cartao: '#ffffff', apagado: '#e9edf3', linha: '#9aa6b6',
   },
   gelo: {
-    nome: 'Gelo', destaque: '#1f4fe0', fundo: '#dfe7f3', texto: '#0e1116', apoio: '#4f596a',
+    nome: 'Gelo', destaque: '#1f4fe0', fundo: '#dfe7f3', texto: '#0c0c0d', apoio: '#4f596a',
     vazio: '#c2cede', cartao: '#ffffff', apagado: '#edf1f7', linha: '#93a2b8',
   },
   roxo: {
@@ -72,7 +72,7 @@ function brilho(cor) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-export const textoSobre = cor => (brilho(cor) > 0.3 ? '#0e1116' : '#ffffff');
+export const textoSobre = cor => (brilho(cor) > 0.3 ? '#0c0c0d' : '#ffffff');
 
 function corNaFaixa({ cor, tema }) {
   const [a, b] = [brilho(cor), brilho(tema.fundo)].sort((x, y) => y - x);
