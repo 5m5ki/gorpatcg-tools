@@ -27,8 +27,8 @@ main > h1 { grid-column: 1 / -1; }
 .rolagem table { width: 100%; border-collapse: collapse; }
 .rolagem th { padding: 6px 4px; color: var(--apoio); font-weight: 500; text-align: left; white-space: nowrap; }
 .rolagem td { padding: 3px 4px; }
-.rolagem input { min-width: 150px; margin: 0; }
-.rolagem .curto input { min-width: 66px; width: 66px; padding: 8px 6px; }
+.rolagem input { min-width: 110px; margin: 0; }
+.rolagem .curto input { min-width: 58px; width: 58px; padding: 8px 6px; }
 .rolagem td .discreto { padding: 0 12px; font-size: 1.4rem; }
 .rolagem .total { font-weight: 700; text-align: right; }
 
