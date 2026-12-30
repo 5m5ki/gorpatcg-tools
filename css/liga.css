@@ -10,6 +10,8 @@ main > h1 { margin-bottom: 16px; }
 .mesa ul { margin: 0; padding: 0; list-style: none; }
 .mesa li { padding: 7px 0; border-top: 1px solid var(--linha); overflow-wrap: anywhere; }
 .mesa .venceu { color: var(--ouro); font-weight: 700; }
+.mesa li small { float: right; }
+#folha .final { margin: 16px 0 0; color: var(--cinza); }
 #mesas select, #chaves select { width: auto; max-width: 100%; margin: 0; }
 .icone { display: grid; place-items: center; width: 44px; padding: 0; background: none; border-color: transparent; color: var(--apoio); }
 .icone:hover { color: var(--tinta); }

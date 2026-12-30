@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EDH500</title>
-  <meta name="description" content="Regras do EDH500, a liga suíça de Commander: presença, mesas, pontos, melhores eventos e desempate.">
+  <meta name="description" content="Regras do EDH500, a liga aberta de Commander: deck, mesas, pontos, limites e mesa final.">
   <link rel="icon" href="icone.svg">
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/edh500.css">
@@ -18,14 +18,13 @@
 
   <main>
     <h1>EDH500</h1>
-    <p class="chamada" data-t>Commander com deck de até R$ 500, em uma liga suíça de mesas de quatro.</p>
-    <p class="proibido" data-t>Proxies não são permitidas. Todas as cartas do deck precisam ser originais.</p>
+    <p class="chamada" data-t>Commander com deck de até R$ 500, em uma liga aberta: você joga quando puder, com quem estiver disponível.</p>
     <p class="proibido" data-t>O sistema de brackets do Commander não se aplica ao formato. O que limita o deck é o teto de R$ 500 e a lista de banidas.</p>
     <ul class="resumo-regras">
-      <li><b>8</b><span data-t>eventos em um ou dois meses</span></li>
-      <li><b>4</b><span data-t>jogadores por mesa, todos contra todos</span></li>
-      <li><b>5</b><span data-t>melhores eventos contam para cada jogador</span></li>
-      <li><b>3</b><span data-t>eventos no mínimo para concorrer ao título</span></li>
+      <li><b>2</b><span data-t>meses de liga</span></li>
+      <li><b>16</b><span data-t>primeiras partidas de cada jogador valem pontos</span></li>
+      <li><b>10</b><span data-t>melhores partidas contam na classificação</span></li>
+      <li><b>4</b><span data-t>primeiros vão para a mesa final</span></li>
     </ul>
     <section id="deck">
       <h2 data-t>Regras do deck</h2>
@@ -35,87 +34,100 @@
     </section>
     <section id="como">
       <h2 data-t>Como funciona</h2>
-      <p data-t>A liga tem 8 eventos, e cada evento é uma rodada. Você joga uma partida por evento, na mesa em que for sorteado.</p>
-      <p data-t>Suíço quer dizer que ninguém é eliminado. Quem perde continua jogando, e a cada rodada você tende a enfrentar gente com pontuação parecida com a sua.</p>
-      <p data-t>No fim dos 8 eventos, quem estiver em primeiro na classificação leva o título. Não tem mata-mata.</p>
-    </section>
-    <section id="presenca">
-      <h2 data-t>Presença</h2>
-      <p data-t>Ninguém precisa ir a todos os eventos. No dia, a organização marca quem está presente, e o sorteio usa só essas pessoas.</p>
-      <p data-t>Quem falta não marca pontos naquele evento e também não perde nada do que já tem. Para concorrer ao título, é preciso ter jogado pelo menos 3 eventos.</p>
+      <p data-t>A liga dura 2 meses. Nesse tempo, cada um joga nos dias em que puder ir, com quem estiver lá. Não tem dia obrigatório, e ninguém é eliminado.</p>
+      <p data-t>Antes de começar a partida, os jogadores combinam que ela vale para a liga. No fim, enviam o resultado à organização: a data, quem jogou e quem venceu.</p>
+      <p data-t>Quando os 2 meses acabam, os 4 primeiros da classificação jogam a mesa final. Quem vencer é o campeão.</p>
     </section>
     <section id="mesas">
       <h2 data-t>Mesas</h2>
-      <p data-t>O sorteio procura juntar jogadores com pontuação parecida e evitar que você enfrente de novo quem já enfrentou. Com pouca gente, alguma repetição pode acontecer.</p>
-      <p data-t>As mesas são de quatro, que também é o máximo. Quando o número de presentes não fecha, entram mesas de três. Com cinco presentes, fica uma mesa de três e uma de duas pessoas.</p>
-      <table>
-        <thead><tr><th scope="col" data-t>Presentes</th><th scope="col" data-t>Mesas</th></tr></thead>
-        <tbody>
-          <tr><td>5</td><td data-t>uma de 3 e uma de 2</td></tr>
-          <tr><td>6</td><td data-t>duas de 3</td></tr>
-          <tr><td>7</td><td data-t>uma de 4 e uma de 3</td></tr>
-          <tr><td>8</td><td data-t>duas de 4</td></tr>
-          <tr><td>9</td><td data-t>três de 3</td></tr>
-          <tr><td>10</td><td data-t>uma de 4 e duas de 3</td></tr>
-          <tr><td>11</td><td data-t>duas de 4 e uma de 3</td></tr>
-          <tr><td>12</td><td data-t>três de 4</td></tr>
-        </tbody>
-      </table>
-      <p data-t>Os pontos são os mesmos em qualquer tamanho de mesa.</p>
+      <p data-t>Toda mesa tem 3 ou 4 jogadores inscritos, todos contra todos. Mesa com menos de 3 não pode acontecer.</p>
+      <p data-t>Vocês podem montar as mesas por conta própria ou usar o botão “Sortear mesas”, na página da liga. O sorteio usa só quem está presente e evita repetir adversários.</p>
+      <p data-t>Com 5 presentes, sai uma mesa de 3 e duas pessoas aguardam. No sorteio da partida seguinte, elas entram primeiro.</p>
     </section>
     <section id="pontos">
-      <h2 data-t>Pontos por evento</h2>
-      <p data-t>Só de jogar, você já ganha 1 ponto. O resultado da mesa soma mais pontos a esse.</p>
+      <h2 data-t>Pontos por partida</h2>
       <table>
-        <thead><tr><th scope="col" data-t>Resultado</th><th scope="col" data-t>Por jogar</th><th scope="col" data-t>Pelo resultado</th><th scope="col" data-t>Total</th></tr></thead>
+        <thead><tr><th scope="col" data-t>Resultado</th><th scope="col" data-t>Pontos</th></tr></thead>
         <tbody>
-          <tr><td data-t>Vitória</td><td>1</td><td>3</td><td><b>4</b></td></tr>
-          <tr><td data-t>Empate</td><td>1</td><td>1</td><td><b>2</b></td></tr>
-          <tr><td data-t>Derrota</td><td>1</td><td>0</td><td><b>1</b></td></tr>
-          <tr><td data-t>Ausência</td><td>0</td><td>0</td><td><b>0</b></td></tr>
+          <tr><td data-t>Vitória</td><td><b>4</b></td></tr>
+          <tr><td data-t>Empate</td><td><b>2</b></td></tr>
+          <tr><td data-t>Derrota</td><td><b>1</b></td></tr>
         </tbody>
       </table>
-      <p data-t>Se a partida terminar sem vencedor, conta como empate para todos da mesa, e cada um fica com 2 pontos.</p>
+      <p data-t>Só de jogar você já marca, porque a derrota também vale 1 ponto. Se a partida terminar sem vencedor, é empate para todos da mesa.</p>
+      <p data-t>Os pontos são os mesmos em mesas de 3 e de 4.</p>
+    </section>
+    <section id="limites">
+      <h2 data-t>O que vale para a liga</h2>
+      <p data-t>Os limites abaixo existem para que ninguém ganhe a liga só por jogar mais vezes ou sempre com as mesmas pessoas.</p>
+      <ul class="limites">
+        <li data-t>Valem as 16 primeiras partidas de cada jogador.</li>
+        <li data-t>Valem até 2 partidas por dia para cada jogador.</li>
+        <li data-t>O mesmo grupo de jogadores vale até 2 vezes na liga. Se mudar uma pessoa, já é outro grupo.</li>
+      </ul>
+      <p data-t>O que passar disso é partida casual: podem jogar à vontade, só não marca pontos. Se apenas uma pessoa da mesa já atingiu o limite de partidas, a partida é casual para ela e vale para as outras.</p>
     </section>
     <section id="melhores">
-      <h2 data-t>Os 5 melhores eventos</h2>
-      <p data-t>A classificação soma só os 5 melhores eventos de cada jogador. Se você jogou mais do que isso, os piores ficam de fora. Se jogou 5 ou menos, todos contam.</p>
-      <p data-t>Assim, faltar algumas vezes não tira ninguém da disputa, e quem vai sempre tem mais chances de trocar um resultado ruim por um bom.</p>
+      <h2 data-t>As 10 melhores partidas</h2>
+      <p data-t>A classificação soma só as 10 melhores partidas de cada jogador. Se você jogou mais do que isso, as piores ficam de fora. Se jogou 10 ou menos, todas contam.</p>
       <h3 data-t>Exemplo</h3>
-      <p data-t>Ana jogou os 8 eventos: 5 vitórias, 2 empates e 1 derrota. A soma de tudo dá 25, mas só os 5 melhores valem. São as 5 vitórias: 5 × 4 = 20 pontos.</p>
+      <p data-t>Ana jogou 16 partidas: 5 vitórias, 3 empates e 8 derrotas. A soma de tudo dá 34, mas só as 10 melhores valem: 5 vitórias, 3 empates e 2 derrotas. São 20 + 6 + 2 = 28 pontos.</p>
       <ol class="eventos">
+        <li class="vale"><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
+        <li class="vale"><b>1</b><span data-t>Derrota</span></li>
+        <li class="vale"><b>2</b><span data-t>Empate</span></li>
         <li><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-        <li><b>2</b><span data-t>Empate</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
+        <li><b>1</b><span data-t>Derrota</span></li>
+        <li class="vale"><b>2</b><span data-t>Empate</span></li>
+        <li><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-        <li><b>2</b><span data-t>Empate</span></li>
+        <li><b>1</b><span data-t>Derrota</span></li>
+        <li><b>1</b><span data-t>Derrota</span></li>
+        <li class="vale"><b>2</b><span data-t>Empate</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
+        <li><b>1</b><span data-t>Derrota</span></li>
       </ol>
-      <p data-t>Beto jogou 5 eventos: 4 vitórias e 1 empate. Todos contam: 4 × 4 + 2 = 18 pontos.</p>
+      <p data-t>Beto jogou 10 partidas: 6 vitórias, 1 empate e 3 derrotas. Todas contam: 24 + 2 + 3 = 29 pontos. Ele fica na frente de Ana, mesmo com 6 partidas a menos.</p>
       <ol class="eventos">
+        <li class="vale"><b>4</b><span data-t>Vitória</span></li>
+        <li class="vale"><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
         <li class="vale"><b>2</b><span data-t>Empate</span></li>
+        <li class="vale"><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-      </ol>
-      <p data-t>Se Beto jogar mais um evento e vencer, o empate sai da conta e a vitória entra no lugar. Ele chega a 20 pontos e empata com Ana, mesmo tendo jogado dois eventos a menos.</p>
-      <ol class="eventos">
-        <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-        <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-        <li><b>2</b><span data-t>Empate</span></li>
-        <li class="vale"><b>4</b><span data-t>Vitória</span></li>
-        <li class="vale"><b>4</b><span data-t>Vitória</span></li>
+        <li class="vale"><b>1</b><span data-t>Derrota</span></li>
         <li class="vale"><b>4</b><span data-t>Vitória</span></li>
       </ol>
     </section>
-    <section id="desempate">
-      <h2 data-t>Desempate</h2>
-      <p data-t>Quando dois jogadores têm os mesmos pontos, fica na frente quem tem a maior porcentagem de vitórias. Para essa conta valem todos os eventos jogados, não só os 5 melhores.</p>
-      <p data-t>No exemplo, Ana venceu 5 de 8, que dá 62,5%. Beto venceu 5 de 6, que dá 83,3%. Beto fica na frente.</p>
-      <p data-t>Se a porcentagem também for igual, passa quem tem mais vitórias. Se nem isso resolver, a organização decide.</p>
+    <section id="final">
+      <h2 data-t>Mesa final</h2>
+      <p data-t>Os 4 melhores da classificação jogam a mesa final, que decide o campeão. Para ter direito à vaga, é preciso ter jogado pelo menos 8 partidas válidas.</p>
+      <h3 data-t>Desempate</h3>
+      <p data-t>Se houver empate em pontos na disputa por uma vaga, vale esta ordem:</p>
+      <ol class="limites">
+        <li data-t>Maior porcentagem de vitórias nas partidas válidas.</li>
+        <li data-t>Mais vitórias nas mesas em que os empatados se enfrentaram.</li>
+        <li data-t>Mesa extra entre os empatados.</li>
+      </ol>
+      <p data-t>Por exemplo, Caio também tem 28 pontos, com 6 vitórias e 4 derrotas. Ele venceu 6 de 10, que dá 60%. Ana venceu 5 de 16, que dá 31,3%. Caio fica na frente.</p>
+    </section>
+    <section id="duracao">
+      <h2 data-t>Liga de 1 ou de 2 meses</h2>
+      <p data-t>O padrão é 2 meses. Quando a liga for de 1 mês, os números mudam assim, e o resto continua igual:</p>
+      <table>
+        <thead><tr><td></td><th scope="col" data-t>2 meses</th><th scope="col" data-t>1 mês</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-t>Partidas que valem</th><td>16</td><td>10</td></tr>
+          <tr><th scope="row" data-t>Melhores que contam</th><td>10</td><td>6</td></tr>
+          <tr><th scope="row" data-t>Mínimo para a mesa final</th><td>8</td><td>5</td></tr>
+          <tr><th scope="row" data-t>Pontuação máxima</th><td>40</td><td>24</td></tr>
+        </tbody>
+      </table>
     </section>
     <section id="duvidas">
       <h2 data-t>Perguntas comuns</h2>
@@ -124,28 +136,24 @@
         <p data-t>Pode. O preço do comandante não conta. O teto vale para as outras 99 cartas.</p>
       </details>
       <details>
-        <summary data-t>Faltei a um evento. Perco pontos?</summary>
-        <p data-t>Não. Você só deixa de marcar naquele dia. Como contam os 5 melhores de 8, dá para faltar a 3 eventos e ainda ter os 5 resultados cheios.</p>
+        <summary data-t>Preciso ir toda semana?</summary>
+        <p data-t>Não. Você joga nos dias em que puder. Para ter as 10 melhores cheias em 2 meses, bastam 10 partidas, e dá para fazer até 2 por dia.</p>
+      </details>
+      <details>
+        <summary data-t>Só apareceram 2 pessoas. A partida vale?</summary>
+        <p data-t>Não. A mesa precisa de pelo menos 3 jogadores inscritos.</p>
       </details>
       <details>
         <summary data-t>Posso entrar no meio da liga?</summary>
-        <p data-t>Pode. Você começa com zero e soma a partir do primeiro evento que jogar. Para concorrer ao título, ainda precisa jogar pelo menos 3.</p>
+        <p data-t>Pode. Você começa com zero e soma a partir da primeira partida. Para ir à mesa final, ainda precisa de pelo menos 8 partidas válidas.</p>
       </details>
       <details>
-        <summary data-t>Já joguei 5 eventos. Vale a pena continuar indo?</summary>
-        <p data-t>Vale, se algum dos seus 5 não foi vitória: um resultado melhor entra no lugar do pior. Seus pontos nunca caem por jogar mais. O que pode mudar é a porcentagem de vitórias, que só é usada para desempatar.</p>
-      </details>
-      <details>
-        <summary data-t>Qual é a pontuação máxima?</summary>
-        <p data-t>20 pontos, com 5 vitórias.</p>
-      </details>
-      <details>
-        <summary data-t>Joguei só 2 eventos. Apareço na classificação?</summary>
-        <p data-t>Aparece, com os pontos que fez. Só não concorre ao título enquanto não chegar a 3 eventos.</p>
+        <summary data-t>Já joguei 10 partidas. Vale a pena continuar?</summary>
+        <p data-t>Vale, até a 16ª. Um resultado melhor entra no lugar do pior, e seus pontos nunca caem por jogar mais. O que pode mudar é a porcentagem de vitórias, que só é usada para desempatar.</p>
       </details>
       <details>
         <summary data-t>O que é a “soma total” da classificação?</summary>
-        <p data-t>São os pontos de todos os eventos que a pessoa jogou, sem descartar nada. Serve só de curiosidade: a ordem usa a coluna Pontos.</p>
+        <p data-t>São os pontos de todas as partidas válidas, sem descartar nenhuma. Serve só de curiosidade: a ordem usa a coluna Pontos.</p>
       </details>
       <details>
         <summary data-t>Quando a classificação atualiza?</summary>

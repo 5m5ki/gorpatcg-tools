@@ -1,0 +1,279 @@
+import { registrar, t } from './idioma.js';
+
+registrar({
+  en: {
+    'Sortear mesas': 'Draw tables',
+    Fechar: 'Close',
+    'Toque em quem está na loja agora.': 'Tap everyone who is at the store right now.',
+    'Desmarque quem foi embora e marque quem chegou.': 'Untap those who left and tap those who arrived.',
+    'Ninguém cadastrado ainda.': 'Nobody signed up yet.',
+    'já jogou {n} hoje': 'already played {n} today',
+    'estava aguardando': 'was waiting',
+    '{n} presentes': '{n} here',
+    '1 presente': '1 here',
+    'São precisos pelo menos 3 jogadores.': 'You need at least 3 players.',
+    '1 mesa de {k}': '1 table of {k}',
+    '{n} mesas de {k}': '{n} tables of {k}',
+    '{n} aguardando': '{n} waiting',
+    'Limpar marcações': 'Clear all',
+    'Ver mesas': 'See tables',
+    Sortear: 'Draw',
+    'Sortear de novo': 'Draw again',
+    'Mudar presentes': 'Change players',
+    'Próxima partida': 'Next game',
+    'Partida {n}': 'Game {n}',
+    'Mesa {mesa}': 'Table {mesa}',
+    Aguardando: 'Waiting',
+    'Entram primeiro na próxima partida.': 'They go first in the next game.',
+    'Este grupo já jogou {n} vezes. A partida é casual.': 'This group already played {n} times. The game is casual.',
+  },
+});
+
+const CHAVE = 'sorteio';
+const hoje = () => new Date().toLocaleDateString('sv');
+const grupo = nomes => nomes.toSorted().join('|');
+
+function embaralhar(lista) {
+  const l = [...lista];
+  for (let i = l.length - 1; i > 0; i--) {
+    const k = Math.floor(Math.random() * (i + 1));
+    [l[i], l[k]] = [l[k], l[i]];
+  }
+  return l;
+}
+
+// só mesas de 4 e 3; com 5 presentes, 2 aguardam
+function tamanhos(n) {
+  if (n === 5) return [3];
+  const de3 = (4 - n % 4) % 4;
+  return [...Array((n - 3 * de3) / 4).fill(4), ...Array(de3).fill(3)];
+}
+
+function pares(nomes) {
+  return nomes.flatMap((a, i) => nomes.slice(i + 1).map(b => grupo([a, b])));
+}
+
+function contagem(lista) {
+  const vezes = new Map();
+  for (const x of lista) vezes.set(x, (vezes.get(x) || 0) + 1);
+  return x => vezes.get(x) || 0;
+}
+
+export function sortear(presentes, jogadas, limite, primeiro = []) {
+  const doGrupo = contagem(jogadas.map(grupo));
+  const doPar = contagem(jogadas.flatMap(pares));
+  const em3 = contagem(jogadas.filter(m => m.length === 3).flat());
+  const custo = (nomes, espera) => {
+    if (espera) return nomes.filter(n => primeiro.includes(n)).length * 1e6;
+    const repetidos = pares(nomes).reduce((s, p) => s + 100 * doPar(p) ** 2, 0);
+    const curta = nomes.length === 3 ? nomes.reduce((s, n) => s + 40 * em3(n), 0) : 0;
+    return repetidos + curta + (doGrupo(grupo(nomes)) >= limite ? 1e4 : 0);
+  };
+  let melhor = null;
+  for (let tentativa = 0; tentativa < (presentes.length > 24 ? 10 : 40); tentativa++) {
+    const fila = embaralhar(presentes);
+    const mesas = tamanhos(fila.length).map(n => fila.splice(0, n));
+    const espera = mesas.length;
+    mesas.push(fila);
+    let mudou = true;
+    while (mudou) {
+      mudou = false;
+      for (let a = 0; a < mesas.length; a++) {
+        for (let b = a + 1; b < mesas.length; b++) {
+          for (let x = 0; x < mesas[a].length; x++) {
+            for (let y = 0; y < mesas[b].length; y++) {
+              const antes = custo(mesas[a], a === espera) + custo(mesas[b], b === espera);
+              const trocar = () => { [mesas[a][x], mesas[b][y]] = [mesas[b][y], mesas[a][x]]; };
+              trocar();
+              if (custo(mesas[a], a === espera) + custo(mesas[b], b === espera) < antes) mudou = true;
+              else trocar();
+            }
+          }
+        }
+      }
+    }
+    const total = mesas.reduce((s, m, i) => s + custo(m, i === espera), 0);
+    if (!melhor || total < melhor.total) melhor = { total, mesas: mesas.slice(0, espera), espera: mesas[espera] };
+  }
+  return { mesas: melhor.mesas, espera: melhor.espera };
+}
+
+function el(tag, props = {}, ...filhos) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...filhos.filter(Boolean));
+  return e;
+}
+
+const botao = (texto, onclick, className = '') => el('button', { type: 'button', onclick, className }, texto);
+
+export function ligarSorteio(ligaAberta, arteDe) {
+  const tela = document.querySelector('#sorteio');
+  const palco = tela.querySelector('.palco');
+  const rodape = tela.querySelector('.rodape');
+  let liga = null;
+  let dia = null;
+  // partida que está na tela; igual ao total quando a próxima ainda vai ser sorteada
+  let vendo = 0;
+
+  // presentes e mesas do dia ficam só neste aparelho
+  function abrirDia() {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE)) || {};
+    dia = salvo.liga === liga.id && salvo.dia === hoje() ? salvo : { liga: liga.id, dia: hoje(), presentes: [], partidas: [] };
+    const nomes = liga.jogadores.map(j => j.nome);
+    dia.presentes = dia.presentes.filter(n => nomes.includes(n));
+  }
+
+  const guardar = () => localStorage.setItem(CHAVE, JSON.stringify(dia));
+
+  // mesas da planilha mais as sorteadas hoje que ainda não foram lançadas
+  function jogadas(ate) {
+    const lancadas = liga.mesas.map(m => m.nomes);
+    const deHoje = liga.mesas.filter(m => m.dia === dia.dia).map(m => grupo(m.nomes));
+    const faltam = dia.partidas.slice(0, ate).flatMap(p => p.mesas).filter(m => {
+      const i = deHoje.indexOf(grupo(m));
+      if (i >= 0) deHoje.splice(i, 1);
+      return i < 0;
+    });
+    return { todas: [...lancadas, ...faltam], hoje: [...liga.mesas.filter(m => m.dia === dia.dia).map(m => m.nomes), ...faltam] };
+  }
+
+  function carta(nome, tag = 'div') {
+    const j = liga.jogadores.find(x => x.nome === nome) || { nome };
+    const arte = arteDe(j);
+    return el(tag, { className: 'carta' }, el('span', { className: 'virar' },
+      el('span', { className: 'frente' }, arte && el('img', { src: arte, alt: '' }), el('b', {}, nome), el('small', {}, j.deck || '')),
+      el('span', { className: 'verso' })));
+  }
+
+  function contar() {
+    const n = dia.presentes.length;
+    const lugares = n > 2 ? tamanhos(n) : [];
+    const de = k => {
+      const quantas = lugares.filter(x => x === k).length;
+      return quantas && t(quantas === 1 ? '1 mesa de {k}' : '{n} mesas de {k}', { n: quantas, k });
+    };
+    const divisao = n < 3 ? t('São precisos pelo menos 3 jogadores.') : [
+      de(4), de(3), n === 5 && t('{n} aguardando', { n: 2 }),
+    ].filter(Boolean).join(', ');
+    rodape.querySelector('p').replaceChildren(el('b', {}, n === 1 ? t('1 presente') : t('{n} presentes', { n })), el('span', {}, divisao));
+    rodape.querySelector('.principal').disabled = n < 3;
+    rodape.querySelector('.limpar').disabled = !n;
+  }
+
+  function mostrarPresenca() {
+    const jogos = contagem(jogadas(vendo).hoje.flat());
+    const espera = dia.partidas[vendo - 1]?.espera || [];
+    const lista = liga.jogadores.map(j => j.nome).sort((a, b) => a.localeCompare(b)).map(nome => {
+      const e = carta(nome, 'button');
+      e.type = 'button';
+      e.setAttribute('aria-pressed', dia.presentes.includes(nome));
+      const nota = espera.includes(nome) ? t('estava aguardando') : jogos(nome) >= liga.regras.porDia && t('já jogou {n} hoje', { n: jogos(nome) });
+      if (nota) e.append(el('i', {}, nota));
+      e.addEventListener('click', () => {
+        const dentro = dia.presentes.includes(nome);
+        dia.presentes = dentro ? dia.presentes.filter(n => n !== nome) : [...dia.presentes, nome];
+        e.setAttribute('aria-pressed', !dentro);
+        guardar();
+        contar();
+      });
+      return e;
+    });
+    palco.replaceChildren(
+      el('p', {}, lista.length ? t(vendo ? 'Desmarque quem foi embora e marque quem chegou.' : 'Toque em quem está na loja agora.') : t('Ninguém cadastrado ainda.')),
+      el('div', { className: 'presenca' }, ...lista));
+    rodape.replaceChildren(el('p', { role: 'status' }),
+      dia.partidas.length ? botao(t('Ver mesas'), () => { vendo = dia.partidas.length - 1; mostrarMesas(); }) : '',
+      botao(t('Limpar marcações'), () => { dia.presentes = []; guardar(); mostrarPresenca(); }, 'limpar'),
+      botao(t('Sortear'), fazerSorteio, 'principal'));
+    contar();
+  }
+
+  function fazerSorteio() {
+    const espera = dia.partidas[vendo - 1]?.espera || [];
+    dia.partidas[vendo] = sortear(dia.presentes, jogadas(vendo).todas, liga.regras.porGrupo, espera);
+    guardar();
+    mostrarMesas(true);
+  }
+
+  function mostrarMesas(animar = false) {
+    const { mesas, espera } = dia.partidas[vendo];
+    const vezes = contagem(jogadas(vendo).todas.map(grupo));
+    const limite = liga.regras.porGrupo;
+    const ultima = vendo === dia.partidas.length - 1;
+    const blocos = mesas.map((nomes, i) => el('section', {},
+      el('h3', {}, t('Mesa {mesa}', { mesa: i + 1 })),
+      el('div', { className: 'lugares' }, ...nomes.map(n => carta(n))),
+      vezes(grupo(nomes)) >= limite && el('p', {}, t('Este grupo já jogou {n} vezes. A partida é casual.', { n: vezes(grupo(nomes)) }))));
+    if (espera.length) {
+      blocos.push(el('section', { className: 'espera-mesa' }, el('h3', {}, t('Aguardando')),
+        el('div', { className: 'lugares' }, ...espera.map(n => carta(n))), el('p', {}, t('Entram primeiro na próxima partida.'))));
+    }
+    const abas = dia.partidas.length > 1 && el('div', { className: 'abas' }, ...dia.partidas.map((_, i) => {
+      const b = botao(t('Partida {n}', { n: i + 1 }), () => { vendo = i; mostrarMesas(); });
+      b.setAttribute('aria-pressed', i === vendo);
+      return b;
+    }));
+    palco.replaceChildren(...[abas, el('div', { className: blocos.length > 2 ? 'mesas' : 'mesas poucas' }, ...blocos)].filter(Boolean));
+    palco.scrollTop = 0;
+    rodape.replaceChildren(...(ultima ? [
+      botao(t('Mudar presentes'), mostrarPresenca),
+      botao(t('Sortear de novo'), fazerSorteio),
+      botao(t('Próxima partida'), () => { vendo += 1; mostrarPresenca(); }, 'principal'),
+    ] : []));
+    if (animar) distribuir();
+  }
+
+  // as cartas se juntam no centro, embaralham e vão uma a uma para as mesas
+  function distribuir() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { left, top, width, height } = palco.getBoundingClientRect();
+    const mesas = [...palco.querySelectorAll('section')].map(s => [...s.querySelectorAll('.carta')]);
+    const ordem = [0, 1, 2, 3].flatMap(lugar => mesas.map(m => m[lugar]).filter(Boolean));
+    const passo = Math.min(110, 1600 / ordem.length);
+    palco.classList.add('sorteando');
+    const voos = ordem.map((c, i) => {
+      const r = c.getBoundingClientRect();
+      const x = left + width / 2 - r.left - r.width / 2;
+      const y = top + height / 2 - r.top - r.height / 2;
+      const lado = i % 2 ? 1 : -1;
+      const monte = (dx = 0, giro = 0) => ({ transform: `translate(${x + dx}px, ${y - i * 1.5}px) rotate(${giro}deg)` });
+      const abre = Math.min(150, width * 0.24);
+      const torto = (i * 37) % 9 - 4;
+      c.style.zIndex = ordem.length - i;
+      const espera = 1700 + i * passo;
+      c.querySelector('.virar').animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0)' }],
+        { duration: 480, delay: espera + 380, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+      const voo = c.animate([monte(), { transform: `translate(${x * 0.35}px, ${y * 0.35 - 40}px) rotate(${lado * 14}deg) scale(1.12)`, offset: 0.5 }, { transform: 'none' }],
+        { duration: 620, delay: espera, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
+      // criada depois do voo para valer enquanto ele não começa
+      c.animate([
+        { transform: `translate(${x + lado * width * 0.7}px, ${y + (i % 5 - 2) * 60}px) rotate(${lado * 50}deg)`, easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { ...monte(0, torto), offset: 0.28 },
+        { ...monte(lado * abre, lado * 9), offset: 0.42, easing: 'ease-in' },
+        { ...monte(0, torto), offset: 0.55 },
+        { ...monte(-lado * abre, -lado * 9), offset: 0.69, easing: 'ease-in' },
+        { ...monte(0, torto), offset: 0.82 },
+        monte(),
+      ], { duration: 1700, easing: 'ease-out' });
+      return voo.finished.then(() => { c.style.zIndex = ''; });
+    });
+    const estas = palco.querySelector('.mesas');
+    // um toque pula a animação
+    estas.addEventListener('click', () => estas.getAnimations({ subtree: true }).forEach(a => a.finish()), { once: true });
+    Promise.allSettled(voos).then(() => {
+      if (palco.contains(estas)) palco.classList.remove('sorteando');
+    });
+  }
+
+  document.querySelector('#abrir-sorteio').addEventListener('click', () => {
+    liga = ligaAberta();
+    abrirDia();
+    vendo = Math.max(0, dia.partidas.length - 1);
+    palco.classList.remove('sorteando');
+    tela.showModal();
+    if (dia.partidas.length) mostrarMesas();
+    else mostrarPresenca();
+  });
+
+  tela.querySelector('[value=fechar]').addEventListener('click', () => tela.close());
+}

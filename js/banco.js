@@ -22,7 +22,7 @@ export function pontuar(liga, j) {
 export function classificar(liga) {
   return liga.jogadores
     .map(j => ({ ...j, pontos: j.pontos ?? pontuar(liga, j) }))
-    .sort((a, b) => b.pontos - a.pontos || (b.desempate || 0) - (a.desempate || 0) || b.v - a.v || a.nome.localeCompare(b.nome));
+    .sort((a, b) => b.pontos - a.pontos || (b.desempate || 0) - (a.desempate || 0) || (b.confronto ?? b.v) - (a.confronto ?? a.v) || a.nome.localeCompare(b.nome));
 }
 
 // placar de a contra b, guardado uma vez só por confronto
@@ -37,7 +37,7 @@ export function resultado(p) {
   return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
 }
 
-// planilha do Google aberta para leitura, com as abas Jogadores, Rodadas e Classificação
+// planilha do Google aberta para leitura, com as abas Jogadores, Mesas e Classificação
 
 function lerCsv(texto) {
   const linhas = [[]];
@@ -60,21 +60,42 @@ async function lerAba(link, aba, colunas, titulo) {
 
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
-// mesma conta da aba Classificação, parando na rodada pedida
-export function apurar({ regras: [jogar, vitoria, empate, contam], mesas, jogadores }, ate = Infinity) {
-  const limite = contam || Infinity;
-  return jogadores.map(j => {
-    const vencedores = mesas.filter(m => m.vencedor && m.rodada <= ate && m.nomes.includes(j.nome)).map(m => m.vencedor);
-    const eventos = vencedores.length;
+// quem marca ponto em cada mesa, pela ordem em que foram jogadas; o que passa dos limites é casual
+function validar(mesas, { porDia, porGrupo, maximo }) {
+  const vezes = {};
+  const contar = chave => { vezes[chave] = (vezes[chave] || 0) + 1; return vezes[chave]; };
+  return mesas.toSorted((a, b) => a.dia.localeCompare(b.dia)).map(m => {
+    const certa = new Set(m.nomes).size === m.nomes.length && ['Empate', ...m.nomes].includes(m.vencedor);
+    const pronta = certa && contar(m.nomes.toSorted().join('|')) <= porGrupo;
+    return { ...m, vale: pronta ? m.nomes.filter(n => contar(`${m.dia} ${n}`) <= porDia && contar(n) <= maximo) : [] };
+  });
+}
+
+// mesma conta da aba Classificação, parando no dia pedido
+export function apurar({ regras, mesas, jogadores }, ate = '9999') {
+  const { vitoria, empate, derrota, melhores } = regras;
+  const jogadas = mesas.filter(m => m.dia <= ate);
+  const lista = jogadores.map(j => {
+    const vencedores = jogadas.filter(m => m.vale.includes(j.nome)).map(m => m.vencedor);
+    const partidas = vencedores.length;
     const v = vencedores.filter(n => n === j.nome).length;
     const e = vencedores.filter(n => n === 'Empate').length;
+    const d = partidas - v - e;
+    const contamV = Math.min(v, melhores);
+    const contamE = Math.min(e, melhores - contamV);
     return {
-      ...j, v, e, d: eventos - v - e, eventos,
-      desempate: eventos ? Math.round(1000 * v / eventos) / 10 : 0,
-      soma: eventos * jogar + v * vitoria + e * empate,
-      pontos: Math.min(eventos, limite) * jogar + Math.min(v, limite) * vitoria + Math.min(e, Math.max(0, limite - v)) * empate,
+      ...j, v, e, d, partidas,
+      desempate: partidas ? Math.round(1000 * v / partidas) / 10 : 0,
+      soma: v * vitoria + e * empate + d * derrota,
+      pontos: contamV * vitoria + contamE * empate + Math.min(d, melhores - contamV - contamE) * derrota,
     };
   });
+  const empatados = (a, b) => a.pontos === b.pontos && a.desempate === b.desempate;
+  return lista.map(j => ({
+    ...j,
+    confronto: jogadas.filter(m => m.vencedor === j.nome && m.vale.includes(j.nome)
+      && lista.some(o => o.nome !== j.nome && m.vale.includes(o.nome) && empatados(o, j))).length,
+  }));
 }
 
 function linkLigaMagic(texto) {
@@ -83,17 +104,19 @@ function linkLigaMagic(texto) {
 }
 
 export async function lerPlanilha(liga) {
-  const [gente, rodadas, valores] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:H', 'Rodada'),
+  const [gente, linhas, valores] = await Promise.all([
+    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:F', 'Data'),
     lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
   ]);
-  const mesas = rodadas.map(([rodada, data, mesa, a, b, c, d, vencedor]) => (
-    { rodada: numero(rodada), data, mesa, nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length);
+  const [vitoria, empate, derrota, maximo, melhores, minimo, porDia, porGrupo, vagas] = valores.map(([, valor]) => numero(valor));
+  const regras = { vitoria, empate, derrota, maximo, melhores, minimo, porDia, porGrupo, vagas };
+  const mesas = validar(linhas.map(([data, a, b, c, d, vencedor]) => (
+    { dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length > 2), regras);
   const nova = {
     ...liga,
     mesas,
-    regras: valores.map(([, valor]) => numero(valor)),
-    rodada: Math.max(0, ...mesas.map(m => m.rodada)) || '',
+    regras,
+    ultimo: mesas.at(-1)?.dia || '',
     jogadores: gente.map(([nome, comandante, link]) => ({
       id: nome, nome, deck: comandante, link: linkLigaMagic(link), extra: 0,
       // com dois comandantes, a arte é a do primeiro
