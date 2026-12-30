@@ -502,56 +502,111 @@ function risco(ctx, y, cor, alt = 1) {
   ctx.fillRect(60, y, 960, alt);
 }
 
+const FUNDO = '#0c0c0d';
+const DOURADO = '#f6d98a';
+
+function degrade(ctx, [x0, y0, x1, y1], paradas, area) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  for (const [onde, forca] of paradas) g.addColorStop(onde, `rgb(12 12 13 / ${forca})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(...area);
+}
+
+function arteEm(ctx, img, x, y, w, h) {
+  const [ix, iy, iw, ih] = enquadrar(img, liga.jogo, w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.drawImage(img, x + ix, y + iy, iw, ih);
+  ctx.restore();
+}
+
+// a arte fica perto do tamanho original, à direita, e some no fundo desfocado dela mesma
+function capaLider(ctx, img, W, alt) {
+  // reduzir e ampliar desfoca também no Safari, que não tem ctx.filter
+  const [media, pequena] = [el('canvas', { width: 90, height: 45 }), el('canvas', { width: 12, height: 6 })];
+  arteEm(media.getContext('2d'), img, 0, 0, 90, 45);
+  pequena.getContext('2d').drawImage(media, 0, 0, 12, 6);
+  media.getContext('2d').drawImage(pequena, 0, 0, 90, 45);
+  ctx.drawImage(media, 0, 0, W, alt);
+  degrade(ctx, [0, 0, W * 0.6, 0], [[0, 0.88], [1, 0.4]], [0, 0, W, alt]);
+  const larg = 800;
+  const folha = el('canvas', { width: larg, height: alt });
+  const f = folha.getContext('2d');
+  f.imageSmoothingQuality = 'high';
+  arteEm(f, img, 0, 0, larg, alt);
+  f.globalCompositeOperation = 'destination-in';
+  const some = f.createLinearGradient(0, 0, larg * 0.45, 0);
+  some.addColorStop(0, 'transparent');
+  some.addColorStop(1, '#000');
+  f.fillStyle = some;
+  f.fillRect(0, 0, larg, alt);
+  ctx.drawImage(folha, W - larg, 0);
+  degrade(ctx, [0, alt * 0.4, 0, alt], [[0, 0], [0.55, 0.72], [1, 1]], [0, 0, W, alt + 1]);
+}
+
+function cartaoFinalista(ctx, j, pos, dentro, x, y, w, h) {
+  const img = imagem(arteDe(j), () => {});
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 12);
+  ctx.clip();
+  ctx.fillStyle = '#19191b';
+  ctx.fillRect(x, y, w, h);
+  if (img) arteEm(ctx, img, x, y, w, h);
+  degrade(ctx, [0, y + h * 0.2, 0, y + h], [[0, 0], [0.6, 0.82], [1, 0.96]], [x, y, w, h]);
+  ctx.restore();
+  ctx.strokeStyle = dentro ? DOURADO : '#3c3c3c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 11);
+  ctx.stroke();
+  const base = y + h - 46;
+  const larg = escrever(ctx, j.pontos, x + w - 18, y + h - 20, 90, 50, { ...FORTE, cor: dentro ? DOURADO : '#ffffff', lado: 'right' });
+  const n = escrever(ctx, pos, x + 18, base, 40, 32, { ...FORTE, cor: dentro ? DOURADO : '#afada8' });
+  escrever(ctx, j.nome, x + 28 + n, base, w - 60 - n - larg, 32, { ...NOME, cor: '#ffffff' });
+  escrever(ctx, j.deck, x + 18, y + h - 20, w - 50 - larg, 19, { cor: '#c9c7c1' });
+}
+
 function posterPontos(ctx, W, H) {
   const lista = classificar(liga);
   const final = vagas(lista);
   const [lider, ...resto] = lista;
-  const outros = resto.slice(0, 11);
-  const [claro, apoio, ouro] = ['#ffffff', '#afada8', '#f6d98a'];
-  ctx.fillStyle = '#0c0c0d';
+  const perto = resto.slice(0, 3);
+  const outros = resto.slice(3, 13);
+  const [claro, apoio] = ['#ffffff', '#afada8'];
+  ctx.fillStyle = FUNDO;
   ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = 'high';
   const img = imagem(arteDe(lider), () => {});
-  const topo = img ? 470 : 110;
-  if (img) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(W, 0);
-    ctx.lineTo(W, topo - 110);
-    ctx.lineTo(0, topo);
-    ctx.clip();
-    ctx.drawImage(img, ...enquadrar(img, liga.jogo, W, topo));
-    ctx.restore();
-  }
-  const base = topo + 100;
-  escrever(ctx, 1, 60, base, 90, 130, { ...FORTE, cor: ouro });
-  const larg = escrever(ctx, lider.pontos, W - 60, base, 240, 116, { ...FORTE, cor: ouro, lado: 'right' });
-  escrever(ctx, lider.nome, 164, base - 42, W - 244 - larg, 62, { ...NOME, peso: 800, cor: claro });
-  escrever(ctx, [lider.deck, campanha(lider)].filter(Boolean).join(', '), 164, base, W - 244 - larg, 28, { cor: apoio });
+  const topo = img ? 524 : 230;
+  if (img) capaLider(ctx, img, W, topo);
+  const base = topo - 40;
+  escrever(ctx, 1, 60, base, 90, 130, { ...FORTE, cor: DOURADO });
+  const larg = escrever(ctx, lider.pontos, W - 60, base, 240, 116, { ...FORTE, cor: DOURADO, lado: 'right' });
+  escrever(ctx, lider.nome, 150, base - 42, W - 230 - larg, 68, { ...NOME, peso: 800, cor: claro });
+  escrever(ctx, [lider.deck, campanha(lider)].filter(Boolean).join(', '), 150, base, W - 230 - larg, 28, { cor: '#c9c7c1' });
 
-  const inicio = base + 26;
-  const alt = Math.min(88, (H - 150 - inicio) / outros.length);
-  const tam = Math.min(36, alt * 0.48);
+  const w = (960 - 18 * 2) / 3;
+  perto.forEach((j, i) => cartaoFinalista(ctx, j, i + 2, final.dentro.includes(j), 60 + i * (w + 18), topo, w, 196));
+
+  const inicio = topo + (perto.length ? 214 : 0);
+  const alt = Math.min(72, (H - 130 - inicio) / Math.max(outros.length, 1));
+  const tam = Math.min(32, alt * 0.52);
   outros.forEach((j, i) => {
     const y = inicio + i * alt;
     const linha = y + alt / 2 + tam * 0.35;
-    const dentro = final.dentro.includes(j);
-    if (dentro) {
-      ctx.fillStyle = 'rgb(246 217 138 / .12)';
-      ctx.fillRect(40, y, W - 80, alt - 1);
-      ctx.fillStyle = ouro;
-      ctx.fillRect(40, y, 3, alt - 1);
-    }
-    escrever(ctx, i + 2, 60, linha, 60, tam * 1.05, { ...FORTE, cor: dentro ? ouro : apoio });
-    const n = escrever(ctx, j.nome, 128, linha, 420, tam, { ...NOME, cor: claro });
-    escrever(ctx, j.deck, 146 + n, linha, 640 - n, tam * 0.68, { cor: apoio });
+    const cor = final.dentro.includes(j) ? DOURADO : null;
+    escrever(ctx, i + 5, 60, linha, 60, tam, { ...FORTE, cor: cor || apoio });
+    const n = escrever(ctx, j.nome, 122, linha, 420, tam, { ...NOME, cor: cor || claro });
+    escrever(ctx, j.deck, 138 + n, linha, 640 - n, tam * 0.68, { cor: apoio });
     escrever(ctx, campanha(j), 924, linha, 130, tam * 0.7, { cor: apoio, lado: 'right' });
-    escrever(ctx, j.pontos, W - 60, linha, 90, tam * 1.16, { ...FORTE, cor: dentro ? ouro : claro, lado: 'right' });
-    if (i + 1 === final.fim) risco(ctx, y + alt - 2, ouro, 2);
-    else risco(ctx, y + alt - 1, '#3c3c3c');
+    escrever(ctx, j.pontos, W - 60, linha, 90, tam * 1.1, { ...FORTE, cor: cor || claro, lado: 'right' });
+    if (i < outros.length - 1) risco(ctx, y + alt - 1, '#2b2b2c');
   });
-  escrever(ctx, liga.nome, 60, H - 78, 960, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
-  escrever(ctx, detalhe(), 60, H - 44, 960, 22, { cor: apoio });
+  escrever(ctx, liga.nome, 60, H - 74, 960, 34, { ...FORTE, largura: 'semi-expanded', cor: claro });
+  escrever(ctx, detalhe(), 60, H - 42, 960, 22, { cor: apoio });
 }
 
 function folhaClara(ctx, W, H) {
@@ -638,8 +693,8 @@ function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
     const [ix, iy, iw, ih] = enquadrar(img, liga.jogo, w, h);
     ctx.drawImage(img, x + ix, y + iy, iw, ih);
     const sombra = ctx.createLinearGradient(x, 0, x + w, 0);
-    sombra.addColorStop(0, 'rgb(12 12 13 / .92)');
-    sombra.addColorStop(1, 'rgb(12 12 13 / .74)');
+    sombra.addColorStop(0, 'rgb(12 12 13 / .9)');
+    sombra.addColorStop(1, 'rgb(12 12 13 / .5)');
     ctx.fillStyle = sombra;
     ctx.fillRect(x, y, w, h);
   }
@@ -699,19 +754,12 @@ function posterDia(ctx, W, H, dia) {
       const y = inicio + 20 + (i % porLado) * alt;
       const linha = y + alt / 2 + letra * 0.35;
       const dentro = final.dentro.includes(j);
-      if (dentro) {
-        ctx.fillStyle = 'rgb(246 217 138 / .12)';
-        ctx.fillRect(x - 14, y, larg + 28, alt - 1);
-        ctx.fillStyle = ouro;
-        ctx.fillRect(x - 14, y, 3, alt - 1);
-      }
       escrever(ctx, i + 1, x, linha, 50, letra * 1.05, { ...FORTE, cor: dentro ? ouro : apoio });
-      escrever(ctx, j.nome, x + 58, linha, larg - 230, letra, { ...NOME, cor: claro });
+      escrever(ctx, j.nome, x + 58, linha, larg - 230, letra, { ...NOME, cor: dentro ? ouro : claro });
       escrever(ctx, campanha(j), x + larg - 84, linha, 80, letra * 0.72, { cor: apoio, lado: 'right' });
       escrever(ctx, j.pontos.toLocaleString(local()), x + larg, linha, 74, letra * 1.12, { ...FORTE, cor: dentro ? ouro : claro, lado: 'right' });
-      const corte = i === final.fim;
-      ctx.fillStyle = corte ? ouro : '#3c3c3c';
-      ctx.fillRect(x, y + alt - (corte ? 2 : 1), larg, corte ? 2 : 1);
+      ctx.fillStyle = '#2b2b2c';
+      ctx.fillRect(x, y + alt - 1, larg, 1);
     });
   }
 }
@@ -787,7 +835,7 @@ async function exportar(desenhar, jogadores, nome) {
 }
 
 $('#baixar').addEventListener('click', () => {
-  exportar(POSTER[liga.tipo], liga.tipo === 'pontos' ? classificar(liga).slice(0, 1) : []);
+  exportar(POSTER[liga.tipo], liga.tipo === 'pontos' ? classificar(liga).slice(0, 4) : []);
 });
 
 $('#baixar-dia').addEventListener('click', () => {
