@@ -256,8 +256,8 @@ h2 { margin: 0; font-size: 1.4rem; line-height: 1.1; overflow-wrap: anywhere; }
 #resultados span { margin-top: 3px; font-size: .88rem; font-weight: 400; color: var(--apoio); }
 #mais { display: block; margin: 18px auto 0; }
 
-footer { padding-top: 36px; padding-bottom: 28px; font-size: .9rem; color: var(--apoio); }
-footer p { max-width: 75ch; margin: 0; }
+footer { padding-top: 36px; padding-bottom: 24px; font-size: .8rem; color: var(--apoio); }
+footer a { color: inherit; }
 
 @media (max-width: 900px) {
   .centro, main, footer { padding-left: 16px; padding-right: 16px; }

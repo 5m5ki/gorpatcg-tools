@@ -3,9 +3,7 @@ import { idioma, local, registrar, t } from './idioma.js';
 
 registrar({
   en: {
-    'Imagens:': 'Images:',
     '{n} jogadores': '{n} players',
-    'Artes: {nomes}': 'Art: {nomes}',
     '1º lugar': '1st place',
     Quartas: 'Quarterfinals',
     Semifinal: 'Semifinals',
@@ -247,34 +245,11 @@ function cabecalho(p, x, y, w, tam, lateral) {
   return Math.max(tam * 1.05 + menor * 1.25 * linhas.length, logo && alt);
 }
 
-const LAMINA = new Path2D('M5 27C18 25 26 16 27 3c-5 9-12 15-21 18zM9 4l1.3 3.7L14 9l-3.7 1.3L9 14l-1.3-3.7L4 9l3.7-1.3z');
-
-const letraRodape = p => Math.min(p.W, p.H) * 0.016;
-const altRodape = p => letraRodape(p) * 3.5;
+const letraRodape = p => Math.min(p.W, p.H) * 0.021;
+const altRodape = p => (p.est.rodape ? letraRodape(p) * 2.2 : 0);
 
 function rodape(p, x, base, w) {
-  const tam = letraRodape(p);
-  const { ctx, est, lista, tema, cor } = p;
-  ctx.save();
-  ctx.translate(x + w - tam * 1.7, base - tam * 1.35);
-  ctx.scale(tam * 0.055, tam * 0.055);
-  ctx.fillStyle = cor;
-  ctx.fill(LAMINA);
-  ctx.restore();
-
-  const direita = x + w - tam * 2.6;
-  const usado = est.rodape
-    ? escrever(ctx, est.rodape, direita, base, w * 0.4, tam * 1.3, { cor: tema.texto, peso: 700, lado: 'right' }) + 30
-    : 0;
-  const artistas = [...new Set(lista.map(j => j.artista).filter(Boolean))];
-  const direitos = [...new Set(lista.filter(j => j.arte).map(j => JOGOS[j.jogo]?.creditos.replace('Imagens:', t('Imagens:'))).filter(Boolean))];
-  const texto = [artistas.length && t('Artes: {nomes}', { nomes: artistas.join(', ') }), ...direitos].filter(Boolean).join('. ').replace('..', '.');
-  const larg = w - tam * 2.6 - usado;
-  ctx.font = fonte(tam, 400, NORMAL);
-  const linhas = quebrar(ctx, texto, larg, 2);
-  linhas.forEach((l, i) => {
-    escrever(ctx, l, x, base - (linhas.length - 1 - i) * tam * 1.3, larg, tam, { cor: tema.apoio });
-  });
+  escrever(p.ctx, p.est.rodape, x, base, w, letraRodape(p), { cor: p.tema.texto, peso: 600 });
 }
 
 // modelos
@@ -365,8 +340,8 @@ function laminasDeitadas(p) {
   const corte = n > 8 ? Math.min(6, Math.ceil(n / 2)) : n;
   const fileiras = [lista.slice(0, corte), lista.slice(corte)].filter(f => f.length);
   const vao = 10;
-  const altTexto = (fileiras.length > 1 ? 128 : 178) * Math.max(1, texto);
-  const altFila = (base - 40 - y0) / fileiras.length;
+  const altTexto = (fileiras.length > 1 ? 128 : 160) * Math.max(1, texto);
+  const altFila = (base - altRodape(p) - y0) / fileiras.length;
   const altArte = altFila - altTexto;
   const inc = altArte * 0.18;
   const caixas = [];

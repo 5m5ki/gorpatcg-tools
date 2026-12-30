@@ -54,7 +54,6 @@ const magic = {
   nome: 'Magic',
   formatos: ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Commander', 'Duel Commander', 'Draft', 'Selado'],
   dica: 'Nome da carta, em português ou inglês',
-  creditos: 'Magic: The Gathering © Wizards of the Coast · Imagens: Scryfall',
   exemplo: { formato: 'Commander', decks: [
     'Atraxa, Praetors\' Voice',
     'Edgar Markov',
@@ -120,7 +119,6 @@ const yugioh = {
   nome: 'Yu-Gi-Oh!',
   formatos: ['Avançado', 'Genesys', 'Tradicional', 'GOAT', 'Edison', 'Speed Duel', 'Rush Duel'],
   dica: 'Nome da carta, em português ou inglês',
-  creditos: 'Yu-Gi-Oh! © Studio Dice/SHUEISHA, TV TOKYO, KONAMI · Imagens: YGOPRODeck',
   janela: [0, 0.03, 1, 0.8],
   exemplo: { formato: 'Avançado', decks: [
     ['Blue-Eyes', 'Blue-Eyes White Dragon'],
@@ -196,7 +194,6 @@ const pokemon = {
   nome: 'Pokémon',
   formatos: ['Padrão', 'Expandido', 'GLC', 'Draft'],
   dica: 'Nome em inglês ou código, como sv3-125',
-  creditos: '© Pokémon, Nintendo, Creatures, GAME FREAK · Imagens: Pokémon TCG API',
   janela: [0.08, 0.15, 0.84, 0.31],
   exemplo: { formato: 'Padrão', decks: [
     ['Lugia VSTAR', 'swsh12-139'],
@@ -237,7 +234,6 @@ const onepiece = {
   nome: 'One Piece',
   formatos: ['Standard', 'Extra Regulation', 'Selado'],
   dica: 'Nome em inglês ou código, como OP01-001',
-  creditos: 'One Piece © Eiichiro Oda/Shueisha, Toei Animation, Bandai · Imagens: OPTCG API',
   // abaixo disso as imagens trazem "SAMPLE" escrito por cima
   janela: [0.04, 0.09, 0.92, 0.315],
   exemplo: { formato: 'Standard', decks: [

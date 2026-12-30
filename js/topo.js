@@ -22,6 +22,9 @@ topo.innerHTML = `
     </div>
   </div>`;
 
+document.querySelector('footer').innerHTML = `<span data-t>Imagens das cartas:</span>
+  <a href="https://scryfall.com">Scryfall</a>, <a href="https://pokemontcg.io">Pokémon TCG API</a>, <a href="https://ygoprodeck.com">YGOPRODeck</a>, <a href="https://optcgapi.com">OPTCG API</a>`;
+
 const botoes = [...topo.querySelectorAll('.idiomas button')];
 const marcar = () => botoes.forEach(b => b.setAttribute('aria-pressed', b.value === idioma()));
 botoes.forEach(b => b.addEventListener('click', () => trocar(b.value)));
@@ -45,8 +48,6 @@ registrar({
     'Ranking dos jogadores ao longo da temporada.': 'Player ranking across the season.',
     'Torneios que já aconteceram e os que estão em andamento.': 'Past tournaments and the ones in progress.',
     'Ir para o gerador de Top 8': 'Go to the Top 8 generator',
-    'Imagens de cartas:': 'Card images:',
-    'As artes pertencem aos donos de cada jogo. Site feito por fãs, sem vínculo com as editoras.':
-      'Card art belongs to the owners of each game. Fan-made site, not affiliated with the publishers.',
+    'Imagens das cartas:': 'Card images:',
   },
 });
