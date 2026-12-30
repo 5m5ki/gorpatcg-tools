@@ -37,7 +37,7 @@ export function resultado(p) {
   return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
 }
 
-// planilha do Google aberta para leitura, com as abas Jogadores e Rodadas
+// planilha do Google aberta para leitura, com as abas Jogadores, Rodadas e Eventos
 
 function lerCsv(texto) {
   const linhas = [[]];
@@ -61,14 +61,16 @@ async function lerAba(link, aba, colunas, titulo) {
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
 export async function lerPlanilha(liga) {
-  const [gente, rodadas] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:G', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:H', 'Rodada'),
+  const [gente, rodadas, eventos] = await Promise.all([
+    lerAba(liga.planilha, 'Jogadores', 'A:G', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:I', 'Rodada'),
+    lerAba(liga.planilha, 'Eventos', 'A:B', 'Rodada'),
   ]);
-  const mesas = rodadas.map(([rodada, mesa, , a, b, c, d, vencedor]) => (
-    { rodada: numero(rodada), mesa, nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length);
+  const mesas = rodadas.map(([rodada, mesa, , a, b, c, d, e, vencedor]) => (
+    { rodada: numero(rodada), mesa, nomes: [a, b, c, d, e].filter(Boolean), vencedor })).filter(m => m.nomes.length);
   return {
     ...liga,
     mesas,
+    datas: Object.fromEntries(eventos.map(([rodada, data]) => [numero(rodada), data])),
     rodada: Math.max(0, ...mesas.map(m => m.rodada)) || '',
     jogadores: gente.map(([nome, deck, carta, v, e, d, pontos]) => ({
       id: nome, nome, deck, carta, v: numero(v), e: numero(e), d: numero(d), extra: 0, desempate: '', pontos: numero(pontos),

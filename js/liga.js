@@ -325,12 +325,18 @@ function montarFolha() {
   $('#folha').replaceChildren(cabecalho(), ...(vazia ? [el('p', {}, t('Esta liga ainda não tem resultados.'))] : MONTAR[liga.tipo]()));
 }
 
+function nomeRodada(rodada) {
+  const [dia, mes, ano] = (liga.datas?.[rodada] || '').split('/');
+  const data = ano && new Date(ano, mes - 1, dia).toLocaleDateString(local(), { day: '2-digit', month: '2-digit' });
+  return [t('Rodada {rodada}', { rodada }), data].filter(Boolean).join(', ');
+}
+
 function montarMesas(rodada) {
   const mesas = liga.mesas || [];
   const rodadas = [...new Set(mesas.map(m => m.rodada))].sort((a, b) => b - a);
   const aberta = rodadas.includes(rodada) ? rodada : rodadas[0];
   $('#mesas').hidden = !mesas.length;
-  $('#rodada').replaceChildren(...rodadas.map(r => new Option(t('Rodada {rodada}', { rodada: r }), r)));
+  $('#rodada').replaceChildren(...rodadas.map(r => new Option(nomeRodada(r), r)));
   $('#rodada').value = aberta;
   $('#lista-mesas').replaceChildren(...mesas.filter(m => m.rodada === aberta).map(({ mesa, nomes, vencedor }) => (
     el('div', { className: 'mesa' },
