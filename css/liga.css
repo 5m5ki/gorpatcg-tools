@@ -61,10 +61,10 @@ main #aviso { margin: 0 0 14px; }
 #folha .menor { color: var(--cinza); }
 #folha .pontos .lugar { width: 58px; padding-left: 14px; }
 #folha .dentro > * { background: rgb(255 201 74 / .1); }
-#folha .dentro .lugar { box-shadow: inset 5px 0 var(--ouro); }
+#folha .dentro .lugar { box-shadow: inset 3px 0 var(--ouro); }
 #folha .dentro .lugar, #folha .dentro .total { color: var(--ouro); }
 #folha .pontos .total { padding-right: 14px; }
-#folha .corte > * { border-bottom: 3px solid var(--ouro); }
+#folha .corte > * { border-bottom: 2px solid var(--ouro); }
 
 .pessoa { display: flex; align-items: center; gap: 14px; }
 .pessoa b { display: block; font-size: 1.15rem; font-weight: 700; }
