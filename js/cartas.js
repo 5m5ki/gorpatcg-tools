@@ -1,0 +1,225 @@
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const espelho = url => `https://wsrv.nl/?url=${encodeURIComponent(url.replace('https://', ''))}`;
+
+async function pedir(url, opcoes) {
+  const r = await fetch(url, opcoes);
+  if (r.status === 404) return null;
+  if (r.status === 429) throw new Error('Muitas buscas seguidas. Espere um minuto e tente de novo.');
+  if (!r.ok) throw new Error('O banco de cartas não respondeu. Tente de novo.');
+  return r.json();
+}
+
+// Magic
+
+const SCRYFALL = 'https://api.scryfall.com';
+
+function facesMagic(carta) {
+  const faces = carta.image_uris ? [carta] : carta.card_faces || [];
+  return faces.filter(f => f.image_uris?.art_crop).map(f => ({
+    carta: f.name,
+    arte: f.image_uris.art_crop,
+    mini: f.image_uris.art_crop,
+    artista: f.artist || carta.artist || '',
+    edicao: carta.set_name,
+  }));
+}
+
+async function paginaMagic(url) {
+  const r = await pedir(url);
+  return r && {
+    itens: r.data.flatMap(facesMagic),
+    mais: r.has_more ? () => paginaMagic(r.next_page) : null,
+  };
+}
+
+const magic = {
+  nome: 'Magic',
+  formatos: ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Commander', 'Duel Commander', 'Draft', 'Selado'],
+  dica: 'Nome da carta, em português ou inglês',
+  creditos: 'Magic: The Gathering © Wizards of the Coast · Imagens: Scryfall',
+  exemplo: ['Pauper', [
+    ['Ana Prado', 'Izzet Terror', 'Tolarian Terror'],
+    ['Caio Menezes', 'Mono Red', 'Lightning Bolt'],
+    ['Lívia Torres', 'Affinity', 'Myr Enforcer'],
+    ['Rafael Nunes', 'Boros Synthesizer', 'Kor Skyfisher'],
+    ['Júlia Sá', 'Elfos', 'Priest of Titania'],
+    ['Otávio Reis', 'Caw-Gates', 'Squadron Hawk'],
+    ['Bia Camargo', 'Dimir Fadas', 'Spellstutter Sprite'],
+    ['Téo Vasques', 'Jeskai Ephemerate', 'Mulldrifter'],
+  ]],
+
+  async buscar(texto) {
+    const url = q => `${SCRYFALL}/cards/search?${new URLSearchParams({ q, unique: 'art' })}`;
+    return await paginaMagic(url(texto)) || paginaMagic(url(`(${texto}) lang:any`));
+  },
+
+  async porNome(nomes) {
+    const r = await pedir(`${SCRYFALL}/cards/collection`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifiers: nomes.map(name => ({ name })) }),
+    });
+    const achadas = new Map();
+    for (const c of r.data) {
+      for (const n of [c.name, ...c.name.split(' // ')]) achadas.set(semAcento(n), facesMagic(c)[0]);
+    }
+    return nomes.map(n => achadas.get(semAcento(n)));
+  },
+};
+
+// Yu-Gi-Oh!
+
+const YGO = 'https://db.ygoprodeck.com/api/v7/cardinfo.php';
+
+const artesYgo = c => c.card_images.map(i => ({
+  carta: c.name,
+  arte: espelho(i.image_url_cropped),
+  mini: `${espelho(i.image_url_cropped)}&w=300`,
+  artista: '',
+  edicao: c.humanReadableCardType || c.type,
+}));
+
+async function paginaYgo(filtro, offset = 0) {
+  const r = await fetch(`${YGO}?${new URLSearchParams({ ...filtro, num: 24, offset })}`);
+  if (r.status === 400) return null;
+  if (!r.ok) throw new Error('O banco de cartas não respondeu. Tente de novo.');
+  const { data, meta } = await r.json();
+  return {
+    itens: data.flatMap(artesYgo),
+    mais: meta.rows_remaining > 0 ? () => paginaYgo(filtro, meta.next_page_offset) : null,
+  };
+}
+
+const yugioh = {
+  nome: 'Yu-Gi-Oh!',
+  formatos: ['Avançado', 'Genesys', 'Tradicional', 'GOAT', 'Edison', 'Speed Duel', 'Rush Duel'],
+  dica: 'Nome da carta, em português ou inglês',
+  creditos: 'Yu-Gi-Oh! © Studio Dice/SHUEISHA, TV TOKYO, KONAMI · Imagens: YGOPRODeck',
+  janela: [0, 0.03, 1, 0.8],
+  exemplo: ['Avançado', [
+    ['Ana Prado', 'Olhos Azuis', 'Blue-Eyes White Dragon'],
+    ['Caio Menezes', 'Snake-Eye', 'Snake-Eye Ash'],
+    ['Lívia Torres', 'Mago Negro', 'Dark Magician'],
+    ['Rafael Nunes', 'Sky Striker', 'Sky Striker Ace - Raye'],
+    ['Júlia Sá', 'Kashtira', 'Kashtira Fenrir'],
+    ['Otávio Reis', 'Labrynth', 'Lady Labrynth of the Silver Castle'],
+    ['Bia Camargo', 'Branded', 'Mirrorjade the Iceblade Dragon'],
+    ['Téo Vasques', 'Tearlaments', 'Tearlaments Kitkallos'],
+  ]],
+
+  async buscar(texto) {
+    return await paginaYgo({ fname: texto }) || paginaYgo({ fname: texto, language: 'pt' });
+  },
+
+  async porNome(nomes) {
+    const achar = async (lista, idioma) => {
+      if (!lista.length) return new Map();
+      const r = await paginaYgo({ name: lista.join('|'), ...idioma });
+      return new Map((r?.itens || []).reverse().map(a => [semAcento(a.carta), a]));
+    };
+    const ingles = await achar(nomes);
+    const portugues = await achar(nomes.filter(n => !ingles.has(semAcento(n))), { language: 'pt' });
+    return nomes.map(n => ingles.get(semAcento(n)) || portugues.get(semAcento(n)));
+  },
+};
+
+// Pokémon e One Piece usam as listas de dados/, geradas por scripts/atualizar_cartas.py
+
+function listaLocal(arquivo, montar) {
+  let lista = null;
+  const carregar = () => {
+    lista ||= pedir(arquivo).then(montar).catch(() => {
+      lista = null;
+      throw new Error('Não consegui abrir a lista de cartas. Tente de novo.');
+    });
+    return lista;
+  };
+  const pagina = (achadas, inicio) => ({
+    itens: achadas.slice(inicio, inicio + 30),
+    mais: achadas.length > inicio + 30 ? () => pagina(achadas, inicio + 30) : null,
+  });
+  return {
+    async buscar(texto) {
+      const alvo = semAcento(texto);
+      const termos = alvo.split(/\s+/);
+      const nota = c => (c.busca === alvo || c.codigo === alvo ? 0 : c.busca.startsWith(alvo) ? 1 : 2);
+      const achadas = (await carregar())
+        .filter(c => termos.every(t => c.busca.includes(t) || c.codigo.includes(t)))
+        .sort((a, b) => nota(a) - nota(b));
+      return pagina(achadas, 0);
+    },
+    async porNome(nomes) {
+      const cartas = await carregar();
+      return nomes.map(n => {
+        const alvo = semAcento(n);
+        return cartas.find(c => c.codigo === alvo || c.busca === alvo);
+      });
+    },
+  };
+}
+
+const pokemon = {
+  nome: 'Pokémon',
+  formatos: ['Padrão', 'Expandido', 'GLC', 'Draft'],
+  dica: 'Nome em inglês ou código, como sv3-125',
+  creditos: '© Pokémon, Nintendo, Creatures, GAME FREAK · Imagens: Pokémon TCG API',
+  janela: [0.08, 0.13, 0.84, 0.35],
+  exemplo: ['Padrão', [
+    ['Ana Prado', 'Lugia VSTAR', 'swsh12-139'],
+    ['Caio Menezes', 'Gardevoir ex', 'sv1-86'],
+    ['Lívia Torres', 'Miraidon ex', 'sv1-81'],
+    ['Rafael Nunes', 'Charizard ex', 'sv3pt5-199'],
+    ['Júlia Sá', 'Chien-Pao ex', 'sv2-61'],
+    ['Otávio Reis', 'Giratina VSTAR', 'swsh11-131'],
+    ['Bia Camargo', 'Iron Hands ex', 'sv4-70'],
+    ['Téo Vasques', 'Roaring Moon ex', 'sv4-124'],
+  ]],
+  ...listaLocal('dados/pokemon.json', d => d.cartas.map(([nome, colecao, numero, artista]) => {
+    const [edicao, scrydex] = d.colecoes[colecao];
+    const base = scrydex
+      ? `https://images.scrydex.com/pokemon/${colecao}-${numero}/`
+      : `https://images.pokemontcg.io/${colecao}/${numero}`;
+    return {
+      carta: nome,
+      arte: base + (scrydex ? 'large' : '_hires.png'),
+      mini: base + (scrydex ? 'small' : '.png'),
+      artista: d.artistas[artista],
+      edicao: `${edicao} ${numero}`,
+      busca: semAcento(nome),
+      codigo: `${colecao}-${numero}`.toLowerCase(),
+    };
+  })),
+};
+
+const onepiece = {
+  nome: 'One Piece',
+  formatos: ['Standard', 'Extra Regulation', 'Selado'],
+  dica: 'Nome em inglês ou código, como OP01-001',
+  creditos: 'One Piece © Eiichiro Oda/Shueisha, Toei Animation, Bandai · Imagens: OPTCG API',
+  // abaixo disso as imagens trazem "SAMPLE" escrito por cima
+  janela: [0.04, 0.09, 0.92, 0.33],
+  exemplo: ['Standard', [
+    ['Ana Prado', 'Shanks vermelho', 'OP09-001'],
+    ['Caio Menezes', 'Luffy roxo', 'OP05-060'],
+    ['Lívia Torres', 'Zoro vermelho', 'OP01-001'],
+    ['Rafael Nunes', 'Bonney verde', 'OP07-019'],
+    ['Júlia Sá', 'Katakuri amarelo', 'OP03-099'],
+    ['Otávio Reis', 'Moria preto', 'OP06-080'],
+    ['Bia Camargo', 'Doflamingo azul', 'OP01-060'],
+    ['Téo Vasques', 'Ace vermelho e azul', 'OP13-002'],
+  ]],
+  ...listaLocal('dados/onepiece.json', d => d.cartas.map(([nome, img, detalhe]) => {
+    const url = espelho(`https://optcgapi.com/media/static/Card_Images/${img}`);
+    return {
+      carta: nome,
+      arte: url,
+      mini: `${url}&w=300`,
+      artista: '',
+      edicao: detalhe,
+      busca: semAcento(nome),
+      codigo: detalhe.split(' · ')[0].toLowerCase(),
+    };
+  })),
+};
+
+export const JOGOS = { magic, pokemon, yugioh, onepiece };
