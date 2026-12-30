@@ -111,7 +111,6 @@ a.cartao:hover { border-color: var(--azul); }
 .cartao h2 { margin-top: 20px; }
 .cartao p { margin: 6px 0 0; color: var(--apoio); }
 .cartao.parada { background: none; border-style: dashed; opacity: .55; cursor: default; user-select: none; }
-.parada .selo { background: var(--linha); }
 
 .cartao .selo, .selo { width: fit-content; margin: 20px 0 0; padding: 4px 10px; background: #ffc94a; border-radius: 3px; color: var(--tinta); font-size: .85rem; font-weight: 600; }
 .cartao .selo + h2 { margin-top: 12px; }
