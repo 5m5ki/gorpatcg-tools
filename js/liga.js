@@ -6,7 +6,6 @@ import { gravar, letra } from './planilha.js';
 
 registrar({
   en: {
-    'Liga · Cimitarra Astral': 'League · Cimitarra Astral',
     Liga: 'League',
     'Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga começar.':
       'Sample table with made-up names and results. It goes away once the first league starts.',

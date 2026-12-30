@@ -4,7 +4,6 @@ import { local, registrar, t, traduzir } from './idioma.js';
 
 registrar({
   en: {
-    'Gerador de Top 8 · Cimitarra Astral': 'Top 8 generator · Cimitarra Astral',
     'Gerador de Top 8': 'Top 8 generator',
     'Exportar PNG': 'Export PNG',
     'Clique em um jogador para editar. Arraste a arte para reposicionar.': 'Click a player to edit. Drag the art to reposition it.',

@@ -1,6 +1,9 @@
-import { idioma, registrar, trocar } from './idioma.js';
+import { idioma, registrar, t, trocar } from './idioma.js';
+
+const NOME = 'Nome de teste';
 
 const topo = document.querySelector('.topo');
+topo.querySelector('.marca').textContent = NOME;
 
 topo.insertAdjacentHTML('beforeend', `
   <div class="atalhos">
@@ -29,7 +32,7 @@ registrar({
     'Página inicial': 'Home',
     Idioma: 'Language',
     'Em desenvolvimento': 'In development',
-    'Histórico · Cimitarra Astral': 'History · Cimitarra Astral',
+    Liga: 'League',
     Ferramentas: 'Tools',
     'Gerador de Top 8': 'Top 8 generator',
     'Painéis com a arte das cartas para post, story e transmissão.': 'Panels with card art for posts, stories and streams.',
@@ -41,3 +44,8 @@ registrar({
     'Imagens das cartas:': 'Card images:',
   },
 });
+
+const pagina = document.title;
+const nomear = () => { document.title = [pagina && t(pagina), NOME].filter(Boolean).join(' · '); };
+document.addEventListener('idioma', nomear);
+nomear();
