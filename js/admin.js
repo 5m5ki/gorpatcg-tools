@@ -1,4 +1,4 @@
-import { ARQUIVO, carregar, classificar, hoje, placar, pontuar, semAcento } from './banco.js';
+import { carregar, classificar, hoje, placar, pontuar, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
 import { local, registrar, t } from './idioma.js';
 import { gravar, ler, letra } from './planilha.js';
@@ -8,27 +8,11 @@ registrar({
     'Ligas e torneios · Cimitarra Astral': 'Leagues and tournaments · Cimitarra Astral',
     'Ligas e torneios': 'Leagues and tournaments',
     'Tipo de registro': 'Record type',
-    Publicar: 'Publish',
-    'Publicando…': 'Publishing…',
+    'Baixar arquivo': 'Download file',
+    'Arquivo baixado. Envie para atualizar o site.': 'File downloaded. Send it to update the site.',
     Ligas: 'Leagues',
     Torneios: 'Tournaments',
-    'Chave do GitHub': 'GitHub key',
-    'Só é preciso para publicar daqui. Crie uma chave que alcance apenas o repositório gorpatcg-tools, com a permissão Contents em leitura e escrita.':
-      'Only needed to publish from here. Create a key limited to the gorpatcg-tools repository, with the Contents permission set to read and write.',
-    'Quem tiver a chave pode mudar os arquivos do site. Ela fica neste navegador e só é enviada ao GitHub.':
-      'Anyone with the key can change the site files. It stays in this browser and is only sent to GitHub.',
-    'Criar chave no GitHub': 'Create a key on GitHub',
-    Chave: 'Key',
-    'Lembrar neste aparelho': 'Remember on this device',
-    'Usar chave': 'Use key',
-    'Esquecer chave': 'Forget key',
-    'Cópia do arquivo': 'File copy',
-    'Para guardar uma cópia ou publicar sem chave, baixe o arquivo e envie para a pasta dados do repositório.':
-      'To keep a copy or publish without a key, download the file and upload it to the dados folder of the repository.',
-    'Enviar pelo GitHub': 'Upload on GitHub',
-    'Baixar cópia': 'Download copy',
-    'Restaurar cópia': 'Restore copy',
-    'Descartar mudanças não publicadas': 'Discard unpublished changes',
+    'Descartar mudanças': 'Discard changes',
     'O que vai mudar': 'What will change',
     Cancelar: 'Cancel',
     Aplicar: 'Apply',
@@ -84,22 +68,11 @@ registrar({
     'Excluir liga': 'Delete league',
     'Excluir torneio': 'Delete tournament',
     'Excluir {nome}?': 'Delete {nome}?',
-    'Descartar tudo o que ainda não foi publicado?': 'Discard everything that has not been published?',
-    'Trocar os dados desta página pelos da cópia?': 'Replace the data on this page with the copy?',
-    'Este arquivo não é uma cópia de ligas e torneios.': 'This file is not a copy of leagues and tournaments.',
+    'Descartar tudo o que ainda não está no site?': 'Discard everything that is not on the site yet?',
     'Não consegui abrir os dados. Recarregue a página.': 'Could not open the data. Reload the page.',
-    'Há mudanças não publicadas.': 'There are unpublished changes.',
-    'Sem espaço para salvar neste navegador. Baixe uma cópia antes de sair.': 'No space to save in this browser. Download a copy before you leave.',
-    'Preencha a chave do GitHub para publicar, ou baixe a cópia e envie pelo GitHub.': 'Enter the GitHub key to publish, or download the copy and upload it on GitHub.',
-    'O GitHub recusou a chave. Confira se ela alcança o repositório e tem Contents em leitura e escrita.':
-      'GitHub refused the key. Check that it reaches the repository and has Contents set to read and write.',
-    'O arquivo mudou no GitHub durante o envio. Publique de novo.': 'The file changed on GitHub during the upload. Publish again.',
-    'O GitHub não respondeu ({erro}). Suas mudanças continuam salvas neste navegador.': 'GitHub did not respond ({erro}). Your changes are still saved in this browser.',
-    'Estes registros também mudaram no GitHub: {nomes}. Publicar a sua versão por cima?': 'These records also changed on GitHub: {nomes}. Publish your version over them?',
-    'Publicado. O site atualiza em alguns minutos.': 'Published. The site updates in a few minutes.',
-    'Chave pronta para usar.': 'Key ready to use.',
-    'Chave apagada deste navegador.': 'Key removed from this browser.',
-    'Dê um nome a todos os registros antes de publicar.': 'Name every record before publishing.',
+    'Há mudanças que ainda não estão no site.': 'There are changes that are not on the site yet.',
+    'Sem espaço para salvar neste navegador. Baixe o arquivo antes de sair.': 'No space to save in this browser. Download the file before you leave.',
+    'Dê um nome a todos os registros antes de baixar.': 'Name every record before downloading.',
     '{nome}: há jogador sem nome.': '{nome}: a player has no name.',
     '{nome}: o fim está antes do início.': '{nome}: the end is before the start.',
     '{nome}: o link precisa começar com https://': '{nome}: the link must start with https://',
@@ -121,15 +94,12 @@ registrar({
     'Remover estes jogadores da liga': 'Remove these players from the league',
     'Nada mudou em relação à liga.': 'Nothing changed in the league.',
     vazio: 'empty',
-    'Planilha importada. Falta publicar.': 'Spreadsheet imported. It still needs to be published.',
+    'Planilha importada. Baixe o arquivo quando terminar.': 'Spreadsheet imported. Download the file when you are done.',
   },
 });
 
 const PLACARES = ['2–0', '2–1', '1–0', '1–1', '0–0', '0–1', '1–2', '0–2'];
-const API = `https://api.github.com/repos/5m5ki/gorpatcg-tools/contents/${ARQUIVO}`;
-const DONO = { name: '5m5ki', email: '363135884+5m5ki@users.noreply.github.com' };
 const RASCUNHO = 'rascunho-torneios';
-const CHAVE = 'chave-github';
 
 const $ = s => document.querySelector(s);
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -151,10 +121,8 @@ const NOVOS = {
 
 let dados = { ligas: [], torneios: [] };
 let base = null;
-let sha = '';
 let aba = 'ligas';
 let aberto = '';
-let chave = localStorage.getItem(CHAVE) || '';
 let salvar = 0;
 
 function el(tag, props = {}, ...filhos) {
@@ -183,15 +151,15 @@ const pendente = () => base && !igual(dados, base);
 function guardar() {
   clearTimeout(salvar);
   try {
-    if (pendente()) localStorage.setItem(RASCUNHO, JSON.stringify({ dados, base, sha }));
+    if (pendente()) localStorage.setItem(RASCUNHO, JSON.stringify({ dados, base }));
     else localStorage.removeItem(RASCUNHO);
   } catch {
-    avisar(t('Sem espaço para salvar neste navegador. Baixe uma cópia antes de sair.'));
+    avisar(t('Sem espaço para salvar neste navegador. Baixe o arquivo antes de sair.'));
   }
 }
 
 function mudou() {
-  $('#publicar').disabled = $('#descartar').hidden = !pendente();
+  $('#baixar').disabled = $('#descartar').hidden = !pendente();
   montarLista();
   clearTimeout(salvar);
   salvar = setTimeout(guardar, 300);
@@ -199,56 +167,21 @@ function mudou() {
 
 addEventListener('pagehide', () => base && guardar());
 
-// github
-
-async function github(opcoes = {}) {
-  const r = await fetch(API, {
-    cache: 'no-store',
-    ...opcoes,
-    headers: { Accept: 'application/vnd.github+json', ...(chave && { Authorization: `Bearer ${chave}` }) },
-  });
-  if (r.ok) return r.json();
-  if (r.status === 409) throw new Error(t('O arquivo mudou no GitHub durante o envio. Publique de novo.'));
-  if (chave && [401, 403, 404].includes(r.status)) {
-    throw new Error(t('O GitHub recusou a chave. Confira se ela alcança o repositório e tem Contents em leitura e escrita.'));
-  }
-  throw new Error(t('O GitHub não respondeu ({erro}). Suas mudanças continuam salvas neste navegador.', { erro: r.status }));
-}
-
-async function noGithub() {
-  const r = await github();
-  const texto = new TextDecoder().decode(Uint8Array.from(atob(r.content), c => c.charCodeAt(0)));
-  return { sha: r.sha, dados: completar(JSON.parse(texto)) };
-}
-
-function emBase64(texto) {
-  return btoa(Array.from(new TextEncoder().encode(texto), b => String.fromCharCode(b)).join(''));
-}
-
-const texto = () => `${JSON.stringify(dados, null, 2)}\n`;
-
-// junta registro a registro o que mudou aqui com o que mudou no GitHub
-function juntar(deles) {
-  const conflitos = [];
+// junta registro a registro o que mudou aqui com o que mudou no site
+function juntar(meu, antes, site) {
   const junto = {};
   for (const tipo of ['ligas', 'torneios']) {
-    const por = lista => new Map(lista.map(r => [r.id, r]));
-    const [antes, meus, novos] = [base[tipo], dados[tipo], deles[tipo]].map(por);
-    const ids = new Set([...novos.keys(), ...meus.keys()]);
-    junto[tipo] = [...ids].map(id => {
-      const [a, m, n] = [antes, meus, novos].map(x => x.get(id));
-      if (igual(m, a)) return n;
-      if (!igual(n, a) && !igual(n, m)) conflitos.push((m || n || a).nome);
-      return m;
-    }).filter(Boolean);
+    const [a, m, s] = [antes, meu, site].map(d => new Map(d[tipo].map(r => [r.id, r])));
+    junto[tipo] = [...new Set([...s.keys(), ...m.keys()])]
+      .map(id => (igual(m.get(id), a.get(id)) ? s.get(id) : m.get(id))).filter(Boolean);
   }
-  return { junto, conflitos };
+  return junto;
 }
 
 function problema() {
   for (const tipo of ['ligas', 'torneios']) {
     for (const r of dados[tipo]) {
-      const erro = !r.nome.trim() ? 'Dê um nome a todos os registros antes de publicar.'
+      const erro = !r.nome.trim() ? 'Dê um nome a todos os registros antes de baixar.'
         : (r.jogadores?.some?.(j => !j.nome.trim()) || r.top?.some(j => !j.nome.trim())) ? '{nome}: há jogador sem nome.'
           : r.inicio && r.fim && r.fim < r.inicio ? '{nome}: o fim está antes do início.'
             : r.link && !/^https?:\/\//.test(r.link) ? '{nome}: o link precisa começar com https://' : '';
@@ -261,94 +194,14 @@ function problema() {
   return '';
 }
 
-$('#publicar').addEventListener('click', async () => {
-  const erro = problema();
-  if (erro) return avisar(erro);
-  if (!chave) {
-    $('#acesso').closest('details').open = true;
-    $('#chave').focus();
-    return avisar(t('Preencha a chave do GitHub para publicar, ou baixe a cópia e envie pelo GitHub.'));
-  }
-  const botao = $('#publicar');
-  botao.disabled = true;
-  document.body.inert = true;
-  avisar(t('Publicando…'));
-  try {
-    const atual = await noGithub();
-    if (atual.sha !== sha) {
-      const { junto, conflitos } = juntar(atual.dados);
-      if (conflitos.length && !confirm(t('Estes registros também mudaram no GitHub: {nomes}. Publicar a sua versão por cima?', { nomes: conflitos.join(', ') }))) {
-        return avisar(t('Há mudanças não publicadas.'));
-      }
-      dados = junto;
-      base = atual.dados;
-      sha = atual.sha;
-    }
-    if (pendente()) {
-      const r = await github({
-        method: 'PUT',
-        body: JSON.stringify({ message: 'Edit torneios', branch: 'main', sha, content: emBase64(texto()), author: DONO, committer: DONO }),
-      });
-      sha = r.content.sha;
-      base = structuredClone(dados);
-    }
-    avisar(t('Publicado. O site atualiza em alguns minutos.'));
-  } catch (e) {
-    avisar(e instanceof TypeError ? t('O GitHub não respondeu ({erro}). Suas mudanças continuam salvas neste navegador.', { erro: e.message }) : e.message);
-  } finally {
-    document.body.inert = false;
-    mudou();
-    guardar();
-    montarFicha();
-  }
-});
-
-function mostrarChave() {
-  $('#esquecer').hidden = !chave;
-}
-
-$('#acesso').addEventListener('submit', e => {
-  e.preventDefault();
-  chave = $('#chave').value.trim();
-  if ($('#lembrar').checked) localStorage.setItem(CHAVE, chave);
-  else localStorage.removeItem(CHAVE);
-  $('#chave').value = '';
-  mostrarChave();
-  avisar(t('Chave pronta para usar.'));
-});
-
-$('#esquecer').addEventListener('click', () => {
-  chave = '';
-  localStorage.removeItem(CHAVE);
-  mostrarChave();
-  avisar(t('Chave apagada deste navegador.'));
-});
-
 $('#baixar').addEventListener('click', () => {
-  avisar(problema());
-  baixar(new Blob([texto()], { type: 'application/json' }), 'torneios.json');
-});
-
-$('#restaurar').addEventListener('change', async e => {
-  const [arquivo] = e.target.files;
-  e.target.value = '';
-  if (!arquivo) return;
-  let copia;
-  try {
-    copia = completar(JSON.parse(await arquivo.text()));
-  } catch {
-    avisar(t('Este arquivo não é uma cópia de ligas e torneios.'));
-    return;
-  }
-  if (!confirm(t('Trocar os dados desta página pelos da cópia?'))) return;
-  dados = copia;
-  avisar();
-  abrir(aba, '');
-  mudou();
+  const erro = problema();
+  if (!erro) baixar(new Blob([`${JSON.stringify(dados, null, 2)}\n`], { type: 'application/json' }), 'torneios.json');
+  avisar(erro || t('Arquivo baixado. Envie para atualizar o site.'));
 });
 
 $('#descartar').addEventListener('click', () => {
-  if (!confirm(t('Descartar tudo o que ainda não foi publicado?'))) return;
+  if (!confirm(t('Descartar tudo o que ainda não está no site?'))) return;
   dados = structuredClone(base);
   avisar();
   abrir(aba, '');
@@ -759,7 +612,7 @@ async function importar(l, arquivo) {
     l.jogadores = [...ficam, ...c.novos];
     mudou();
     montarFicha();
-    avisar(t('Planilha importada. Falta publicar.'));
+    avisar(t('Planilha importada. Baixe o arquivo quando terminar.'));
   };
   janela.showModal();
 }
@@ -776,19 +629,10 @@ async function iniciar() {
   let rascunho = null;
   try {
     rascunho = JSON.parse(localStorage.getItem(RASCUNHO));
-  } catch { /* segue com o que está publicado */ }
-  if (rascunho) {
-    sha = rascunho.sha;
-    base = completar(rascunho.base);
-    dados = completar(rascunho.dados);
-    avisar(t('Há mudanças não publicadas.'));
-  } else {
-    // o Pages demora a atualizar, então o GitHub vem primeiro
-    const atual = await noGithub().catch(async () => ({ sha: '', dados: completar(await carregar()) }));
-    base = atual.dados;
-    sha = atual.sha;
-    dados = structuredClone(base);
-  }
+  } catch { /* segue com o que está no site */ }
+  base = completar(await carregar());
+  dados = rascunho ? juntar(completar(rascunho.dados), completar(rascunho.base), base) : structuredClone(base);
+  if (pendente()) avisar(t('Há mudanças que ainda não estão no site.'));
   const pedida = new URLSearchParams(location.search).get('liga');
   if (dados.ligas.some(l => l.id === pedida)) aberto = pedida;
   mudou();
@@ -801,6 +645,6 @@ document.addEventListener('idioma', () => {
   montarFicha();
 });
 
-mostrarChave();
+localStorage.removeItem('chave-github');
 $('#novo').disabled = true;
 iniciar().then(() => { $('#novo').disabled = false; }, () => avisar(t('Não consegui abrir os dados. Recarregue a página.')));
