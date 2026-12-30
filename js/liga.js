@@ -267,7 +267,7 @@ function linkDeck({ nome, link }) {
   return el('a', { className: 'decklist', href: link, target: '_blank', rel: 'noopener', title: titulo, 'aria-label': titulo, innerHTML: ICONE_DECK });
 }
 
-// a planilha confere o deck pelo link
+// a planilha confere o deck pelo YDK colado nela
 function conferencia({ situacao, pontosDeck }) {
   if (!situacao || situacao === 'Sem YDK') return null;
   const [estado, ...motivo] = situacao.split(': ');
