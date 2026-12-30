@@ -1,4 +1,4 @@
-import { carregar, classificar, lerPlanilha, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
+import { apurar, carregar, classificar, lerPlanilha, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
 import { local, registrar, t } from './idioma.js';
 import { imagem } from './painel.js';
@@ -15,6 +15,9 @@ registrar({
     Torneio: 'Tournament',
     Mesas: 'Tables',
     Rodada: 'Round',
+    'Baixar imagem da rodada': 'Download round image',
+    'Classificação após a rodada {rodada}': 'Standings after round {rodada}',
+    'Classificação parcial': 'Standings so far',
     'Mesa {mesa}': 'Table {mesa}',
     'Vitória de {nome}': '{nome} won',
     'Não consegui ler os resultados agora. A tabela pode estar desatualizada.': 'Could not read the results right now. The table may be out of date.',
@@ -229,7 +232,8 @@ const celula = (tag, classe, texto) => el(tag, { className: classe }, texto);
 const coluna = (texto, classe = '') => el('th', { scope: 'col', className: classe }, texto);
 
 function identificar(j, rec) {
-  const deck = [j.deck, rec && el('span', { className: 'campanha' }, j.deck ? `, ${rec}` : rec)].filter(Boolean);
+  const nome = j.link ? el('a', { href: j.link, target: '_blank', rel: 'noopener' }, j.deck || 'Deck') : j.deck;
+  const deck = [nome, rec && el('span', { className: 'campanha' }, nome ? `, ${rec}` : rec)].filter(Boolean);
   return el('div', { className: 'pessoa' }, recorte(j), el('span', {}, el('b', {}, j.nome), el('small', {}, ...deck)));
 }
 
@@ -342,7 +346,7 @@ function montarFolha() {
 }
 
 function nomeRodada(rodada) {
-  const [dia, mes, ano] = (liga.datas?.[rodada] || '').split('/');
+  const [dia, mes, ano] = (liga.mesas.find(m => m.rodada === rodada && m.data)?.data || '').split('/');
   const data = ano && new Date(ano, mes - 1, dia).toLocaleDateString(local(), { day: '2-digit', month: '2-digit' });
   return [t('Rodada {rodada}', { rodada }), data].filter(Boolean).join(', ');
 }
@@ -616,6 +620,92 @@ function posterTemporada(ctx, W, H) {
   });
 }
 
+function cartaoMesa(ctx, { mesa, nomes, vencedor }, x, y, w, h, tam) {
+  const [claro, apoio, ouro] = ['#ffffff', '#b4becc', '#ffc94a'];
+  const [jogar, vitoria, empate] = liga.regras;
+  const cabeca = Math.min(58, h * 0.3);
+  const campeao = liga.jogadores.find(j => j.nome === vencedor);
+  const img = campeao && imagem(arteDe(campeao), () => {});
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.clip();
+  ctx.fillStyle = '#171c25';
+  ctx.fillRect(x, y, w, h);
+  if (img) {
+    const [ix, iy, iw, ih] = enquadrar(img, liga.jogo, w, h);
+    ctx.drawImage(img, x + ix, y + iy, iw, ih);
+    const sombra = ctx.createLinearGradient(x, 0, x + w, 0);
+    sombra.addColorStop(0, 'rgb(14 17 22 / .92)');
+    sombra.addColorStop(1, 'rgb(14 17 22 / .74)');
+    ctx.fillStyle = sombra;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
+  const estado = vencedor ? (campeao ? '' : t('Empate')) : t('A jogar');
+  escrever(ctx, t('Mesa {mesa}', { mesa }), x + 24, y + cabeca * 0.72, w / 2, Math.min(26, cabeca * 0.5), { ...NOME, cor: apoio });
+  if (estado) escrever(ctx, estado, x + w - 24, y + cabeca * 0.72, w / 2 - 40, Math.min(24, cabeca * 0.48), { cor: apoio, lado: 'right' });
+  const alt = (h - cabeca - 10) / Math.max(nomes.length, 3);
+  nomes.forEach((nome, i) => {
+    const linha = y + cabeca + alt * (i + 0.5) + tam * 0.35;
+    const venceu = nome === vencedor;
+    escrever(ctx, nome, x + 24, linha, w - 130, tam, { ...NOME, peso: venceu ? 800 : 600, cor: venceu ? ouro : claro });
+    if (!vencedor) return;
+    const pontos = jogar + (venceu ? vitoria : vencedor === 'Empate' ? empate : 0);
+    escrever(ctx, `+${pontos.toLocaleString(local())}`, x + w - 24, linha, 90, tam * 1.05, { ...FORTE, cor: venceu ? ouro : claro, lado: 'right' });
+  });
+}
+
+function posterRodada(ctx, W, H, rodada) {
+  const mesas = liga.mesas.filter(m => m.rodada === rodada);
+  const jogadas = mesas.filter(m => m.vencedor).length;
+  const [claro, apoio, ouro] = ['#ffffff', '#b4becc', '#ffc94a'];
+  ctx.fillStyle = '#0e1116';
+  ctx.fillRect(0, 0, W, H);
+  escrever(ctx, nomeRodada(rodada), 60, 132, 960, 84, { ...FORTE, largura: 'semi-expanded', cor: claro });
+  escrever(ctx, [liga.nome, liga.formato].filter(Boolean).join(', '), 60, 182, 960, 30, { cor: apoio });
+
+  const topo = 222;
+  const fim = H - 130;
+  const colunas = mesas.length > 6 ? 3 : mesas.length > (jogadas ? 1 : 3) ? 2 : 1;
+  const linhas = Math.ceil(mesas.length / colunas);
+  const espaco = jogadas ? (fim - topo) * 0.62 : fim - topo;
+  const h = Math.min(jogadas ? 264 : 420, espaco / linhas - 20);
+  const tam = Math.min(48, (h - Math.min(58, h * 0.3) - 10) / 4 * 0.74);
+  mesas.forEach((m, i) => {
+    const linha = Math.floor(i / colunas);
+    // a última linha ocupa a largura toda
+    const nela = Math.min(colunas, mesas.length - linha * colunas);
+    const w = (960 - 20 * (nela - 1)) / nela;
+    cartaoMesa(ctx, m, 60 + (i % colunas) * (w + 20), topo + linha * (h + 20), w, h, tam);
+  });
+
+  if (jogadas) {
+    const inicio = topo + linhas * (h + 20) + 52;
+    const titulo = jogadas < mesas.length ? 'Classificação parcial' : 'Classificação após a rodada {rodada}';
+    escrever(ctx, t(titulo, { rodada }), 60, inicio, 960, 34, { ...FORTE, cor: claro });
+    const lista = classificar({ jogadores: apurar(liga, rodada) }).filter(j => j.eventos);
+    const cabem = Math.floor((fim - inicio - 20) / 42);
+    const lados = lista.length > cabem ? 2 : 1;
+    const porLado = Math.min(cabem, Math.ceil(lista.length / lados));
+    const alt = Math.min(62, (fim - inicio - 20) / porLado);
+    const larg = lados === 2 ? 460 : 960;
+    const letra = Math.min(32, alt * 0.56);
+    lista.slice(0, porLado * lados).forEach((j, i) => {
+      const x = 60 + Math.floor(i / porLado) * 500;
+      const y = inicio + 20 + (i % porLado) * alt;
+      const linha = y + alt / 2 + letra * 0.35;
+      escrever(ctx, i + 1, x, linha, 50, letra * 1.05, { ...FORTE, cor: i ? apoio : ouro });
+      escrever(ctx, j.nome, x + 58, linha, larg - 230, letra, { ...NOME, cor: claro });
+      escrever(ctx, campanha(j), x + larg - 84, linha, 80, letra * 0.72, { cor: apoio, lado: 'right' });
+      escrever(ctx, j.pontos.toLocaleString(local()), x + larg, linha, 74, letra * 1.12, { ...FORTE, cor: i ? claro : ouro, lado: 'right' });
+      ctx.fillStyle = '#323a47';
+      ctx.fillRect(x, y + alt - 1, larg, 1);
+    });
+  }
+  desenharLogo(ctx, W, H, true);
+}
+
 const POSTER = { pontos: posterPontos, todos: posterTodos, temporada: posterTemporada };
 
 // planilha
@@ -655,8 +745,8 @@ const PLANILHA = {
 
 const nomeArquivo = () => semAcento(liga.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'liga';
 
-function salvarArquivo(blob, extensao) {
-  const a = el('a', { href: URL.createObjectURL(blob), download: `${nomeArquivo()}.${extensao}` });
+function salvarArquivo(blob, extensao, nome = nomeArquivo()) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${nome}.${extensao}` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
@@ -675,17 +765,27 @@ function esperarArte(url) {
   });
 }
 
-$('#baixar').addEventListener('click', async () => {
-  const { tipo } = liga;
+async function exportar(desenhar, jogadores, nome) {
   await Promise.all(['400 20px Texto', '600 20px Texto', '700 20px Titulo', '800 20px Titulo'].map(f => document.fonts.load(f, 'Aãő')));
   await esperarArte(localStorage.getItem('logo'));
-  if (tipo === 'pontos') await esperarArte(arteDe(classificar(liga)[0]));
+  await Promise.all(jogadores.map(j => esperarArte(arteDe(j))));
   const canvas = el('canvas', { width: 1080, height: 1350 });
-  POSTER[tipo](canvas.getContext('2d'), 1080, 1350);
+  desenhar(canvas.getContext('2d'), 1080, 1350);
   canvas.toBlob(blob => {
-    salvarArquivo(blob, 'png');
+    salvarArquivo(blob, 'png', nome);
     avisar(t('Imagem exportada: 1080 × 1350.'));
   });
+}
+
+$('#baixar').addEventListener('click', () => {
+  exportar(POSTER[liga.tipo], liga.tipo === 'pontos' ? classificar(liga).slice(0, 1) : []);
+});
+
+$('#baixar-rodada').addEventListener('click', () => {
+  const rodada = Number($('#rodada').value);
+  const vencedores = liga.mesas.filter(m => m.rodada === rodada).map(m => m.vencedor);
+  exportar((ctx, W, H) => posterRodada(ctx, W, H, rodada), liga.jogadores.filter(j => vencedores.includes(j.nome)),
+    `${nomeArquivo()}-rodada-${rodada}`);
 });
 
 $('#logo').addEventListener('change', async e => {

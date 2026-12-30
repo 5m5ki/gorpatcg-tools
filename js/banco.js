@@ -37,7 +37,7 @@ export function resultado(p) {
   return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
 }
 
-// planilha do Google aberta para leitura, com as abas Jogadores, Rodadas e Eventos
+// planilha do Google aberta para leitura, com as abas Jogadores, Rodadas e Classificação
 
 function lerCsv(texto) {
   const linhas = [[]];
@@ -60,22 +60,45 @@ async function lerAba(link, aba, colunas, titulo) {
 
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
+// mesma conta da aba Classificação, parando na rodada pedida
+export function apurar({ regras: [jogar, vitoria, empate, contam], mesas, jogadores }, ate = Infinity) {
+  const limite = contam || Infinity;
+  return jogadores.map(j => {
+    const vencedores = mesas.filter(m => m.vencedor && m.rodada <= ate && m.nomes.includes(j.nome)).map(m => m.vencedor);
+    const eventos = vencedores.length;
+    const v = vencedores.filter(n => n === j.nome).length;
+    const e = vencedores.filter(n => n === 'Empate').length;
+    return {
+      ...j, v, e, d: eventos - v - e, eventos,
+      desempate: eventos ? Math.round(1000 * v / eventos) / 10 : 0,
+      soma: eventos * jogar + v * vitoria + e * empate,
+      pontos: Math.min(eventos, limite) * jogar + Math.min(v, limite) * vitoria + Math.min(e, Math.max(0, limite - v)) * empate,
+    };
+  });
+}
+
+function linkLigaMagic(texto) {
+  const link = URL.canParse(texto) ? new URL(texto) : null;
+  return link?.protocol === 'https:' && /(^|\.)ligamagic\.com\.br$/.test(link.hostname) ? link.href : '';
+}
+
 export async function lerPlanilha(liga) {
-  const [gente, rodadas, eventos] = await Promise.all([
-    lerAba(liga.planilha, 'Jogadores', 'A:J', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:I', 'Rodada'),
-    lerAba(liga.planilha, 'Eventos', 'A:B', 'Rodada'),
+  const [gente, rodadas, valores] = await Promise.all([
+    lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:H', 'Rodada'),
+    lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
   ]);
-  const mesas = rodadas.map(([rodada, mesa, , a, b, c, d, e, vencedor]) => (
-    { rodada: numero(rodada), mesa, nomes: [a, b, c, d, e].filter(Boolean), vencedor })).filter(m => m.nomes.length);
-  return {
+  const mesas = rodadas.map(([rodada, data, mesa, a, b, c, d, vencedor]) => (
+    { rodada: numero(rodada), data, mesa, nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length);
+  const nova = {
     ...liga,
     mesas,
-    datas: Object.fromEntries(eventos.map(([rodada, data]) => [numero(rodada), data])),
+    regras: valores.map(([, valor]) => numero(valor)),
     rodada: Math.max(0, ...mesas.map(m => m.rodada)) || '',
-    jogadores: gente.map(([nome, deck, carta, v, e, d, eventos, , soma, pontos]) => ({
-      id: nome, nome, deck, carta, v: numero(v), e: numero(e), d: numero(d), extra: 0,
-      desempate: Math.round(1000 * numero(v) / (numero(eventos) || 1)) / 10,
-      eventos: numero(eventos), soma: numero(soma), pontos: numero(pontos),
+    jogadores: gente.map(([nome, comandante, link]) => ({
+      id: nome, nome, deck: comandante, link: linkLigaMagic(link), extra: 0,
+      // com dois comandantes, a arte é a do primeiro
+      carta: comandante.split(/ \/\/? | \+ /)[0],
     })),
   };
+  return { ...nova, jogadores: apurar(nova) };
 }
