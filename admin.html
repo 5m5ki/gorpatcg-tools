@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title data-t>Ligas e torneios · Cimitarra Astral</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/topo.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <h1 data-t>Ligas e torneios</h1>
+    <div class="exportar">
+      <button id="publicar" class="principal" type="button" data-t disabled>Publicar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="editor">
+      <div role="tablist" data-t-rotulo aria-label="Tipo de registro">
+        <button role="tab" id="aba-ligas" data-aba="ligas" aria-controls="registros" type="button" data-t>Ligas</button>
+        <button role="tab" id="aba-torneios" data-aba="torneios" aria-controls="registros" type="button" data-t>Torneios</button>
+      </div>
+      <div id="registros" role="tabpanel">
+        <div id="lista"></div>
+        <button id="novo" type="button"></button>
+      </div>
+
+      <details class="bloco">
+        <summary data-t>Chave do GitHub</summary>
+        <p data-t>Só é preciso para publicar daqui. Crie uma chave que alcance apenas o repositório gorpatcg-tools, com a permissão Contents em leitura e escrita.</p>
+        <p data-t>Quem tiver a chave pode mudar os arquivos do site. Ela fica neste navegador e só é enviada ao GitHub.</p>
+        <p><a href="https://github.com/settings/personal-access-tokens/new?name=gorpatcg-tools&amp;contents=write" target="_blank" rel="noopener" data-t>Criar chave no GitHub</a></p>
+        <form id="acesso">
+          <label><span data-t>Chave</span><input id="chave" type="password" autocomplete="off" required></label>
+          <label class="placa"><input id="lembrar" type="checkbox"><span data-t>Lembrar neste aparelho</span></label>
+          <div class="linha">
+            <button type="submit" data-t>Usar chave</button>
+            <button id="esquecer" class="discreto" type="button" data-t hidden>Esquecer chave</button>
+          </div>
+        </form>
+      </details>
+
+      <details class="bloco">
+        <summary data-t>Cópia do arquivo</summary>
+        <p data-t>Para guardar uma cópia ou publicar sem chave, baixe o arquivo e envie para a pasta dados do repositório.</p>
+        <p><a href="https://github.com/5m5ki/gorpatcg-tools/upload/main/dados" target="_blank" rel="noopener" data-t>Enviar pelo GitHub</a></p>
+        <div class="linha">
+          <button id="baixar" type="button" data-t>Baixar cópia</button>
+          <label class="botao"><span data-t>Restaurar cópia</span><input id="restaurar" type="file" accept=".json,application/json"></label>
+        </div>
+        <button id="descartar" class="discreto" type="button" data-t hidden>Descartar mudanças não publicadas</button>
+      </details>
+    </section>
+
+    <section class="ficha">
+      <p id="aviso" role="status"></p>
+      <div id="ficha"></div>
+    </section>
+  </main>
+
+  <dialog id="importar" aria-labelledby="importar-titulo">
+    <h2 id="importar-titulo" data-t>O que vai mudar</h2>
+    <div id="resumo"></div>
+    <form method="dialog" class="linha">
+      <button value="" class="discreto" data-t>Cancelar</button>
+      <button id="aplicar" value="aplicar" class="principal" data-t>Aplicar</button>
+    </form>
+  </dialog>
+
+  <footer></footer>
+</body>
+</html>

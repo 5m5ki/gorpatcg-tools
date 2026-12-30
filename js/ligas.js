@@ -1,3 +1,4 @@
+import { carregar, ligasAtivas } from './banco.js';
 import { local, registrar, t } from './idioma.js';
 
 registrar({
@@ -12,10 +13,6 @@ registrar({
 
 const JOGOS = { magic: 'Magic', pokemon: 'Pokémon', yugioh: 'Yu-Gi-Oh!', onepiece: 'One Piece' };
 const lista = document.querySelector('#ligas');
-
-// cada liga: nome, jogo, formato, local, inicio e fim (AAAA-MM-DD), rodada, rodadas, link
-const hoje = new Date().toLocaleDateString('sv');
-const ativa = l => (!l.inicio || l.inicio <= hoje) && (!l.fim || l.fim >= hoje);
 
 function cartao(liga) {
   const e = document.createElement(liga.link ? 'a' : 'div');
@@ -38,7 +35,7 @@ function cartao(liga) {
   return e;
 }
 
-const ligas = (await (await fetch('dados/ligas.json')).json()).filter(ativa);
+const ligas = ligasAtivas(await carregar());
 
 function mostrar() {
   document.querySelector('#sem-ligas').hidden = ligas.length > 0;
