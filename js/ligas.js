@@ -16,9 +16,9 @@ const JOGOS = { magic: 'Magic', pokemon: 'Pokémon', yugioh: 'Yu-Gi-Oh!', onepie
 const lista = document.querySelector('#ligas');
 
 function cartao(liga) {
-  const e = document.createElement(liga.link ? 'a' : 'div');
+  const e = document.createElement('a');
   e.className = 'liga';
-  if (liga.link) e.href = liga.link;
+  e.href = `liga.html?id=${liga.id}`;
   const capa = new Image(640, 400);
   capa.src = `img/${liga.jogo}.webp`;
   capa.alt = '';

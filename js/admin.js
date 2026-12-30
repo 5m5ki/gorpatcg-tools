@@ -1,4 +1,4 @@
-import { ARQUIVO, carregar, classificar, hoje, pontuar, semAcento } from './banco.js';
+import { ARQUIVO, carregar, classificar, hoje, placar, pontuar, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
 import { local, registrar, t } from './idioma.js';
 import { gravar, ler, letra } from './planilha.js';
@@ -62,6 +62,22 @@ registrar({
     Desempate: 'Tiebreaker',
     Pontos: 'Points',
     Campanha: 'Record',
+    Carta: 'Card',
+    'Carta da arte': 'Card for the art',
+    'Tipo de tabela': 'Table type',
+    'Todos contra todos': 'Round robin',
+    Temporada: 'Season',
+    Classificam: 'Players advancing',
+    'Pontos por colocação': 'Points per placement',
+    Etapas: 'Events',
+    'Cada torneio ligado a esta liga conta como uma etapa.': 'Each tournament linked to this league counts as one event.',
+    'Adicionar etapa': 'Add event',
+    Placares: 'Scores',
+    'A jogar': 'Not played',
+    'Colar classificação': 'Paste standings',
+    'Uma linha por jogador, do primeiro ao último: nome; deck; campanha. Dá para colar direto da planilha.':
+      'One line per player, first to last: name; deck; record. You can paste straight from a spreadsheet.',
+    'Substituir classificação': 'Replace standings',
     'Pos.': 'Rank',
     Classificação: 'Standings',
     'Adicionar jogador': 'Add player',
@@ -113,6 +129,7 @@ registrar({
   },
 });
 
+const PLACARES = ['2–0', '2–1', '1–0', '1–1', '0–0', '0–1', '1–2', '0–2'];
 const API = `https://api.github.com/repos/5m5ki/gorpatcg-tools/contents/${ARQUIVO}`;
 const DONO = { name: '5m5ki', email: '363135884+5m5ki@users.noreply.github.com' };
 const RASCUNHO = 'rascunho-torneios';
@@ -126,11 +143,12 @@ const numero = v => parseFloat(String(v).replace(',', '.')) || 0;
 // só letras, para o Excel não confundir com número ou data
 const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'bcdfghjkmnpqrstvwxyz'[b % 20]).join('');
 
-const jogadorNovo = () => ({ id: novoId(), nome: '', deck: '', v: 0, e: 0, d: 0, extra: 0, desempate: '' });
+const jogadorNovo = () => ({ id: novoId(), nome: '', deck: '', carta: '', v: 0, e: 0, d: 0, extra: 0, desempate: '' });
+const TIPOS = { pontos: 'Pontos', todos: 'Todos contra todos', temporada: 'Temporada' };
 const NOVOS = {
   ligas: () => ({
     id: novoId(), nome: '', jogo: 'magic', formato: '', local: '', inicio: '', fim: '', rodada: '', rodadas: '', link: '',
-    pontos: [3, 1, 0], jogadores: [],
+    tipo: 'pontos', pontos: [3, 1, 0], corte: 8, premios: '10, 7, 5, 5, 3, 3, 3, 3, 1', jogadores: [], placares: {},
   }),
   torneios: () => ({ id: novoId(), nome: '', jogo: 'magic', formato: '', data: hoje(), local: '', jogadores: '', liga: '', link: '', top: [] }),
 };
@@ -468,22 +486,58 @@ function comuns(r) {
   ];
 }
 
+// cada etapa da temporada é um torneio ligado à liga
+function etapas(l) {
+  const lista = dados.torneios.filter(x => x.liga === l.id).sort((a, b) => a.data.localeCompare(b.data));
+  return [
+    el('h2', {}, t('Etapas')),
+    el('p', { className: 'nota' }, t('Cada torneio ligado a esta liga conta como uma etapa.')),
+    el('div', { className: 'linha acoes' },
+      ...lista.map((x, i) => botao(`${i + 1}. ${x.nome || t('Sem nome')}`, () => abrir('torneios', x.id))),
+      botao('Adicionar etapa', () => {
+        const x = { ...NOVOS.torneios(), jogo: l.jogo, formato: l.formato, local: l.local, liga: l.id };
+        dados.torneios.push(x);
+        abrir('torneios', x.id);
+        mudou();
+      })),
+  ];
+}
+
+function confrontos(l) {
+  return [el('h2', {}, t('Placares')), el('div', { className: 'confrontos' }, ...l.jogadores.flatMap((a, i) => l.jogadores.slice(i + 1).map(b => {
+    const s = el('select', { 'aria-label': `${a.nome} × ${b.nome}` }, new Option(t('A jogar'), ''), ...PLACARES.map(p => new Option(p, p)));
+    s.value = placar(l, a.id, b.id);
+    s.addEventListener('change', () => {
+      delete l.placares[`${b.id}-${a.id}`];
+      delete l.placares[`${a.id}-${b.id}`];
+      if (s.value) l.placares[`${a.id}-${b.id}`] = s.value;
+      mudou();
+    });
+    return el('div', {}, el('span', {}, a.nome || '?'), s, el('span', {}, b.nome || '?'));
+  })))];
+}
+
 function fichaLiga(l) {
   const totais = new Map();
   const somar = () => l.jogadores.forEach(j => { totais.get(j.id).textContent = pontuar(l, j).toLocaleString(local()); });
   const resultado = { ...contagem, curto: true };
+  const porPontos = l.tipo === 'pontos';
   const linhas = l.jogadores.map(j => {
     const total = el('td', { className: 'total' });
     totais.set(j.id, total);
     return el('tr', {},
       celula(j, 'nome', 'Nome', { maxLength: 60 }),
       celula(j, 'deck', 'Deck', { maxLength: 60 }),
-      celula(j, 'v', 'Vitórias', resultado, inteiro),
-      celula(j, 'e', 'Empates', resultado, inteiro),
-      celula(j, 'd', 'Derrotas', resultado, inteiro),
-      celula(j, 'extra', 'Extra', { type: 'number', step: 'any', curto: true }, numero),
-      celula(j, 'desempate', 'Desempate', { type: 'number', step: 'any', curto: true }, v => (v === '' ? '' : numero(v))),
-      total, remover(l.jogadores, j));
+      celula(j, 'carta', 'Carta da arte', { maxLength: 80 }),
+      ...(porPontos ? [
+        celula(j, 'v', 'Vitórias', resultado, inteiro),
+        celula(j, 'e', 'Empates', resultado, inteiro),
+        celula(j, 'd', 'Derrotas', resultado, inteiro),
+        celula(j, 'extra', 'Extra', { type: 'number', step: 'any', curto: true }, numero),
+        celula(j, 'desempate', 'Desempate', { type: 'number', step: 'any', curto: true }, v => (v === '' ? '' : numero(v))),
+        total,
+      ] : []),
+      remover(l.jogadores, j));
   });
   const ponto = (rotulo, i) => campo(rotulo, l.pontos, i, { type: 'number', step: 'any' }, numero);
   const arquivo = el('input', { type: 'file', accept: '.xlsx,.csv' });
@@ -494,19 +548,26 @@ function fichaLiga(l) {
   });
   const ficha = el('div', {},
     el('div', { className: 'campos' }, ...comuns(l),
-      campo('Início', l, 'inicio', { type: 'date', classe: 'meio' }),
-      campo('Fim', l, 'fim', { type: 'date', classe: 'meio' }),
+      selecao('Tipo de tabela', l, 'tipo', Object.entries(TIPOS).map(([k, nome]) => [k, t(nome)]), montarFicha),
+      campo('Início', l, 'inicio', { type: 'date' }),
+      campo('Fim', l, 'fim', { type: 'date' }),
       campo('Rodada atual', l, 'rodada', { ...contagem, classe: 'meio' }, opcional),
       campo('Total de rodadas', l, 'rodadas', { ...contagem, classe: 'meio' }, opcional),
-      ponto('Pontos por vitória', 0), ponto('Pontos por empate', 1), ponto('Pontos por derrota', 2),
+      ...(l.tipo === 'temporada'
+        ? [campo('Pontos por colocação', l, 'premios', { classe: 'largo', placeholder: '10, 7, 5, 5, 3' })]
+        : [ponto('Pontos por vitória', 0), ponto('Pontos por empate', 1), ponto('Pontos por derrota', 2)]),
+      porPontos ? campo('Classificam', l, 'corte', { ...contagem, classe: 'largo' }, inteiro) : null,
       campo('Link', l, 'link', { type: 'url', placeholder: 'https://', classe: 'largo' })),
-    el('h2', {}, t('Jogadores')),
-    linhas.length ? tabela(['Nome', 'Deck', 'Vitórias', 'Empates', 'Derrotas', 'Extra', 'Desempate', 'Pontos', ''], linhas) : null,
-    el('div', { className: 'linha acoes' },
-      botao('Adicionar jogador', () => adicionar(l.jogadores, jogadorNovo())),
-      botao('Exportar Excel', () => exportar(l)),
-      el('label', { className: 'botao' }, t('Importar planilha'), arquivo),
-      excluir('Excluir liga', l)));
+    ...(l.tipo === 'temporada' ? etapas(l) : [
+      el('h2', {}, t('Jogadores')),
+      linhas.length ? tabela(['Nome', 'Deck', 'Carta da arte', ...(porPontos ? ['Vitórias', 'Empates', 'Derrotas', 'Extra', 'Desempate', 'Pontos'] : []), ''], linhas) : null,
+      el('div', { className: 'linha acoes' },
+        botao('Adicionar jogador', () => adicionar(l.jogadores, jogadorNovo())),
+        botao('Exportar Excel', () => exportar(l)),
+        el('label', { className: 'botao' }, t('Importar planilha'), arquivo)),
+      ...(l.tipo === 'todos' && l.jogadores.length > 1 ? confrontos(l) : []),
+    ]),
+    el('div', { className: 'linha acoes' }, excluir('Excluir liga', l)));
   ficha.addEventListener('input', somar);
   somar();
   return ficha;
@@ -537,6 +598,22 @@ function trazerPainel(x) {
   montarFicha();
 }
 
+function colar(x) {
+  const area = el('textarea', { rows: 5, placeholder: 'Ana Prado; Mono Red; 5-1' });
+  return el('details', { className: 'colar' }, el('summary', {}, t('Colar classificação')),
+    el('label', {}, t('Uma linha por jogador, do primeiro ao último: nome; deck; campanha. Dá para colar direto da planilha.'), area),
+    botao('Substituir classificação', () => {
+      const linhas = area.value.split('\n').filter(l => l.trim());
+      if (!linhas.length) return;
+      x.top = linhas.map((l, i) => {
+        const [nome, deck = '', rec = ''] = l.split(/[;\t]/).map(p => p.trim());
+        return { pos: i + 1, nome, deck, rec };
+      });
+      mudou();
+      montarFicha();
+    }));
+}
+
 function fichaTorneio(x) {
   const linhas = x.top.map(j => el('tr', {},
     celula(j, 'pos', 'Pos.', { ...contagem, curto: true }, inteiro),
@@ -552,6 +629,7 @@ function fichaTorneio(x) {
       campo('Link', x, 'link', { type: 'url', placeholder: 'https://', classe: 'largo' })),
     el('h2', {}, t('Classificação')),
     linhas.length ? tabela(['Pos.', 'Nome', 'Deck', 'Campanha', ''], linhas) : null,
+    colar(x),
     el('div', { className: 'linha acoes' },
       botao('Adicionar jogador', () => adicionar(x.top, { pos: x.top.length + 1, nome: '', deck: '', rec: '' })),
       botao('Trazer do gerador de Top 8', () => trazerPainel(x)),
@@ -567,22 +645,25 @@ function montarFicha() {
 // planilha
 
 const COLUNAS = [
-  ['id', 'ID', 11], ['nome', 'Jogador', 26], ['deck', 'Deck', 26], ['v', 'Vitórias', 10], ['e', 'Empates', 10],
+  ['id', 'ID', 11], ['nome', 'Jogador', 26], ['deck', 'Deck', 26], ['carta', 'Carta', 26], ['v', 'Vitórias', 10], ['e', 'Empates', 10],
   ['d', 'Derrotas', 10], ['extra', 'Extra', 10], ['desempate', 'Desempate', 12], ['pontos', 'Pontos', 10],
 ];
+// no todos contra todos os resultados vêm dos placares
+const colunasDe = l => COLUNAS.filter(([k]) => l.tipo === 'pontos' || ['id', 'nome', 'deck', 'carta'].includes(k));
 const TITULOS = {
-  id: ['id'], nome: ['jogador', 'nome', 'player', 'name'], deck: ['deck'], v: ['vitorias', 'v', 'wins', 'w'],
+  id: ['id'], nome: ['jogador', 'nome', 'player', 'name'], deck: ['deck'], carta: ['carta', 'card'], v: ['vitorias', 'v', 'wins', 'w'],
   e: ['empates', 'e', 'draws'], d: ['derrotas', 'd', 'losses', 'l'], extra: ['extra', 'bonus'],
   desempate: ['desempate', 'tiebreaker'], pontos: ['pontos', 'points'],
 };
 
 function exportar(l) {
-  const col = Object.fromEntries(COLUNAS.map(([k], i) => [k, letra(i)]));
-  const linhas = classificar(l).map((j, i) => COLUNAS.map(([k]) => (k === 'pontos' ? {
+  const colunas = colunasDe(l);
+  const col = Object.fromEntries(colunas.map(([k], i) => [k, letra(i)]));
+  const linhas = classificar(l).map((j, i) => colunas.map(([k]) => (k === 'pontos' ? {
     formula: `${['v', 'e', 'd'].map((c, n) => `${col[c]}${i + 2}*${l.pontos[n]}`).join('+')}+${col.extra}${i + 2}`,
     valor: j.pontos,
   } : j[k])));
-  baixar(gravar(l.nome || t('Liga'), [COLUNAS.map(c => t(c[1])), ...linhas], COLUNAS.map(c => c[2])), `${nomeArquivo(l.nome)}.xlsx`);
+  baixar(gravar(l.nome || t('Liga'), [colunas.map(c => t(c[1])), ...linhas], colunas.map(c => c[2])), `${nomeArquivo(l.nome)}.xlsx`);
 }
 
 // aceita 51,2 e 51.2; null quando não é número
@@ -597,7 +678,7 @@ function comparar(l, abasPlanilha) {
   let inicio;
   const folha = abasPlanilha.find(linhas => linhas.slice(0, 20).some((linha, n) => {
     const titulos = linha.map(semAcento);
-    const achadas = Object.entries(TITULOS).map(([k, nomes]) => [k, titulos.findIndex(x => nomes.includes(x))]).filter(([, i]) => i >= 0);
+    const achadas = colunasDe(l).map(([k]) => [k, titulos.findIndex(x => TITULOS[k].includes(x))]).filter(([, i]) => i >= 0);
     if (!achadas.some(([k]) => k === 'nome')) return false;
     colunas = Object.fromEntries(achadas);
     inicio = n + 1;
@@ -612,7 +693,7 @@ function comparar(l, abasPlanilha) {
     const preenchida = Object.keys(colunas).some(k => k !== 'id' && k !== 'pontos' && String(v(k)).trim() !== '');
     if (!preenchida) return;
     const linha = { n: inicio + n + 1, id: String(v('id') ?? '').trim(), novo: {} };
-    for (const k of ['nome', 'deck']) if (v(k) !== undefined) linha.novo[k] = String(v(k)).trim();
+    for (const k of ['nome', 'deck', 'carta']) if (v(k) !== undefined) linha.novo[k] = String(v(k)).trim();
     for (const k of ['v', 'e', 'd', 'extra', 'desempate']) {
       if (v(k) === undefined) continue;
       const x = lerNumero(v(k));
@@ -708,7 +789,8 @@ async function importar(l, arquivo) {
 
 function completar(d) {
   const lista = tipo => d[tipo].map(r => ({ ...NOVOS[tipo](), ...r }));
-  return { ligas: lista('ligas'), torneios: lista('torneios') };
+  const ligas = lista('ligas').map(l => ({ ...l, jogadores: l.jogadores.map(j => ({ ...jogadorNovo(), ...j })) }));
+  return { ligas, torneios: lista('torneios') };
 }
 
 async function iniciar() {
@@ -717,7 +799,9 @@ async function iniciar() {
     rascunho = JSON.parse(localStorage.getItem(RASCUNHO));
   } catch { /* segue com o que está publicado */ }
   if (rascunho) {
-    ({ dados, base, sha } = rascunho);
+    sha = rascunho.sha;
+    base = completar(rascunho.base);
+    dados = completar(rascunho.dados);
     avisar(t('Há mudanças não publicadas.'));
   } else {
     // o Pages demora a atualizar, então o GitHub vem primeiro
@@ -726,6 +810,8 @@ async function iniciar() {
     sha = atual.sha;
     dados = structuredClone(base);
   }
+  const pedida = new URLSearchParams(location.search).get('liga');
+  if (dados.ligas.some(l => l.id === pedida)) aberto = pedida;
   mudou();
   montarFicha();
 }

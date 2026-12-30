@@ -27,3 +27,15 @@ export function classificar(liga) {
     .map(j => ({ ...j, pontos: pontuar(liga, j) }))
     .sort((a, b) => b.pontos - a.pontos || (b.desempate || 0) - (a.desempate || 0) || b.v - a.v || a.nome.localeCompare(b.nome));
 }
+
+// placar de a contra b, guardado uma vez só por confronto
+export function placar({ placares }, a, b) {
+  const inverso = placares[`${b}-${a}`];
+  return placares[`${a}-${b}`] || (inverso ? inverso.split('–').reverse().join('–') : '');
+}
+
+export function resultado(p) {
+  if (!p) return 'aberto';
+  const [a, b] = p.split('–').map(Number);
+  return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
+}

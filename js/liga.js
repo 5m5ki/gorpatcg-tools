@@ -1,31 +1,29 @@
-import { imagem } from './painel.js';
+import { carregar, classificar, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
-import { t, registrar } from './idioma.js';
+import { local, registrar, t } from './idioma.js';
+import { imagem } from './painel.js';
 
 registrar({
   en: {
-    'Tabelas · Cimitarra Astral': 'Tables · Cimitarra Astral',
+    'Liga · Cimitarra Astral': 'League · Cimitarra Astral',
+    Liga: 'League',
+    'Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga for publicada.':
+      'Sample table with made-up names and results. It goes away once the first league is published.',
+    'Cadastrar liga': 'Add league',
+    'Editar liga e planilha': 'Edit league and spreadsheet',
+    'Mais informações da liga': 'More about the league',
+    'Rodada {rodada} de {rodadas}': 'Round {rodada} of {rodadas}',
+    'Rodada {rodada}': 'Round {rodada}',
+    'Esta liga ainda não tem resultados.': 'This league has no results yet.',
+    'Não consegui abrir as ligas. Recarregue a página.': 'Could not open the leagues. Reload the page.',
     'Exportar PNG': 'Export PNG',
     'Tipo de tabela': 'Table type',
     Pontos: 'Points',
     'Todos contra todos': 'Round robin',
     Temporada: 'Season',
-    Jogo: 'Game',
-    Título: 'Title',
-    Detalhe: 'Details',
-    'Formato, rodada, local': 'Format, round, venue',
-    Classificam: 'Players advancing',
-    'Pontos por colocação': 'Points per placement',
-    'O último valor vale para as colocações seguintes.': 'The last value applies to every placement after it.',
     'Enviar logo da loja': 'Upload store logo',
     'Remover logo': 'Remove logo',
     'Logo da loja': 'Store logo',
-    'Colar jogadores': 'Paste players',
-    'Substituir jogadores': 'Replace players',
-    'Começar do zero': 'Start over',
-    'Uma linha por jogador: nome; deck; V-E-D; carta': 'One line per player: name; deck; W-D-L; card',
-    'Uma linha por jogador: nome; deck; carta': 'One line per player: name; deck; card',
-    'Sem título': 'Untitled',
     'Pos.': 'Rank',
     Jogador: 'Player',
     Vitórias: 'Wins',
@@ -39,32 +37,14 @@ registrar({
     Empate: 'Draw',
     Derrota: 'Loss',
     'A jogar': 'Not played',
-    Nome: 'Name',
-    'Carta da arte': 'Card for the art',
-    'Força dos oponentes, saldo': 'Opponent win rate, game diff.',
-    'Placar contra': 'Score against',
-    'Remover jogador': 'Remove player',
-    'Remover etapa': 'Remove event',
-    'na ordem de chegada': 'in finishing order',
-    'Um nome por linha, do primeiro ao último': 'One name per line, first to last',
-    'Adicionar jogador': 'Add player',
-    'Adicionar etapa': 'Add event',
     'Placar do jogador da linha contra o da coluna.': 'Score of the row player against the column player.',
-    'Sem espaço para salvar neste navegador. Exporte a imagem antes de sair.': 'No space to save in this browser. Export the image before you leave.',
     'Cartas não encontradas. Confira o nome:': 'Cards not found. Check the name:',
-    'Cole pelo menos duas linhas, uma por jogador.': 'Paste at least two lines, one per player.',
-    'Apagar os dados desta tabela?': 'Clear the data in this table?',
-    'Adicione jogadores antes de exportar.': 'Add players before exporting.',
     'Imagem exportada: 1080 × 1350.': 'Image exported: 1080 × 1350.',
     'Não consegui abrir essa imagem. Use PNG, JPG ou WebP.': 'Could not open that image. Use PNG, JPG or WebP.',
     'Liga de exemplo': 'Sample league',
-    'depois de 7 rodadas': 'after 7 rounds',
-    'Campeão 10, vice 7, semifinal 5, quartas 3': 'Winner 10, runner-up 7, semifinal 5, quarterfinal 3',
   },
 });
 
-const CHAVE = 'tabelas';
-const PLACARES = ['2–0', '2–1', '1–0', '1–1', '0–0', '0–1', '1–2', '0–2'];
 const TONS = [['#1f4fe0', '#ffffff'], ['#8fb0ff', '#0b1f5c'], ['#cfe0ff', '#0b2c8a'], ['#e6ecf6', '#3a4454']];
 const CORES = {
   vitoria: ['#cfe0ff', '#0b2c8a', 800],
@@ -74,11 +54,8 @@ const CORES = {
 };
 const NOMES = { vitoria: 'Vitória', empate: 'Empate', derrota: 'Derrota', aberto: 'A jogar' };
 const EXEMPLO = ['Ana Prado', 'Caio Menezes', 'Lívia Torres', 'Rafael Nunes', 'Júlia Sá', 'Otávio Reis', 'Bia Camargo', 'Téo Vasques'];
-const LIMITE = { pontos: 64, todos: 12, temporada: 12 };
 
 const $ = s => document.querySelector(s);
-const chaveNome = nome => nome.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const inteiro = v => Math.max(0, parseInt(v, 10) || 0);
 const iniciais = nome => {
   const p = nome.trim().split(/\s+/);
   return (p.length > 1 ? p[0][0] + p.at(-1)[0] : p[0].slice(0, 2)).toUpperCase();
@@ -94,132 +71,77 @@ function el(tag, props = {}, ...filhos) {
   return e;
 }
 
-// dados
+// liga aberta
 
-const pessoa = (id, dados = {}) => ({ id, nome: '', deck: '', carta: '', arte: '', v: 0, e: 0, d: 0, desempate: '', ...dados });
+const pessoa = (id, dados) => ({ id, nome: '', deck: '', carta: '', v: 0, e: 0, d: 0, extra: 0, desempate: '', ...dados });
 
-function novo() {
+function exemplo(tipo = 'pontos') {
+  const { decks, formato } = JOGOS.magic.exemplo;
+  const campanhas = [
+    [6, 0, 1, 51.2], [5, 1, 1, 54.4], [4, 1, 2, 52.9], [4, 0, 3, 49.7],
+    [3, 1, 3, 50.3], [2, 1, 4, 51.8], [1, 1, 5, 48.6], [0, 1, 6, 46.1],
+  ];
+  const placares = {};
+  [
+    '2–1 2–1 2–0 2–1 1–2 2–1 2–0', '2–0 1–2 2–1 2–1 2–0 2–1', '2–1 1–1 2–0 2–1 2–0',
+    '2–1 0–2 2–1 2–0', '2–1 2–0 1–2', '2–1 1–1', '2–0',
+  ].forEach((linha, a) => linha.split(' ').forEach((p, k) => { placares[`${a}-${a + 1 + k}`] = p; }));
   return {
-    tipo: 'pontos', jogo: 'magic', exemplo: false, prox: 1,
-    pontos: { titulo: '', detalhe: '', corte: 8, lista: [] },
-    todos: { titulo: '', detalhe: '', lista: [], placares: {} },
-    temporada: { titulo: '', detalhe: '', premios: '10, 7, 5, 5, 3, 3, 3, 3, 1', etapas: [''] },
+    id: '', tipo, jogo: 'magic', nome: t('Liga de exemplo'), formato: t(formato), local: '', rodada: 7, rodadas: 7, link: '',
+    pontos: [3, 1, 0], corte: 4, premios: '10, 7, 5, 5, 3, 3, 3, 3, 1', placares,
+    jogadores: EXEMPLO.map((nome, i) => {
+      const [v, e, d, desempate] = campanhas[i];
+      return pessoa(String(i), { nome, deck: decks[i][0], carta: decks[i][1], v, e, d, desempate });
+    }),
+    etapas: ['10234567', '02143756', '21054367', '01326475', '30412567'].map(o => [...o].map((i, k) => ({ pos: k + 1, nome: EXEMPLO[i] }))),
   };
 }
 
-function exemplo(jogo = 'magic') {
-  const e = novo();
-  const { decks } = JOGOS[jogo].exemplo;
-  const formato = t(JOGOS[jogo].exemplo.formato);
-  const campanhas = [
-    [6, 0, 1, '51,2'], [5, 1, 1, '54,4'], [4, 1, 2, '52,9'], [4, 0, 3, '49,7'],
-    [3, 1, 3, '50,3'], [2, 1, 4, '51,8'], [1, 1, 5, '48,6'], [0, 1, 6, '46,1'],
-  ];
-  const placares = [
-    '2–1 2–1 2–0 2–1 1–2 2–1 2–0', '2–0 1–2 2–1 2–1 2–0 2–1', '2–1 1–1 2–0 2–1 2–0',
-    '2–1 0–2 2–1 2–0', '2–1 2–0 1–2', '2–1 1–1', '2–0',
-  ];
-  const gente = () => EXEMPLO.map((nome, i) => pessoa(e.prox++, { nome, deck: decks[i][0], carta: decks[i][1] }));
-  Object.assign(e, { jogo, exemplo: true });
-  Object.assign(e.pontos, { titulo: t('Liga de exemplo'), detalhe: `${formato}, ${t('depois de 7 rodadas')}`, corte: 4, lista: gente() });
-  e.pontos.lista.forEach((j, i) => {
-    [j.v, j.e, j.d, j.desempate] = campanhas[i];
-  });
-  Object.assign(e.todos, { titulo: t('Todos contra todos'), detalhe: formato, lista: gente() });
-  const ids = e.todos.lista.map(j => j.id);
-  placares.forEach((linha, a) => linha.split(' ').forEach((p, k) => {
-    e.todos.placares[`${ids[a]}-${ids[a + 1 + k]}`] = p;
-  }));
-  const etapas = ['10234567', '02143756', '21054367', '01326475', '30412567'];
-  Object.assign(e.temporada, {
-    titulo: t('Temporada'), detalhe: t('Campeão 10, vice 7, semifinal 5, quartas 3'),
-    etapas: etapas.map(o => [...o].map(i => EXEMPLO[i]).join('\n')),
-  });
-  return e;
+let dados = { ligas: [], torneios: [] };
+let liga = null;
+let visto = '';
+const artes = {};
+
+function preparar(l) {
+  const etapas = dados.torneios.filter(x => x.liga === l.id).sort((a, b) => a.data.localeCompare(b.data));
+  return { ...l, etapas: etapas.map(x => x.top) };
 }
-
-function lerSalvo() {
-  try {
-    const s = JSON.parse(localStorage.getItem(CHAVE));
-    return s && { ...novo(), ...s };
-  } catch {
-    return null;
-  }
-}
-
-let est = lerSalvo() || exemplo();
-let visto = 0;
-let salvar = 0;
-
-const atual = () => est[est.tipo];
 
 function avisar(texto = '') {
   $('#aviso').textContent = texto;
 }
 
-function mudou() {
-  montarFolha();
-  clearTimeout(salvar);
-  salvar = setTimeout(() => {
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(est));
-    } catch {
-      avisar(t('Sem espaço para salvar neste navegador. Exporte a imagem antes de sair.'));
-    }
-  }, 300);
-}
+const detalhe = () => [
+  JOGOS[liga.jogo].nome, liga.formato, liga.local,
+  liga.tipo !== 'temporada' && liga.rodada && t(liga.rodadas ? 'Rodada {rodada} de {rodadas}' : 'Rodada {rodada}', liga),
+].filter(Boolean).join(', ');
 
 // contas
 
-const numero = v => parseFloat(String(v).replace(',', '.')) || 0;
-
-function classificar() {
-  return est.pontos.lista
-    .filter(j => j.nome)
-    .map(j => ({ ...j, pontos: j.v * 3 + j.e }))
-    .sort((a, b) => b.pontos - a.pontos || numero(b.desempate) - numero(a.desempate) || b.v - a.v);
-}
-
-function placar(a, b) {
-  const { placares } = est.todos;
-  const p = placares[`${a}-${b}`];
-  if (p) return p;
-  const inverso = placares[`${b}-${a}`];
-  return inverso ? inverso.split('–').reverse().join('–') : '';
-}
-
-function resultado(p) {
-  if (!p) return 'aberto';
-  const [a, b] = p.split('–').map(Number);
-  return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
-}
-
 function confrontos() {
-  const gente = est.todos.lista.filter(j => j.nome);
+  const gente = liga.jogadores;
   return gente.map(j => {
     const linha = { ...j, v: 0, e: 0, d: 0, saldo: 0 };
     for (const o of gente) {
-      const p = o.id !== j.id && placar(j.id, o.id);
+      const p = o.id !== j.id && placar(liga, j.id, o.id);
       if (!p) continue;
       const [a, b] = p.split('–').map(Number);
       linha.saldo += a - b;
       linha[{ vitoria: 'v', empate: 'e', derrota: 'd' }[resultado(p)]]++;
     }
-    linha.pontos = linha.v * 3 + linha.e;
+    linha.pontos = pontuar(liga, linha);
     return linha;
-  }).sort((a, b) => b.pontos - a.pontos || b.saldo - a.saldo || b.v - a.v);
+  }).sort((a, b) => b.pontos - a.pontos || b.saldo - a.saldo || b.v - a.v || a.nome.localeCompare(b.nome));
 }
 
 function somarEtapas() {
-  const premios = est.temporada.premios.split(/[,;\s]+/).filter(Boolean).map(inteiro);
+  const premios = liga.premios.split(/[,;\s]+/).filter(Boolean).map(Number);
   const gente = new Map();
-  est.temporada.etapas.forEach((texto, n) => {
-    const nomes = texto.split('\n').map(l => l.trim()).filter(Boolean);
-    nomes.forEach((nome, i) => {
-      const k = chaveNome(nome);
-      if (!gente.has(k)) gente.set(k, { nome, etapas: est.temporada.etapas.map(() => null) });
-      const g = gente.get(k);
-      g.etapas[n] ??= premios[i] ?? premios.at(-1) ?? 0;
+  liga.etapas.forEach((top, n) => {
+    top.forEach(({ nome, pos }, i) => {
+      const k = semAcento(nome);
+      if (!gente.has(k)) gente.set(k, { nome, etapas: liga.etapas.map(() => null) });
+      gente.get(k).etapas[n] ??= premios[(pos || i + 1) - 1] ?? premios.at(-1) ?? 0;
     });
   });
   const faixas = [...new Set(premios)].sort((a, b) => b - a);
@@ -234,6 +156,9 @@ function somarEtapas() {
   });
   return { lista, tom };
 }
+
+const LISTA = { pontos: () => classificar(liga), todos: confrontos, temporada: () => somarEtapas().lista };
+const arteDe = j => artes[`${liga.jogo} ${j.carta}`];
 
 const comSinal = n => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 const campanha = j => `${j.v}-${j.e}-${j.d}`;
@@ -251,30 +176,30 @@ function enquadrar(img, jogo, w, h) {
 }
 
 function recorte(j) {
-  if (!j.arte) return null;
+  const arte = arteDe(j);
+  if (!arte) return null;
   const caixa = el('span', { className: 'recorte' });
   const img = el('img', { alt: '', crossOrigin: 'anonymous' });
   img.addEventListener('load', () => {
-    const [x, y, w, h] = enquadrar(img, est.jogo, caixa.clientWidth || 88, caixa.clientHeight || 48);
+    const [x, y, w, h] = enquadrar(img, liga.jogo, caixa.clientWidth || 88, caixa.clientHeight || 48);
     Object.assign(img.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   });
-  img.src = j.arte;
+  img.src = arte;
   caixa.append(img);
   return caixa;
 }
 
 async function completarArtes() {
-  const { jogo } = est;
-  const faltam = [...est.pontos.lista, ...est.todos.lista].filter(j => j.carta && !j.arte);
-  if (!faltam.length) return;
-  const nomes = [...new Set(faltam.map(j => j.carta))];
+  const { jogo, tipo, jogadores } = liga;
+  if (tipo !== 'pontos') return;
+  const nomes = [...new Set(jogadores.map(j => j.carta).filter(c => c && !artes[`${jogo} ${c}`]))];
+  if (!nomes.length) return;
   try {
     const achadas = await JOGOS[jogo].porNome(nomes);
-    if (jogo !== est.jogo) return;
-    for (const j of faltam) j.arte = achadas[nomes.indexOf(j.carta)]?.arte || '';
+    nomes.forEach((c, i) => { artes[`${jogo} ${c}`] = achadas[i]?.arte || ''; });
+    montarFolha();
     const erradas = nomes.filter((_, i) => !achadas[i]);
-    avisar(erradas.length ? `${t('Cartas não encontradas. Confira o nome:')} ${erradas.join(', ')}` : '');
-    mudou();
+    if (erradas.length) avisar(`${t('Cartas não encontradas. Confira o nome:')} ${erradas.join(', ')}`);
   } catch (e) {
     avisar(e.message);
   }
@@ -291,9 +216,8 @@ function identificar(j, rec) {
 }
 
 function cabecalho() {
-  const { titulo, detalhe } = atual();
   const logo = localStorage.getItem('logo');
-  return el('div', { className: 'titulo' }, el('h2', {}, titulo || t('Sem título')), el('p', {}, detalhe),
+  return el('div', { className: 'titulo' }, el('h2', {}, liga.nome), el('p', {}, detalhe()),
     logo && el('img', {
       className: 'logo', alt: t('Logo da loja'), src: logo,
       onload: e => e.target.classList.toggle('contraste', precisaPlaca(e.target, false)),
@@ -301,15 +225,15 @@ function cabecalho() {
 }
 
 function montarPontos() {
-  const lista = classificar();
-  const comDesempate = lista.some(j => j.desempate);
+  const lista = classificar(liga);
+  const comDesempate = lista.some(j => j.desempate !== '');
   const linhas = lista.map((j, i) => {
-    const corte = inteiro(est.pontos.corte);
+    const { corte } = liga;
     return el('tr', { className: [i < corte && 'dentro', i === corte - 1 && i < lista.length - 1 && 'corte'].filter(Boolean).join(' ') },
       celula('td', 'lugar', i + 1),
       el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j))),
       celula('td', 'so-largo', j.v), celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
-      comDesempate ? celula('td', 'so-largo menor', j.desempate) : null,
+      comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local())) : null,
       celula('td', 'total', j.pontos));
   });
   return [el('table', { className: 'pontos' },
@@ -324,10 +248,10 @@ function montarTodos() {
   const lista = confrontos();
   const linhas = lista.map((j, i) => el('tr', {},
     celula('td', 'lugar', i + 1),
-    el('th', { scope: 'row', className: 'nome' }, identificar({ ...j, arte: '' })),
+    el('th', { scope: 'row', className: 'nome' }, identificar({ ...j, carta: '' })),
     ...lista.map(o => {
       if (o.id === j.id) return celula('td', 'jogo diagonal', '');
-      const p = placar(j.id, o.id);
+      const p = placar(liga, j.id, o.id);
       return celula('td', `jogo ${resultado(p)}`, p);
     }),
     celula('td', '', campanha(j)), celula('td', 'menor', comSinal(j.saldo)), celula('td', 'total', j.pontos)));
@@ -354,9 +278,9 @@ function montarIndividual(lista) {
         document.querySelector('.fichas [aria-pressed=true]').focus();
       },
     }, iniciais(o.nome)))),
-    el('div', { className: 'resumo' }, identificar({ ...j, deck: j.deck || `${t('Pos.')} ${pos + 1}` }, campanha(j)), el('strong', { title: t('Pontos') }, j.pontos)),
+    el('div', { className: 'resumo' }, identificar({ ...j, carta: '', deck: j.deck || `${t('Pos.')} ${pos + 1}` }, campanha(j)), el('strong', { title: t('Pontos') }, j.pontos)),
     el('ul', { className: 'jogos-de' }, ...lista.filter(o => o !== j).map(o => {
-      const p = placar(j.id, o.id);
+      const p = placar(liga, j.id, o.id);
       const r = resultado(p);
       return el('li', { className: r }, el('span', {}, el('b', {}, o.nome), t(NOMES[r])), el('strong', {}, p));
     })));
@@ -378,7 +302,7 @@ function montarTemporada() {
       el('span', {}, el('i', { style: `width: ${(g.total / maior) * 100}%` }))))));
   return [el('div', { className: 'rolar' }, el('table', { className: 'etapas' },
     el('thead', {}, el('tr', {}, coluna(t('Pos.'), 'lugar'), coluna(t('Jogador'), 'nome'),
-      ...est.temporada.etapas.map((_, i) => el('th', { scope: 'col', className: 'contra', title: `${t('Etapa')} ${i + 1}` }, `${t('E')}${i + 1}`)),
+      ...liga.etapas.map((_, i) => el('th', { scope: 'col', className: 'contra', title: `${t('Etapa')} ${i + 1}` }, `${t('E')}${i + 1}`)),
       coluna(t('Total'), 'soma'))),
     el('tbody', {}, ...linhas)))];
 }
@@ -386,204 +310,36 @@ function montarTemporada() {
 const MONTAR = { pontos: montarPontos, todos: montarTodos, temporada: montarTemporada };
 
 function montarFolha() {
-  $('#folha').replaceChildren(cabecalho(), ...MONTAR[est.tipo]());
+  const vazia = !LISTA[liga.tipo]().length;
+  $('#baixar').disabled = vazia;
+  $('#folha').replaceChildren(cabecalho(), ...(vazia ? [el('p', {}, t('Esta liga ainda não tem resultados.'))] : MONTAR[liga.tipo]()));
 }
 
-// editor
-
-function campo(rotulo, j, chave, props = {}) {
-  const input = el('input', { value: j[chave], ...props });
-  input.addEventListener('input', () => {
-    est.exemplo = false;
-    j[chave] = props.type === 'number' ? inteiro(input.value) : input.value;
-    mudou();
-  });
-  return el('label', { className: props.type === 'number' ? '' : 'largo' }, rotulo, input);
-}
-
-function camposCarta(j) {
-  const rotulo = campo(t('Carta da arte'), j, 'carta', { placeholder: JOGOS[est.jogo].dica });
-  rotulo.querySelector('input').addEventListener('change', () => {
-    j.arte = '';
-    mudou();
-    completarArtes();
-  });
-  return rotulo;
-}
-
-function camposPlacar(j) {
-  const outros = est.todos.lista.filter(o => o !== j && o.nome);
-  return el('fieldset', { className: 'placares largo' }, el('legend', {}, t('Placar contra')), ...outros.map(o => {
-    const s = el('select', {}, new Option(t('A jogar'), ''), ...PLACARES.map(p => new Option(p, p)));
-    s.value = placar(j.id, o.id);
-    s.addEventListener('change', () => {
-      est.exemplo = false;
-      delete est.todos.placares[`${o.id}-${j.id}`];
-      est.todos.placares[`${j.id}-${o.id}`] = s.value;
-      mudou();
-    });
-    return el('label', {}, o.nome, s);
-  }));
-}
-
-function itemJogador(j, i) {
-  const quem = el('span', { className: 'quem' });
-  const qual = el('span', { className: 'qual' });
-  const rotular = () => {
-    quem.textContent = j.nome || `${t('Jogador')} ${i + 1}`;
-    qual.textContent = est.tipo === 'pontos' ? campanha(j) : j.deck;
-  };
-  rotular();
-  const corpo = el('div', { className: 'campos' });
-  const num = { type: 'number', min: 0, inputMode: 'numeric' };
-  const montar = () => corpo.replaceChildren(
-    campo(t('Nome'), j, 'nome', { maxLength: 50 }),
-    campo(t('Deck'), j, 'deck', { maxLength: 50 }),
-    camposCarta(j),
-    ...(est.tipo === 'pontos'
-      ? [
-        el('div', { className: 'tres largo' }, campo(t('Vitórias'), j, 'v', num), campo(t('Empates'), j, 'e', num), campo(t('Derrotas'), j, 'd', num)),
-        campo(t('Desempate'), j, 'desempate', { maxLength: 8, placeholder: t('Força dos oponentes, saldo') }),
-      ]
-      : [camposPlacar(j)]),
-    el('button', { type: 'button', className: 'largo discreto', onclick: () => remover(i) }, t('Remover jogador')));
-  corpo.addEventListener('input', rotular);
-  const det = el('details', { className: 'jogador' }, el('summary', {}, el('b', { className: 'lugar' }, i + 1), quem, qual), corpo);
-  det.addEventListener('toggle', () => { if (det.open) montar(); });
-  return det;
-}
-
-function itemEtapa(texto, i) {
-  const area = el('textarea', { rows: 5, value: texto, placeholder: t('Um nome por linha, do primeiro ao último') });
-  area.addEventListener('input', () => {
-    est.exemplo = false;
-    est.temporada.etapas[i] = area.value;
-    mudou();
-  });
-  return el('div', { className: 'etapa' }, el('label', {}, `${t('Etapa')} ${i + 1}, ${t('na ordem de chegada')}`, area),
-    est.temporada.etapas.length > 1 ? el('button', { type: 'button', className: 'discreto', onclick: () => remover(i) }, `${t('Remover etapa')} ${i + 1}`) : null);
-}
-
-const itens = () => (est.tipo === 'temporada' ? est.temporada.etapas : atual().lista);
-
-function remover(i) {
-  est.exemplo = false;
-  const [fora] = itens().splice(i, 1);
-  if (est.tipo === 'todos') {
-    for (const k of Object.keys(est.todos.placares)) {
-      if (k.split('-').includes(String(fora.id))) delete est.todos.placares[k];
-    }
-  }
-  montarItens();
-  mudou();
-}
-
-function montarItens() {
-  $('#itens').replaceChildren(...itens().map(est.tipo === 'temporada' ? itemEtapa : itemJogador));
-  $('#adicionar').textContent = est.tipo === 'temporada' ? t('Adicionar etapa') : t('Adicionar jogador');
-  $('#adicionar').disabled = itens().length >= LIMITE[est.tipo];
-}
-
-function preencher() {
-  for (const aba of abas) {
-    const ativa = aba.dataset.tipo === est.tipo;
-    aba.setAttribute('aria-selected', ativa);
-    aba.tabIndex = ativa ? 0 : -1;
-    if (ativa) $('#painel-editor').setAttribute('aria-labelledby', aba.id);
-  }
-  for (const e of document.querySelectorAll('[data-so]')) e.hidden = !e.dataset.so.split(' ').includes(est.tipo);
+function abrir(nova) {
+  liga = nova;
+  visto = '';
+  avisar();
+  const real = liga.id !== '';
+  $('#tipos').hidden = $('#nota').hidden = real;
+  for (const b of $('#tipos').children) b.setAttribute('aria-pressed', b.dataset.tipo === liga.tipo);
+  $('#ligas').replaceChildren(...dados.ligas.map(l => new Option(l.nome, l.id)));
+  $('#ligas').value = liga.id;
+  $('#escolha-liga').hidden = dados.ligas.length < 2;
+  $('#editar').textContent = t(real ? 'Editar liga e planilha' : 'Cadastrar liga');
+  $('#editar').href = real ? `admin.html?liga=${liga.id}` : 'admin.html';
+  $('#info').hidden = !/^https?:\/\//.test(liga.link);
+  $('#info a').href = liga.link;
   $('#tirar-logo').hidden = !localStorage.getItem('logo');
-  $('.jogos').hidden = est.tipo === 'temporada';
-  for (const c of document.querySelectorAll('[data-campo]')) c.value = atual()[c.dataset.campo] ?? '';
-  for (const r of document.querySelectorAll('[name=jogo]')) r.checked = r.value === est.jogo;
-  const pontos = est.tipo === 'pontos';
-  $('#formato-colar').textContent = t(pontos ? 'Uma linha por jogador: nome; deck; V-E-D; carta' : 'Uma linha por jogador: nome; deck; carta');
-  $('#colar').placeholder = pontos ? 'Ana Prado; Mono Red; 5-1-1; Lightning Bolt' : 'Ana Prado; Mono Red; Lightning Bolt';
-  montarItens();
+  $('#folha').hidden = false;
   montarFolha();
-}
-
-const abas = [...document.querySelectorAll('[role=tab]')];
-function abrir(aba) {
-  est.tipo = aba.dataset.tipo;
-  avisar();
-  preencher();
-  mudou();
-}
-abas.forEach((aba, i) => {
-  aba.addEventListener('click', () => abrir(aba));
-  aba.addEventListener('keydown', e => {
-    const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!passo) return;
-    const outra = abas[(i + passo + abas.length) % abas.length];
-    abrir(outra);
-    outra.focus();
-  });
-});
-
-for (const c of document.querySelectorAll('[data-campo]')) {
-  c.addEventListener('input', () => {
-    est.exemplo = false;
-    atual()[c.dataset.campo] = c.value;
-    mudou();
-  });
-}
-
-for (const r of document.querySelectorAll('[name=jogo]')) {
-  r.addEventListener('change', () => {
-    if (est.exemplo) {
-      est = { ...exemplo(r.value), tipo: est.tipo };
-    } else {
-      est.jogo = r.value;
-      for (const j of [...est.pontos.lista, ...est.todos.lista]) j.arte = '';
-    }
-    avisar();
-    preencher();
-    mudou();
-    completarArtes();
-  });
-}
-
-$('#adicionar').addEventListener('click', () => {
-  est.exemplo = false;
-  itens().push(est.tipo === 'temporada' ? '' : pessoa(est.prox++));
-  montarItens();
-  const ultimo = $('#itens').lastElementChild;
-  if (ultimo.matches('details')) ultimo.open = true;
-  mudou();
-  requestAnimationFrame(() => ultimo.querySelector('input, textarea')?.focus());
-});
-
-$('#aplicar').addEventListener('click', () => {
-  const linhas = $('#colar').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, LIMITE[est.tipo]);
-  if (linhas.length < 2) {
-    avisar(t('Cole pelo menos duas linhas, uma por jogador.'));
-    return;
-  }
-  avisar();
-  est.exemplo = false;
-  atual().lista = linhas.map(l => {
-    const partes = l.split(/[;\t]/).map(p => p.trim());
-    const [nome, deck = ''] = partes;
-    if (est.tipo === 'todos') return pessoa(est.prox++, { nome, deck, carta: partes[2] || '' });
-    const [v, e, d] = (partes[2] || '').split(/[-–/]/).map(inteiro);
-    return pessoa(est.prox++, { nome, deck, v: v || 0, e: e || 0, d: d || 0, carta: partes[3] || '' });
-  });
-  if (est.tipo === 'todos') est.todos.placares = {};
-  $('#colar').value = '';
-  $('.colar').open = false;
-  preencher();
-  mudou();
   completarArtes();
-});
+}
 
-$('#limpar').addEventListener('click', () => {
-  if (!confirm(t('Apagar os dados desta tabela?'))) return;
-  est.exemplo = false;
-  est[est.tipo] = novo()[est.tipo];
-  avisar();
-  preencher();
-  mudou();
+for (const b of $('#tipos').children) b.addEventListener('click', () => abrir(exemplo(b.dataset.tipo)));
+
+$('#ligas').addEventListener('change', e => {
+  history.replaceState(null, '', `?id=${e.target.value}`);
+  abrir(preparar(dados.ligas.find(l => l.id === e.target.value)));
 });
 
 // imagem para postar, 1080 × 1350
@@ -651,12 +407,12 @@ function risco(ctx, y, cor, alt = 1) {
 }
 
 function posterPontos(ctx, W, H) {
-  const [lider, ...resto] = classificar();
+  const [lider, ...resto] = classificar(liga);
   const outros = resto.slice(0, 11);
   const [claro, apoio, ouro] = ['#ffffff', '#b4becc', '#ffc94a'];
   ctx.fillStyle = '#0e1116';
   ctx.fillRect(0, 0, W, H);
-  const img = imagem(lider.arte, () => {});
+  const img = imagem(arteDe(lider), () => {});
   const topo = img ? 470 : 110;
   if (img) {
     ctx.save();
@@ -666,7 +422,7 @@ function posterPontos(ctx, W, H) {
     ctx.lineTo(W, topo - 110);
     ctx.lineTo(0, topo);
     ctx.clip();
-    ctx.drawImage(img, ...enquadrar(img, est.jogo, W, topo));
+    ctx.drawImage(img, ...enquadrar(img, liga.jogo, W, topo));
     ctx.restore();
   }
   const base = topo + 100;
@@ -689,16 +445,15 @@ function posterPontos(ctx, W, H) {
     risco(ctx, y + alt - 1, '#323a47');
   });
   const livre = desenharLogo(ctx, W, H, true);
-  escrever(ctx, est.pontos.titulo, 60, H - 78, livre, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
-  escrever(ctx, est.pontos.detalhe, 60, H - 44, livre, 22, { cor: apoio });
+  escrever(ctx, liga.nome, 60, H - 78, livre, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
+  escrever(ctx, detalhe(), 60, H - 44, livre, 22, { cor: apoio });
 }
 
 function folhaClara(ctx, W, H) {
-  const { titulo, detalhe } = atual();
   ctx.fillStyle = '#f4f6f9';
   ctx.fillRect(0, 0, W, H);
-  escrever(ctx, titulo, 60, 124, 960, 72, { ...FORTE, largura: 'semi-expanded', cor: '#0e1116' });
-  escrever(ctx, detalhe, 60, 172, 960, 27, { cor: '#566070' });
+  escrever(ctx, liga.nome, 60, 124, 960, 72, { ...FORTE, largura: 'semi-expanded', cor: '#0e1116' });
+  escrever(ctx, detalhe(), 60, 172, 960, 27, { cor: '#566070' });
   return desenharLogo(ctx, W, H, false);
 }
 
@@ -720,7 +475,7 @@ function posterTodos(ctx, W, H) {
     escrever(ctx, j.nome, 108, meio - 1, x0 - 122, 27, { ...NOME, cor: '#0e1116' });
     escrever(ctx, [j.deck, campanha(j)].filter(Boolean).join(', '), 108, meio + 24, x0 - 122, 19, { largura: 'semi-condensed', cor: cinza });
     lista.forEach((o, k) => {
-      const p = o.id !== j.id && placar(j.id, o.id);
+      const p = o.id !== j.id && placar(liga, j.id, o.id);
       const [fundo, cor, peso] = CORES[resultado(p)];
       ctx.fillStyle = o.id === j.id ? '#0e1116' : fundo;
       ctx.fillRect(x0 + lado * k, y, lado - 2, alt - 2);
@@ -734,7 +489,7 @@ function posterTodos(ctx, W, H) {
 function posterTemporada(ctx, W, H) {
   const { lista, tom } = somarEtapas();
   const visiveis = lista.slice(0, 16);
-  const n = est.temporada.etapas.length;
+  const n = liga.etapas.length;
   folhaClara(ctx, W, H);
   const x0 = 400;
   const lado = Math.min(110, (W - 60 - 100 - x0) / n);
@@ -742,7 +497,7 @@ function posterTemporada(ctx, W, H) {
   const topo = 262;
   const alt = Math.min(112, (H - 150 - topo) / visiveis.length);
   const cinza = '#566070';
-  est.temporada.etapas.forEach((_, i) => escrever(ctx, `${t('E')}${i + 1}`, inicio + lado * (i + 0.5), topo - 16, lado, 22, { peso: 600, cor: cinza, lado: 'center' }));
+  liga.etapas.forEach((_, i) => escrever(ctx, `${t('E')}${i + 1}`, inicio + lado * (i + 0.5), topo - 16, lado, 22, { peso: 600, cor: cinza, lado: 'center' }));
   escrever(ctx, t('Total'), W - 60, topo - 16, 90, 22, { peso: 600, cor: cinza, lado: 'right' });
   visiveis.forEach((g, i) => {
     const y = topo + i * alt;
@@ -771,18 +526,13 @@ function esperarArte(url) {
 }
 
 $('#baixar').addEventListener('click', async () => {
-  const vazia = { pontos: () => classificar(), todos: () => confrontos(), temporada: () => somarEtapas().lista }[est.tipo]().length === 0;
-  if (vazia) {
-    avisar(t('Adicione jogadores antes de exportar.'));
-    return;
-  }
-  const { tipo } = est;
+  const { tipo } = liga;
   await Promise.all(['400 20px Texto', '600 20px Texto', '700 20px Titulo', '800 20px Titulo'].map(f => document.fonts.load(f, 'Aãő')));
   await esperarArte(localStorage.getItem('logo'));
-  if (tipo === 'pontos') await esperarArte(classificar()[0].arte);
+  if (tipo === 'pontos') await esperarArte(arteDe(classificar(liga)[0]));
   const canvas = el('canvas', { width: 1080, height: 1350 });
   POSTER[tipo](canvas.getContext('2d'), 1080, 1350);
-  const nome = chaveNome(est[tipo].titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || tipo;
+  const nome = semAcento(liga.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || tipo;
   canvas.toBlob(blob => {
     const a = el('a', { href: URL.createObjectURL(blob), download: `${nome}.png` });
     a.click();
@@ -801,26 +551,27 @@ $('#logo').addEventListener('change', async e => {
     const c = el('canvas', { width: Math.round(img.width * k), height: Math.round(img.height * k) });
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     localStorage.setItem('logo', c.toDataURL());
-    avisar();
+    abrir(liga);
   } catch {
     avisar(t('Não consegui abrir essa imagem. Use PNG, JPG ou WebP.'));
   }
-  preencher();
 });
 
 $('#tirar-logo').addEventListener('click', () => {
   localStorage.removeItem('logo');
-  preencher();
+  abrir(liga);
 });
 
 document.addEventListener('idioma', () => {
-  if (est.exemplo) {
-    const { tipo } = est;
-    est = { ...exemplo(est.jogo), tipo };
-  }
-  preencher();
-  completarArtes();
+  if (liga) abrir(liga.id ? liga : exemplo(liga.tipo));
 });
 
-preencher();
-completarArtes();
+try {
+  dados = await carregar();
+  const pedida = new URLSearchParams(location.search).get('id');
+  const recentes = dados.ligas.toSorted((a, b) => b.inicio.localeCompare(a.inicio));
+  const primeira = recentes.find(l => l.id === pedida) || ligasAtivas({ ligas: recentes })[0] || recentes[0];
+  abrir(primeira ? preparar(primeira) : exemplo());
+} catch {
+  avisar(t('Não consegui abrir as ligas. Recarregue a página.'));
+}
