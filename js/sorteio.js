@@ -20,13 +20,17 @@ registrar({
     Sortear: 'Draw',
     'Sortear de novo': 'Draw again',
     'Mudar presentes': 'Change players',
-    'Próxima partida': 'Next game',
-    'Partida {n}': 'Game {n}',
+    'Próximo sorteio': 'Next draw',
+    'Sorteio {n}': 'Draw {n}',
+    'Sorteio {n} de {total}': 'Draw {n} of {total}',
+    'Este é o último sorteio de hoje.': 'This is the last draw of the day.',
+    'Os sorteios de hoje já foram feitos. O dia de liga acabou.': 'All of today’s draws are done. The league day is over.',
+    'A liga já teve os {n} dias.': 'The league has already had its {n} days.',
     'Mesa {mesa}': 'Table {mesa}',
     Aguardando: 'Waiting',
-    'Entram primeiro na próxima partida.': 'They go first in the next game.',
+    'Entram primeiro no próximo sorteio.': 'They go first in the next draw.',
     'Esta mesa se repete: o grupo já jogou 1 vez.': 'This table is a repeat: the group already played once.',
-    'Este grupo já jogou {n} vezes. A partida é casual.': 'This group already played {n} times. The game is casual.',
+    'Esta mesa se repete: o grupo já jogou {n} vezes.': 'This table is a repeat: the group already played {n} times.',
   },
 });
 
@@ -45,6 +49,7 @@ function embaralhar(lista) {
 
 // só mesas de 4 e 3; com 5 presentes, 2 aguardam
 function tamanhos(n) {
+  if (n < 3) return [];
   if (n === 5) return [3];
   const de3 = (4 - n % 4) % 4;
   return [...Array((n - 3 * de3) / 4).fill(4), ...Array(de3).fill(3)];
@@ -114,15 +119,21 @@ export function ligarSorteio(ligaAberta, arteDe) {
   const rodape = tela.querySelector('.rodape');
   let liga = null;
   let dia = null;
-  // partida que está na tela; igual ao total quando a próxima ainda vai ser sorteada
+  // sorteio que está na tela; igual ao total quando o próximo ainda vai ser feito
   let vendo = 0;
 
   // presentes e mesas do dia ficam só neste aparelho
   function abrirDia() {
     const salvo = JSON.parse(localStorage.getItem(CHAVE)) || {};
-    dia = salvo.liga === liga.id && salvo.dia === hoje() ? salvo : { liga: liga.id, dia: hoje(), presentes: [], partidas: [] };
+    dia = salvo.liga === liga.id && salvo.dia === hoje() 
+      ? { antes: 0, ...salvo } : { liga: liga.id, dia: hoje(), antes: 0, presentes: [], partidas: [] };
     const nomes = liga.jogadores.map(j => j.nome);
     dia.presentes = dia.presentes.filter(n => nomes.includes(n));
+    // sorteios de hoje feitos em outro aparelho, contados pelas mesas já lançadas
+    if (!dia.partidas.length) {
+      const jogos = contagem(liga.mesas.filter(m => m.dia === dia.dia).flatMap(m => m.nomes));
+      dia.antes = Math.max(0, ...nomes.map(jogos));
+    }
   }
 
   const guardar = () => localStorage.setItem(CHAVE, JSON.stringify(dia));
@@ -149,7 +160,7 @@ export function ligarSorteio(ligaAberta, arteDe) {
 
   function contar() {
     const n = dia.presentes.length;
-    const lugares = n > 2 ? tamanhos(n) : [];
+    const lugares = tamanhos(n);
     const de = k => {
       const quantas = lugares.filter(x => x === k).length;
       return quantas && t(quantas === 1 ? '1 mesa de {k}' : '{n} mesas de {k}', { n: quantas, k });
@@ -163,13 +174,19 @@ export function ligarSorteio(ligaAberta, arteDe) {
   }
 
   function mostrarPresenca() {
+    const fim = encerrado();
+    if (fim) {
+      palco.replaceChildren(el('p', { className: 'contador' }, el('b', {}, fim)));
+      rodape.replaceChildren();
+      return;
+    }
     const jogos = contagem(jogadas(vendo).hoje.flat());
     const espera = dia.partidas[vendo - 1]?.espera || [];
     const lista = liga.jogadores.map(j => j.nome).sort((a, b) => a.localeCompare(b)).map(nome => {
       const e = carta(nome, 'button');
       e.type = 'button';
       e.setAttribute('aria-pressed', dia.presentes.includes(nome));
-      const nota = espera.includes(nome) ? t('estava aguardando') : jogos(nome) >= liga.regras.porDia && t('já jogou {n} hoje', { n: jogos(nome) });
+      const nota = espera.includes(nome) ? t('estava aguardando') : jogos(nome) > 0 && t('já jogou {n} hoje', { n: jogos(nome) });
       if (nota) e.append(el('i', {}, nota));
       e.addEventListener('click', () => {
         const dentro = dia.presentes.includes(nome);
@@ -180,7 +197,7 @@ export function ligarSorteio(ligaAberta, arteDe) {
       });
       return e;
     });
-    palco.replaceChildren(
+    palco.replaceChildren(contador(dia.antes + vendo + 1),
       el('p', {}, lista.length ? t(vendo ? 'Desmarque quem foi embora e marque quem chegou.' : 'Toque em quem está na loja agora.') : t('Ninguém cadastrado ainda.')),
       el('div', { className: 'presenca' }, ...lista));
     rodape.replaceChildren(el('p', { role: 'status' }),
@@ -197,36 +214,50 @@ export function ligarSorteio(ligaAberta, arteDe) {
     mostrarMesas(true);
   }
 
+  function contador(n) {
+    const { porDia } = liga.regras;
+    return el('p', { className: 'contador' }, el('b', {}, t('Sorteio {n} de {total}', { n, total: porDia })),
+      n === porDia && ` ${t('Este é o último sorteio de hoje.')}`);
+  }
+
+  // dia que já teve todos os sorteios, ou liga que já teve todos os dias
+  function encerrado() {
+    const { porDia, dias } = liga.regras;
+    if (dia.antes + vendo >= porDia) return t('Os sorteios de hoje já foram feitos. O dia de liga acabou.');
+    const jogados = new Set(liga.mesas.map(m => m.dia));
+    return !jogados.has(dia.dia) && jogados.size >= dias && t('A liga já teve os {n} dias.', { n: dias });
+  }
+
   function avisoRepetida(n) {
     if (!n) return null;
-    const texto = n < liga.regras.porGrupo ? 'Esta mesa se repete: o grupo já jogou 1 vez.' : 'Este grupo já jogou {n} vezes. A partida é casual.';
-    return el('p', {}, t(texto, { n }));
+    return el('p', {}, t(n === 1 ? 'Esta mesa se repete: o grupo já jogou 1 vez.' : 'Esta mesa se repete: o grupo já jogou {n} vezes.', { n }));
   }
 
   function mostrarMesas(animar = false) {
     const { mesas, espera } = dia.partidas[vendo];
     const vezes = contagem(jogadas(vendo).todas.map(grupo));
     const ultima = vendo === dia.partidas.length - 1;
+    const numero = dia.antes + vendo + 1;
     const blocos = mesas.map((nomes, i) => el('section', {},
       el('h3', {}, t('Mesa {mesa}', { mesa: i + 1 })),
       el('div', { className: 'lugares' }, ...nomes.map(n => carta(n))),
       avisoRepetida(vezes(grupo(nomes)))));
     if (espera.length) {
-      blocos.push(el('section', { className: 'espera-mesa' }, el('h3', {}, t('Aguardando')),
-        el('div', { className: 'lugares' }, ...espera.map(n => carta(n))), el('p', {}, t('Entram primeiro na próxima partida.'))));
+      blocos.push(el('p', { className: 'aguardando' }, el('b', {}, `${t('Aguardando')}: ${espera.join(', ')}`),
+        numero < liga.regras.porDia && ` ${t('Entram primeiro no próximo sorteio.')}`));
     }
     const abas = dia.partidas.length > 1 && el('div', { className: 'abas' }, ...dia.partidas.map((_, i) => {
-      const b = botao(t('Partida {n}', { n: i + 1 }), () => { vendo = i; mostrarMesas(); });
+      const b = botao(t('Sorteio {n}', { n: dia.antes + i + 1 }), () => { vendo = i; mostrarMesas(); });
       b.setAttribute('aria-pressed', i === vendo);
       return b;
     }));
-    palco.replaceChildren(...[abas, el('div', { className: blocos.length > 2 ? 'mesas' : 'mesas poucas' }, ...blocos)].filter(Boolean));
+    palco.replaceChildren(...[contador(numero), abas, el('div', { className: blocos.length > 2 ? 'mesas' : 'mesas poucas' }, ...blocos)].filter(Boolean));
     palco.scrollTop = 0;
     rodape.replaceChildren(...(ultima ? [
       botao(t('Mudar presentes'), mostrarPresenca),
       botao(t('Sortear de novo'), fazerSorteio),
-      botao(t('Próxima partida'), () => { vendo += 1; mostrarPresenca(); }, 'principal'),
-    ] : []));
+      numero < liga.regras.porDia && botao(t('Próximo sorteio'), () => { vendo += 1; mostrarPresenca(); }, 'principal'),
+    ].filter(Boolean) : []));
     if (animar) distribuir();
   }
 

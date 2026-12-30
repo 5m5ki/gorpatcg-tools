@@ -49,8 +49,10 @@
 .mesas h3 { margin: 0 0 12px; font: 800 1.3rem/1 Titulo, sans-serif; }
 .mesas p { margin: 12px 0 0; color: var(--ouro); font-size: .95rem; }
 .lugares { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.espera-mesa { border-style: dashed; }
-.espera-mesa p { color: var(--apoio); }
+.mesas .aguardando { grid-column: 1 / -1; margin: 0; color: var(--apoio); font-size: 1.05rem; }
+.aguardando b { color: var(--tinta); }
+.palco > .contador { margin-bottom: 14px; }
+.contador b { color: var(--ouro); }
 .sorteando .mesas section { animation: aparecer .7s 2.5s backwards; }
 .sorteando .mesas h3, .sorteando .mesas p { animation: clarear .7s 2.5s backwards; }
 .sorteando .mesas .carta, .sorteando .mesas .virar { will-change: transform; }

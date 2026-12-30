@@ -60,23 +60,15 @@ async function lerAba(link, aba, colunas, titulo) {
 
 const numero = v => Number((v || '0').replace(',', '.')) || 0;
 
-// quem marca ponto em cada mesa, pela ordem em que foram jogadas; o que passa dos limites é casual
-function validar(mesas, { porDia, porGrupo, maximo }) {
-  const vezes = {};
-  const contar = chave => { vezes[chave] = (vezes[chave] || 0) + 1; return vezes[chave]; };
-  return mesas.toSorted((a, b) => a.dia.localeCompare(b.dia)).map(m => {
-    const certa = new Set(m.nomes).size === m.nomes.length && ['Empate', ...m.nomes].includes(m.vencedor);
-    const pronta = certa && contar(m.nomes.toSorted().join('|')) <= porGrupo;
-    return { ...m, vale: pronta ? m.nomes.filter(n => contar(`${m.dia} ${n}`) <= porDia && contar(n) <= maximo) : [] };
-  });
-}
+// resultado com vencedor de fora da mesa ou jogador repetido não entra até ser corrigido
+const conferida = ({ nomes, vencedor }) => new Set(nomes).size === nomes.length && ['Empate', ...nomes].includes(vencedor);
 
 // mesma conta da aba Classificação, parando no dia pedido
 export function apurar({ regras, mesas, jogadores }, ate = '9999') {
   const { vitoria, empate, derrota, melhores } = regras;
-  const jogadas = mesas.filter(m => m.dia <= ate);
+  const jogadas = mesas.filter(m => m.dia <= ate && m.certa);
   const lista = jogadores.map(j => {
-    const vencedores = jogadas.filter(m => m.vale.includes(j.nome)).map(m => m.vencedor);
+    const vencedores = jogadas.filter(m => m.nomes.includes(j.nome)).map(m => m.vencedor);
     const partidas = vencedores.length;
     const v = vencedores.filter(n => n === j.nome).length;
     const e = vencedores.filter(n => n === 'Empate').length;
@@ -93,8 +85,8 @@ export function apurar({ regras, mesas, jogadores }, ate = '9999') {
   const empatados = (a, b) => a.pontos === b.pontos && a.desempate === b.desempate;
   return lista.map(j => ({
     ...j,
-    confronto: jogadas.filter(m => m.vencedor === j.nome && m.vale.includes(j.nome)
-      && lista.some(o => o.nome !== j.nome && m.vale.includes(o.nome) && empatados(o, j))).length,
+    confronto: jogadas.filter(m => m.vencedor === j.nome
+      && lista.some(o => o.nome !== j.nome && m.nomes.includes(o.nome) && empatados(o, j))).length,
   }));
 }
 
@@ -108,10 +100,11 @@ export async function lerPlanilha(liga) {
     lerAba(liga.planilha, 'Jogadores', 'A:C', 'Jogador'), lerAba(liga.planilha, 'Mesas', 'A:F', 'Data'),
     lerAba(liga.planilha, 'Classificação', 'M:N', 'Regra'),
   ]);
-  const [vitoria, empate, derrota, maximo, melhores, minimo, porDia, porGrupo, vagas] = valores.map(([, valor]) => numero(valor));
-  const regras = { vitoria, empate, derrota, maximo, melhores, minimo, porDia, porGrupo, vagas };
-  const mesas = validar(linhas.map(([data, a, b, c, d, vencedor]) => (
-    { dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length > 2), regras);
+  const [vitoria, empate, derrota, melhores, minimo, vagas, dias, porDia] = valores.map(([, valor]) => numero(valor));
+  const regras = { vitoria, empate, derrota, melhores, minimo, vagas, dias, porDia };
+  const mesas = linhas.map(([data, a, b, c, d, vencedor]) => (
+    { dia: data.split('/').reverse().join('-'), nomes: [a, b, c, d].filter(Boolean), vencedor }))
+    .filter(m => m.nomes.length > 2).map(m => ({ ...m, certa: conferida(m) })).sort((a, b) => a.dia.localeCompare(b.dia));
   const nova = {
     ...liga,
     mesas,

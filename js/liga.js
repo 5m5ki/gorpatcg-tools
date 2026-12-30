@@ -18,8 +18,7 @@ registrar({
     'Baixar imagem do dia': 'Download image of the day',
     'Classificação até {data}': 'Standings through {data}',
     'resultados até {data}': 'results through {data}',
-    Casual: 'Casual',
-    'não conta': 'not counted',
+    'Conferir resultado': 'Check the result',
     'Em dourado, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.':
       'In gold, who is heading to the final table: the top {vagas} with at least {minimo} games.',
     'Decklist de {nome}': 'Decklist: {nome}',
@@ -371,9 +370,10 @@ function montarFolha() {
 
 const nomeDia = dia => new Date(`${dia}T12:00`).toLocaleDateString(local(), { day: 'numeric', month: 'long' });
 
-function estadoMesa({ nomes, vencedor, vale }) {
+function estadoMesa({ nomes, vencedor, certa }) {
   if (!vencedor) return t('A jogar');
-  return [!nomes.includes(vencedor) && t('Empate'), !vale.length && t('Casual')].filter(Boolean).join(', ');
+  if (!certa) return t('Conferir resultado');
+  return nomes.includes(vencedor) ? '' : t('Empate');
 }
 
 function montarMesas(dia) {
@@ -388,8 +388,7 @@ function montarMesas(dia) {
     el('div', { className: 'mesa' },
       el('h3', {}, t('Mesa {mesa}', { mesa: i + 1 }), el('small', {}, estadoMesa(m))),
       el('ul', {}, ...m.nomes.map(nome => el('li', { className: nome === m.vencedor ? 'venceu' : '' },
-        nome === m.vencedor ? `${nome} · ${t('Vitória')}` : nome,
-        m.vale.length && !m.vale.includes(nome) ? el('small', {}, t('não conta')) : null)))))));
+        nome === m.vencedor ? `${nome} · ${t('Vitória')}` : nome)))))));
 }
 
 $('#dia').addEventListener('change', e => montarMesas(e.target.value));
@@ -620,7 +619,7 @@ function posterTemporada(ctx, W, H) {
 
 function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
   const [claro, apoio, ouro] = ['#ffffff', '#b4becc', '#ffc94a'];
-  const { nomes, vencedor, vale } = m;
+  const { nomes, vencedor, certa } = m;
   const { vitoria, empate, derrota } = liga.regras;
   const cabeca = Math.min(58, h * 0.3);
   const campeao = liga.jogadores.find(j => j.nome === vencedor);
@@ -649,11 +648,7 @@ function cartaoMesa(ctx, m, mesa, x, y, w, h, tam) {
     const linha = y + cabeca + alt * (i + 0.5) + tam * 0.35;
     const venceu = nome === vencedor;
     escrever(ctx, nome, x + 24, linha, w - 130, tam, { ...NOME, peso: venceu ? 800 : 600, cor: venceu ? ouro : claro });
-    if (!vencedor) return;
-    if (!vale.includes(nome)) {
-      if (vale.length) escrever(ctx, t('não conta'), x + w - 24, linha, 110, tam * 0.6, { cor: apoio, lado: 'right' });
-      return;
-    }
+    if (!certa) return;
     const pontos = venceu ? vitoria : vencedor === 'Empate' ? empate : derrota;
     escrever(ctx, `+${pontos.toLocaleString(local())}`, x + w - 24, linha, 90, tam * 1.05, { ...FORTE, cor: venceu ? ouro : claro, lado: 'right' });
   });

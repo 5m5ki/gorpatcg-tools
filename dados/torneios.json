@@ -22,72 +22,61 @@
           "nome": "Nathan",
           "deck": "Marwyn, the Nurturer",
           "carta": "Marwyn, the Nurturer",
-          "v": 3,
-          "e": 1,
-          "d": 9,
-          "extra": -3,
-          "desempate": 23.1
+          "v": 2,
+          "e": 2,
+          "d": 4,
+          "extra": 0,
+          "desempate": 25
         },
         {
           "id": "cdsbbqdh",
           "nome": "Mazurech",
           "deck": "Maralen, Fae Ascendant",
           "carta": "Maralen, Fae Ascendant",
-          "v": 3,
-          "e": 2,
-          "d": 11,
-          "extra": -6,
-          "desempate": 18.8
+          "v": 2,
+          "e": 1,
+          "d": 5,
+          "extra": 0,
+          "desempate": 25
         },
         {
           "id": "bxzvddyw",
           "nome": "Dino",
           "deck": "Urza, Lord High Artificer",
           "carta": "Urza, Lord High Artificer",
-          "v": 2,
-          "e": 3,
-          "d": 11,
-          "extra": -6,
-          "desempate": 12.5
+          "v": 5,
+          "e": 0,
+          "d": 7,
+          "extra": -2,
+          "desempate": 41.7
         },
         {
           "id": "dxrcqbjp",
           "nome": "Mayandro",
           "deck": "Ashling, the Limitless",
           "carta": "Ashling, the Limitless",
-          "v": 4,
-          "e": 3,
-          "d": 7,
-          "extra": -4,
-          "desempate": 28.6
+          "v": 3,
+          "e": 0,
+          "d": 3,
+          "extra": 0,
+          "desempate": 50
         },
         {
           "id": "xgcpwvjv",
           "nome": "Rodolfo",
           "deck": "Yuriko, the Tiger's Shadow",
           "carta": "Yuriko, the Tiger's Shadow",
-          "v": 4,
-          "e": 5,
-          "d": 6,
-          "extra": -5,
-          "desempate": 26.7
+          "v": 3,
+          "e": 1,
+          "d": 10,
+          "extra": -4,
+          "desempate": 21.4
         },
         {
           "id": "hfmtfnvc",
           "nome": "Nakano",
           "deck": "Y'shtola, Night's Blessed",
           "carta": "Y'shtola, Night's Blessed",
-          "v": 6,
-          "e": 3,
-          "d": 6,
-          "extra": -5,
-          "desempate": 40
-        },
-        {
-          "id": "bsbxwpzw",
-          "nome": "Mateus",
-          "deck": "High Perfect Morcant",
-          "carta": "High Perfect Morcant",
           "v": 1,
           "e": 0,
           "d": 5,
@@ -95,37 +84,48 @@
           "desempate": 16.7
         },
         {
+          "id": "bsbxwpzw",
+          "nome": "Mateus",
+          "deck": "High Perfect Morcant",
+          "carta": "High Perfect Morcant",
+          "v": 4,
+          "e": 0,
+          "d": 10,
+          "extra": -4,
+          "desempate": 28.6
+        },
+        {
           "id": "xzpwqxxf",
           "nome": "Valenga",
           "deck": "Deadpool, Trading Card",
           "carta": "Deadpool, Trading Card",
           "v": 4,
-          "e": 4,
+          "e": 2,
           "d": 7,
-          "extra": -5,
-          "desempate": 26.7
+          "extra": -3,
+          "desempate": 30.8
         },
         {
           "id": "rpcrzvnc",
           "nome": "Lucão",
           "deck": "The Ur-Dragon",
           "carta": "The Ur-Dragon",
-          "v": 4,
-          "e": 2,
-          "d": 10,
-          "extra": -6,
-          "desempate": 25
+          "v": 5,
+          "e": 1,
+          "d": 8,
+          "extra": -4,
+          "desempate": 35.7
         },
         {
           "id": "cqxygphv",
           "nome": "Juca",
           "deck": "Rocco, Street Chef",
           "carta": "Rocco, Street Chef",
-          "v": 5,
-          "e": 5,
-          "d": 6,
-          "extra": -6,
-          "desempate": 31.3
+          "v": 1,
+          "e": 0,
+          "d": 11,
+          "extra": -2,
+          "desempate": 8.3
         },
         {
           "id": "gzbgjxqb",
@@ -133,10 +133,10 @@
           "deck": "K'rrik, Son of Yawgmoth",
           "carta": "K'rrik, Son of Yawgmoth",
           "v": 1,
-          "e": 3,
-          "d": 5,
-          "extra": 0,
-          "desempate": 11.1
+          "e": 1,
+          "d": 12,
+          "extra": -4,
+          "desempate": 7.1
         },
         {
           "id": "mmqghnyz",
@@ -145,31 +145,31 @@
           "carta": "Kynaios and Tiro of Meletis",
           "v": 1,
           "e": 1,
-          "d": 10,
-          "extra": -2,
-          "desempate": 8.3
+          "d": 5,
+          "extra": 0,
+          "desempate": 14.3
         },
         {
           "id": "kjvyytdt",
           "nome": "Diego",
           "deck": "Kyler, Sigardian Emissary",
           "carta": "Kyler, Sigardian Emissary",
-          "v": 2,
+          "v": 3,
           "e": 1,
           "d": 5,
           "extra": 0,
-          "desempate": 25
+          "desempate": 33.3
         },
         {
           "id": "kqpjgxzv",
           "nome": "João Davi",
           "deck": "Tayam, Luminous Enigma",
           "carta": "Tayam, Luminous Enigma",
-          "v": 1,
-          "e": 2,
-          "d": 3,
-          "extra": 0,
-          "desempate": 16.7
+          "v": 4,
+          "e": 1,
+          "d": 8,
+          "extra": -3,
+          "desempate": 30.8
         }
       ],
       "placares": {},
