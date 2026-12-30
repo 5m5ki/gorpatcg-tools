@@ -49,7 +49,7 @@ registrar({
     'Usar imagem minha': 'Use my own image',
     'Mostrar mais': 'Show more',
     'Nome da carta': 'Card name',
-    Lâminas: 'Blades',
+    'Arrastar {nome}': 'Drag {nome}',
     Pódio: 'Podium',
     Capa: 'Cover',
     Chave: 'Bracket',
@@ -85,11 +85,12 @@ registrar({
 
 const CHAVE = 'painel-';
 const LOGO = 'logo';
-const POSICOES = [1, 2, 3, 3, 5, 5, 5, 5, 9, 9, 9, 9, 9, 9, 9, 9];
+const VAGAS = 16;
+const EMPATES = '1 2 3 3 5 5 5 5 9 9 9 9 9 9 9 9';
 const $ = s => document.querySelector(s);
 
 const vaga = i => ({
-  nome: '', deck: '', pos: String(POSICOES[i]), rec: '', time: '',
+  nome: '', deck: '', pos: String(i + 1), rec: '', time: '',
   jogo: '', carta: '', arte: '', artista: '', zoom: 100, x: 50, y: 50,
   algoz: ALGOZES[i] ?? null, placar: '',
 });
@@ -97,9 +98,9 @@ const vaga = i => ({
 function novo() {
   return {
     jogo: 'magic', exemplo: false, evento: '', formato: '', data: '', local: '', jogadores: '', canto: 'Top 8', rodape: '',
-    top: 8, layout: 'laminas', tela: 'paisagem', fundo: 'noite',
+    top: 8, layout: 'podio', tela: 'paisagem', fundo: 'noite',
     cor: TEMAS.noite.destaque, texto: 100, placa: false,
-    lista: POSICOES.map((_, i) => vaga(i)),
+    lista: Array.from({ length: VAGAS }, (_, i) => vaga(i)),
   };
 }
 
@@ -146,6 +147,9 @@ function lerSalvo(jogo) {
 function abrirJogo(jogo) {
   const salvo = lerSalvo(jogo);
   if (!salvo) return exemplo(jogo);
+  // painéis salvos antes de sair o modelo Lâminas e as posições empatadas
+  if (!MODELOS[salvo.layout]) Object.assign(salvo, { layout: 'podio', fundo: 'noite', cor: TEMAS.noite.destaque });
+  if (salvo.lista.map(j => j.pos).join(' ') === EMPATES) salvo.lista.forEach((j, i) => { j.pos = String(i + 1); });
   return salvo.exemplo ? { ...exemplo(jogo), ...visual(salvo) } : { ...novo(), ...salvo };
 }
 
@@ -250,6 +254,79 @@ function montarChave(det, j, i) {
   });
 }
 
+// posição, adversário e placar são da vaga; o resto vai com o jogador
+function reordenar(ordem) {
+  const antes = est.lista;
+  est.lista = antes.map((v, i) => {
+    const { pos, algoz, placar } = v;
+    return { ...antes[ordem[i] ?? i], pos, algoz, placar };
+  });
+  est.exemplo = false;
+  montarJogadores();
+  mudou();
+}
+
+function montarArraste(det, i) {
+  const area = $('#jogadores');
+  const linha = det.querySelector('summary');
+  const alca = det.querySelector('.alca');
+  let inicio = null;
+  let movendo = false;
+  det.dataset.i = i;
+  alca.setAttribute('aria-label', t('Arrastar {nome}', { nome: est.lista[i].nome || t('Jogador {n}', { n: i + 1 }) }));
+
+  const numerar = () => [...area.children].forEach((d, k) => {
+    d.querySelector('.lugar').textContent = est.lista[k].pos || k + 1;
+  });
+  const ordem = () => [...area.children].map(d => Number(d.dataset.i));
+
+  linha.addEventListener('pointerdown', e => {
+    if (e.button || (e.pointerType !== 'mouse' && !alca.contains(e.target))) return;
+    inicio = e.clientY;
+    movendo = false;
+    linha.setPointerCapture(e.pointerId);
+  });
+  linha.addEventListener('pointermove', e => {
+    if (inicio === null) return;
+    if (!movendo) {
+      if (Math.abs(e.clientY - inicio) < 5) return;
+      movendo = true;
+      for (const d of area.children) d.open = false;
+      det.classList.add('movendo');
+    }
+    // troca os vizinhos de lado, porque mover a própria linha solta o ponteiro
+    const { previousElementSibling: cima, nextElementSibling: baixo } = det;
+    const meio = d => d.getBoundingClientRect().top + d.offsetHeight / 2;
+    if (cima && e.clientY < meio(cima)) det.after(cima);
+    else if (baixo && e.clientY > meio(baixo)) det.before(baixo);
+    numerar();
+    const topo = matchMedia('(max-width: 900px)').matches ? $('.previa').getBoundingClientRect().bottom : 68;
+    if (e.clientY > innerHeight - 50) scrollBy(0, 12);
+    else if (e.clientY < topo + 30) scrollBy(0, -12);
+  });
+  const soltar = () => {
+    if (inicio === null) return;
+    inicio = null;
+    if (movendo) setTimeout(() => reordenar(ordem()));
+  };
+  linha.addEventListener('pointerup', soltar);
+  linha.addEventListener('pointercancel', soltar);
+  linha.addEventListener('click', e => {
+    if (movendo || alca.contains(e.target)) e.preventDefault();
+  });
+  alca.addEventListener('keydown', e => {
+    const passo = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    const alvo = i + passo;
+    if (!passo) return;
+    e.preventDefault();
+    if (alvo < 0 || alvo >= est.top) return;
+    const nova = ordem();
+    [nova[i], nova[alvo]] = [nova[alvo], nova[i]];
+    reordenar(nova);
+    area.children[alvo].querySelector('.alca').focus();
+  });
+}
+
 function montarJogadores() {
   const area = $('#jogadores');
   const aberto = [...area.children].findIndex(d => d.open);
@@ -269,6 +346,7 @@ function montarJogadores() {
       });
     }
     montarChave(det, j, i);
+    montarArraste(det, i);
     const botao = det.querySelector('.arte');
     if (j.arte) botao.querySelector('img').src = j.arte;
     else botao.querySelector('img').remove();
@@ -347,7 +425,7 @@ $('#aplicar').addEventListener('click', () => {
   }
   avisar();
   est.exemplo = false;
-  est.lista = POSICOES.map((_, i) => vaga(i));
+  est.lista = Array.from({ length: VAGAS }, (_, i) => vaga(i));
   linhas.forEach((l, i) => {
     const [nome = '', deck = '', carta = ''] = l.split(/[;\t]/).map(p => p.trim());
     Object.assign(est.lista[i], { nome, deck, carta });

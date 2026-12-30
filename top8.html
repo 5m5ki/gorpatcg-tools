@@ -12,7 +12,7 @@
 </head>
 <body>
   <header class="topo">
-    <h1><span data-t>Gerador de Top 8</span> <small id="jogo"></small></h1>
+    <p class="marca">Cimitarra Astral</p>
     <div class="exportar">
       <button type="button" data-exportar="jpg">JPG</button>
       <button type="button" data-exportar="png" class="principal" data-t>Exportar PNG</button>
@@ -27,6 +27,7 @@
     </section>
 
     <section class="editor" aria-label="Editor" data-t-rotulo>
+      <h1><span data-t>Gerador de Top 8</span> <small id="jogo"></small></h1>
       <div role="tablist" aria-label="Partes do painel" data-t-rotulo>
         <button role="tab" id="aba-evento" aria-controls="evento" aria-selected="true" type="button" data-t>Evento</button>
         <button role="tab" id="aba-jogadores" aria-controls="classificacao" aria-selected="false" tabindex="-1" type="button" data-t>Jogadores</button>
@@ -141,7 +142,8 @@
 
   <template id="modelo-jogador">
     <details class="jogador">
-      <summary><b class="lugar"></b><span class="quem"></span><span class="qual"></span></summary>
+      <summary><b class="lugar"></b><span class="quem"></span><span class="qual"></span>
+        <button class="alca" type="button"><svg viewBox="0 0 12 18" width="12" height="18" aria-hidden="true"><path d="M2 3h2M8 3h2M2 9h2M8 9h2M2 15h2M8 15h2"/></svg></button></summary>
       <div class="campos">
         <label class="largo"><span data-t>Nome</span><input data-j="nome" maxlength="50"></label>
         <label class="largo"><span data-t>Deck</span><input data-j="deck" maxlength="50"></label>

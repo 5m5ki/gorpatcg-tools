@@ -6,6 +6,7 @@ registrar({
     'Ligas ativas': 'Active leagues',
     'Nenhuma liga ativa no momento': 'No active leagues right now',
     'Quando uma liga começar, ela aparece aqui.': 'When a league starts, it shows up here.',
+    'Abrir a liga': 'Open the league',
     'Rodada {rodada} de {rodadas}': 'Round {rodada} of {rodadas}',
     'até {data}': 'until {data}',
   },

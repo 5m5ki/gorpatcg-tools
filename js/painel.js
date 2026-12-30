@@ -331,85 +331,6 @@ function grade(p) {
   return caixas;
 }
 
-function laminasDeitadas(p) {
-  const { ctx, lista, W, H, tema, cor, texto } = p;
-  const m = 60;
-  const y0 = 56 + cabecalho(p, m, 56, W - m * 2, 72, true) + 30;
-  const base = H - 44;
-  const n = lista.length;
-  const corte = n > 8 ? Math.min(6, Math.ceil(n / 2)) : n;
-  const fileiras = [lista.slice(0, corte), lista.slice(corte)].filter(f => f.length);
-  const vao = 10;
-  const altTexto = (fileiras.length > 1 ? 128 : 160) * Math.max(1, texto);
-  const altFila = (base - altRodape(p) - y0) / fileiras.length;
-  const altArte = altFila - altTexto;
-  const inc = altArte * 0.18;
-  const caixas = [];
-  fileiras.forEach((fila, f) => {
-    const y = y0 + f * altFila;
-    const pesos = fila.map((_, i) => (f ? 150 : [400, 220, 200, 200][i] || 150));
-    const livre = W - m * 2 - inc - vao * (fila.length - 1);
-    const total = pesos.reduce((a, b) => a + b);
-    let x = m;
-    fila.forEach((j, i) => {
-      const w = (livre * pesos[i]) / total;
-      arte(p, j, { x, y, w: w + inc, h: altArte }, {
-        corte: [[x + inc, y], [x + inc + w, y], [x + w, y + altArte], [x, y + altArte]],
-      });
-      const campeao = !f && !i;
-      const um = fileiras.length > 1;
-      const num = (campeao ? (um ? 44 : 64) : um ? 30 : 40) * texto;
-      const nome = (campeao ? (um ? 34 : 48) : um ? 22 : 28) * texto;
-      let ty = y + altArte + 18 + num * 0.72;
-      escrever(ctx, j.pos, x, ty, w - 8, num, { cor: campeao ? cor : tema.apoio, peso: 800 });
-      ty += nome * 1.1;
-      escrever(ctx, j.nome, x, ty, w - 8, nome, { cor: tema.texto, peso: 700, largura: ESTREITA });
-      escrever(ctx, legenda(j), x, ty + nome * 0.95, w - 8, Math.max(nome * 0.58, 18 * texto), { cor: tema.apoio, largura: MEDIA });
-      caixas.push({ x: x + inc / 2, y, w, h: altFila });
-      x += w + vao;
-    });
-  });
-  rodape(p, m, base, W - m * 2);
-  return caixas;
-}
-
-function laminasEmPe(p) {
-  const { ctx, lista, W, H, cor, texto } = p;
-  const m = W * 0.052;
-  const topo = p.story ? 100 : m * 0.9;
-  const y0 = topo + cabecalho(p, m, topo, W - m * 2, W * 0.072, false) + (p.story ? 44 : 26);
-  const base = p.story ? H - 80 : H - m * 0.7;
-  const vao = 10;
-  const n = lista.length;
-  const pesos = lista.map((_, i) => [n > 8 ? 300 : 440, 210, 170, 170][i] || 122);
-  const livre = base - altRodape(p) - y0 - vao * (n - 1);
-  const total = pesos.reduce((a, b) => a + b);
-  const larg = W * 0.565;
-  let y = y0;
-  const caixas = lista.map((j, i) => {
-    const h = (livre * pesos[i]) / total;
-    const inc = h * 0.3;
-    const x = W - larg;
-    arte(p, j, { x, y, w: larg, h }, { corte: [[x + inc, y], [W, y], [W, y + h], [x, y + h]] });
-    const nome = Math.min(h * (n > 8 ? 0.4 : i ? 0.3 : 0.24), W * (i ? 0.044 : 0.066)) * texto;
-    const num = nome * (i ? 1.55 : 2);
-    ctx.font = fonte(num, 800, NORMAL);
-    rotulo(p, j, m, y, x - m - 14, nome, {
-      num, deck: nome * (i ? 0.64 : 0.5), largura: ESTREITA, linhas: i ? 1 : 2, centro: h,
-      corNum: i ? undefined : cor, coluna: i ? W * 0.075 : undefined,
-    });
-    const cx = { x: 0, y, w: W, h };
-    y += h + vao;
-    return cx;
-  });
-  rodape(p, m, base, W - m * 2);
-  return caixas;
-}
-
-function laminas(p) {
-  return p.W > p.H ? laminasDeitadas(p) : laminasEmPe(p);
-}
-
 function faixaCampeao(p, j, x, y, w, h, nome) {
   const { ctx, cor } = p;
   ctx.fillStyle = cor;
@@ -623,8 +544,7 @@ function chave(p) {
 
 // cada modelo desenha o painel inteiro e devolve as áreas clicáveis, na ordem dos jogadores
 export const MODELOS = {
-  laminas: { nome: 'Lâminas', tema: 'noite', desenhar: laminas },
-  podio: { nome: 'Pódio', tema: 'claro', desenhar: podio },
+  podio: { nome: 'Pódio', tema: 'noite', desenhar: podio },
   capa: { nome: 'Capa', tema: 'roxo', desenhar: capa },
   chave: { nome: 'Chave', tema: 'gelo', desenhar: chave },
   mosaico: { nome: 'Mosaico', tema: 'vermelho', desenhar: mosaico },
