@@ -54,7 +54,10 @@ const magic = {
   nome: 'Magic',
   formatos: ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Commander', 'Duel Commander', 'Draft', 'Selado'],
   dica: 'Nome da carta, em português ou inglês',
-  exemplo: { formato: 'Commander', decks: [
+  exemplo: { formato: 'Commander', jogadores: [
+    'Ana Prado', 'Caio Menezes', 'Lívia Torres', 'Rafael Nunes', 'Júlia Sá', 'Otávio Reis',
+    'Bia Camargo', 'Téo Vasques', 'Marina Lacerda', 'Davi Teles', 'Helena Moura', 'Igor Aguiar',
+  ], decks: [
     'Atraxa, Praetors\' Voice',
     'Edgar Markov',
     'The Ur-Dragon',
@@ -120,7 +123,10 @@ const yugioh = {
   formatos: ['Avançado', 'Genesys', 'Tradicional', 'GOAT', 'Edison', 'Speed Duel', 'Rush Duel'],
   dica: 'Nome da carta, em português ou inglês',
   janela: [0, 0.03, 1, 0.8],
-  exemplo: { formato: 'Avançado', decks: [
+  exemplo: { formato: 'Avançado', jogadores: [
+    'Nara Brandão', 'Bruno Pires', 'Clara Falcão', 'Vítor Rocha', 'Sofia Amaral', 'Heitor Lins',
+    'Luana Freire', 'Miguel Couto', 'Yara Sampaio', 'Enzo Barreto', 'Tainá Farias', 'Leandro Paiva',
+  ], decks: [
     ['Blue-Eyes', 'Blue-Eyes White Dragon'],
     ['Snake-Eye', 'Snake-Eye Ash'],
     ['Dark Magician', 'Dark Magician'],
@@ -195,7 +201,10 @@ const pokemon = {
   formatos: ['Padrão', 'Expandido', 'GLC', 'Draft'],
   dica: 'Nome em inglês ou código, como sv3-125',
   janela: [0.08, 0.15, 0.84, 0.31],
-  exemplo: { formato: 'Padrão', decks: [
+  exemplo: { formato: 'Padrão', jogadores: [
+    'Alice Fontes', 'Gustavo Leal', 'Cecília Matos', 'Pedro Viana', 'Isadora Melo', 'Samuel Braga',
+    'Lorena Dias', 'André Queiroz', 'Manuela Serra', 'Felipe Antunes', 'Elisa Galvão', 'Renan Toledo',
+  ], decks: [
     ['Lugia VSTAR', 'swsh12-139'],
     ['Gardevoir ex', 'sv1-86'],
     ['Miraidon ex', 'sv1-81'],
@@ -236,7 +245,10 @@ const onepiece = {
   dica: 'Nome em inglês ou código, como OP01-001',
   // abaixo disso as imagens trazem "SAMPLE" escrito por cima
   janela: [0.04, 0.09, 0.92, 0.315],
-  exemplo: { formato: 'Standard', decks: [
+  exemplo: { formato: 'Standard', jogadores: [
+    'Diego Salles', 'Camila Porto', 'Thiago Rangel', 'Beatriz Lopes', 'Murilo Castro', 'Priscila Neves',
+    'Joaquim Bastos', 'Letícia Duarte', 'Breno Azevedo', 'Renata Vidal', 'Hugo Siqueira', 'Paula Furtado',
+  ], decks: [
     ['Shanks', 'OP09-001'],
     ['Luffy', 'OP05-060'],
     ['Zoro', 'OP01-001'],

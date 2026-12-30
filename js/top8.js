@@ -10,7 +10,6 @@ registrar({
     'Clique em um jogador para editar. Arraste a arte para reposicionar.': 'Click a player to edit. Drag the art to reposition it.',
     Prévia: 'Preview',
     'Partes do painel': 'Panel sections',
-    Jogo: 'Game',
     Evento: 'Event',
     Jogadores: 'Players',
     Visual: 'Design',
@@ -75,8 +74,8 @@ registrar({
     'Não consegui abrir essa imagem. Use PNG, JPG ou WebP.': 'Could not open that image. Use PNG, JPG or WebP.',
     'Buscando…': 'Searching…',
     'De qual jogo é o torneio?': 'Which game is the tournament?',
-    'A escolha define de onde vêm as artes das cartas. Dá para trocar depois.':
-      'This sets where the card art comes from. You can change it later.',
+    'A escolha define os exemplos e as artes das cartas. Para trocar, recarregue a página.':
+      'This sets the sample and the card art. To switch games, reload the page.',
     'Continuar painel salvo': 'Continue saved panel',
     'Nenhuma carta encontrada. Confira o nome ou tente só uma parte dele.': 'No cards found. Check the name or try just part of it.',
     'Carregando as artes. O download começa em seguida.': 'Loading the art. The download starts right after.',
@@ -84,7 +83,7 @@ registrar({
   },
 });
 
-const CHAVE = 'painel';
+const CHAVE = 'painel-';
 const LOGO = 'logo';
 const POSICOES = [1, 2, 3, 3, 5, 5, 5, 5, 9, 9, 9, 9, 9, 9, 9, 9];
 const $ = s => document.querySelector(s);
@@ -104,9 +103,6 @@ function novo() {
   };
 }
 
-const NOMES = 'Ana Caio Lívia Rafael Júlia Otávio Bia Téo Marina Davi Helena Igor Nara Bruno Clara Vítor'.split(' ');
-const SOBRENOMES = 'Prado Menezes Torres Nunes Sá Reis Camargo Vasques Lacerda Teles Moura Aguiar Brandão Pires Falcão Rocha'.split(' ');
-
 function sortear(itens, n) {
   const resto = [...itens];
   return Array.from({ length: n }, () => resto.splice(Math.floor(Math.random() * resto.length), 1)[0]);
@@ -114,16 +110,15 @@ function sortear(itens, n) {
 
 function exemplo(jogo = 'magic') {
   const e = novo();
-  const { formato, decks } = JOGOS[jogo].exemplo;
-  const nomes = sortear(NOMES, 8);
-  const sobrenomes = sortear(SOBRENOMES, 8);
+  const { formato, jogadores, decks } = JOGOS[jogo].exemplo;
+  const nomes = sortear(jogadores, 8);
   Object.assign(e, {
     jogo, formato: t(formato), exemplo: true, evento: t('Torneio de exemplo'), local: t('Sua loja'), jogadores: '32',
     data: new Date().toLocaleDateString('sv'),
   });
   const placares = ['', '2-1', '2-0', '2-1', '2-1', '2-0', '2-1', '2-0'];
   sortear(decks, 8).forEach(([deck, carta], i) => Object.assign(e.lista[i], {
-    nome: `${nomes[i]} ${sobrenomes[i]}`, deck, carta, placar: placares[i],
+    nome: nomes[i], deck, carta, placar: placares[i],
   }));
   return e;
 }
@@ -139,16 +134,22 @@ function usarArte(j, jogo, a) {
   });
 }
 
-function lerSalvo() {
+// cada jogo guarda o próprio painel; exemplo sem edição volta sorteado de novo
+function lerSalvo(jogo) {
   try {
-    const s = JSON.parse(localStorage.getItem(CHAVE));
-    return s && { ...novo(), ...s };
+    return JSON.parse(localStorage.getItem(CHAVE + jogo));
   } catch {
     return null;
   }
 }
 
-let est = lerSalvo() || exemplo();
+function abrirJogo(jogo) {
+  const salvo = lerSalvo(jogo);
+  if (!salvo) return exemplo(jogo);
+  return salvo.exemplo ? { ...exemplo(jogo), ...visual(salvo) } : { ...novo(), ...salvo };
+}
+
+let est = exemplo();
 est.logo = localStorage.getItem(LOGO) || '';
 let caixas = [];
 let quadro = 0;
@@ -178,7 +179,7 @@ function mudou() {
   clearTimeout(salvar);
   salvar = setTimeout(() => {
     try {
-      localStorage.setItem(CHAVE, JSON.stringify({ ...est, logo: undefined }));
+      localStorage.setItem(CHAVE + est.jogo, JSON.stringify({ ...est, logo: undefined }));
     } catch {
       avisar(t('Sem espaço para salvar neste navegador. Exporte o painel antes de sair.'));
     }
@@ -214,7 +215,6 @@ function preencherCampos() {
   $('#valor-texto').textContent = `${est.texto}%`;
   $('#placa').checked = est.placa;
   mostrarLogo();
-  for (const r of document.querySelectorAll('[name=jogo]')) r.checked = r.value === est.jogo;
   $('#formatos').replaceChildren(...JOGOS[est.jogo].formatos.map(f => new Option(t(f), t(f))));
   montarJogadores();
 }
@@ -323,29 +323,17 @@ for (const campo of document.querySelectorAll('[data-campo]')) {
   });
 }
 
-function trocarJogo(jogo) {
-  if (est.exemplo) est = { ...exemplo(jogo), ...visual(est) };
-  else est.jogo = jogo;
-  avisar();
-  preencherCampos();
-  mudou();
-}
-
-for (const r of document.querySelectorAll('[name=jogo]')) {
-  r.addEventListener('change', () => {
-    trocarJogo(r.value);
-    completarArtes();
-  });
-}
-
 // escolha do jogo ao abrir
 
 const escolha = $('#escolha');
 for (const b of escolha.querySelectorAll('button')) {
-  b.querySelector('small').hidden = est.exemplo || b.value !== est.jogo;
+  b.querySelector('small').hidden = lerSalvo(b.value)?.exemplo ?? true;
 }
 escolha.addEventListener('close', () => {
-  if (escolha.returnValue && (est.exemplo || escolha.returnValue !== est.jogo)) trocarJogo(escolha.returnValue);
+  est = { ...abrirJogo(escolha.returnValue || est.jogo), logo: est.logo };
+  $('#jogo').textContent = JOGOS[est.jogo].nome;
+  preencherCampos();
+  redesenhar();
   completarArtes();
 });
 
@@ -378,7 +366,9 @@ $('#limpar').addEventListener('click', () => {
   est = { ...novo(), ...visual(est), jogo: est.jogo };
   avisar();
   preencherCampos();
-  mudou();
+  clearTimeout(salvar);
+  localStorage.removeItem(CHAVE + est.jogo);
+  redesenhar();
 });
 
 // imagens do computador

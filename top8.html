@@ -15,7 +15,7 @@
 
   <div class="barra">
     <div class="centro">
-      <h1 data-t>Gerador de Top 8</h1>
+      <h1><span data-t>Gerador de Top 8</span> <small id="jogo"></small></h1>
       <button type="button" data-exportar="jpg">JPG</button>
       <button type="button" data-exportar="png" class="principal" data-t>Exportar PNG</button>
     </div>
@@ -29,14 +29,6 @@
     </section>
 
     <section class="editor" aria-label="Editor" data-t-rotulo>
-      <fieldset class="jogos">
-        <legend data-t>Jogo</legend>
-        <label><input type="radio" name="jogo" value="magic">Magic</label>
-        <label><input type="radio" name="jogo" value="pokemon">Pokémon</label>
-        <label><input type="radio" name="jogo" value="yugioh">Yu-Gi-Oh!</label>
-        <label><input type="radio" name="jogo" value="onepiece">One Piece</label>
-      </fieldset>
-
       <div role="tablist" aria-label="Partes do painel" data-t-rotulo>
         <button role="tab" id="aba-evento" aria-controls="evento" aria-selected="true" type="button" data-t>Evento</button>
         <button role="tab" id="aba-jogadores" aria-controls="classificacao" aria-selected="false" tabindex="-1" type="button" data-t>Jogadores</button>
@@ -109,7 +101,7 @@
 
   <dialog id="escolha" aria-labelledby="escolha-titulo">
     <h2 id="escolha-titulo" tabindex="-1" autofocus data-t>De qual jogo é o torneio?</h2>
-    <p data-t>A escolha define de onde vêm as artes das cartas. Dá para trocar depois.</p>
+    <p data-t>A escolha define os exemplos e as artes das cartas. Para trocar, recarregue a página.</p>
     <form method="dialog">
         <button value="magic">
           <img src="img/magic.webp" alt="" width="640" height="400">
@@ -165,8 +157,6 @@
             <label><span data-t>Campanha</span><input data-j="rec" maxlength="12" placeholder="5-1-1"></label>
             <label class="largo"><span data-t>Time ou @</span><input data-j="time" maxlength="40"></label>
             <label class="largo"><span data-t>Zoom</span><input data-j="zoom" type="range" min="50" max="300"></label>
-            <label><span data-t>Horizontal</span><input data-j="x" type="range" min="0" max="100"></label>
-            <label><span data-t>Vertical</span><input data-j="y" type="range" min="0" max="100"></label>
           </div>
         </details>
       </div>
