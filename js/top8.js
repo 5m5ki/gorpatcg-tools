@@ -23,9 +23,6 @@ registrar({
     'Site, @ da loja, próxima data': 'Website, store handle, next date',
     'Começar do zero': 'Start over',
     Mostrar: 'Show',
-    'Colar classificação': 'Paste standings',
-    'Uma linha por jogador: nome; deck; carta': 'One line per player: name; deck; card',
-    'Substituir jogadores': 'Replace players',
     Modelo: 'Layout',
     Tamanho: 'Size',
     'Paisagem, 1920 × 1080': 'Landscape, 1920 × 1080',
@@ -69,7 +66,6 @@ registrar({
     'Uma das imagens não carregou. Escolha a arte de novo.': 'One of the images did not load. Choose the art again.',
     'Sem espaço para salvar neste navegador. Exporte o painel antes de sair.': 'No space to save in this browser. Export the panel before you leave.',
     'Cartas não encontradas: {nomes}. Confira o nome ou busque a arte.': 'Cards not found: {nomes}. Check the name or search for the art.',
-    'Cole pelo menos duas linhas, uma por jogador.': 'Paste at least two lines, one per player.',
     'Apagar os dados do evento e dos jogadores?': 'Clear the event and player details?',
     'Não consegui abrir essa imagem. Use PNG, JPG ou WebP.': 'Could not open that image. Use PNG, JPG or WebP.',
     'Buscando…': 'Searching…',
@@ -412,30 +408,6 @@ escolha.addEventListener('close', () => {
   $('#jogo').textContent = JOGOS[est.jogo].nome;
   preencherCampos();
   redesenhar();
-  completarArtes();
-});
-
-// colar classificação
-
-$('#aplicar').addEventListener('click', () => {
-  const linhas = $('#colar').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 16);
-  if (linhas.length < 2) {
-    avisar(t('Cole pelo menos duas linhas, uma por jogador.'));
-    return;
-  }
-  avisar();
-  est.exemplo = false;
-  est.lista = Array.from({ length: VAGAS }, (_, i) => vaga(i));
-  linhas.forEach((l, i) => {
-    const [nome = '', deck = '', carta = ''] = l.split(/[;\t]/).map(p => p.trim());
-    Object.assign(est.lista[i], { nome, deck, carta });
-  });
-  if (/^Top \d+$/.test(est.canto)) est.canto = `Top ${linhas.length}`;
-  est.top = linhas.length;
-  $('#colar').value = '';
-  $('#colar').closest('details').open = false;
-  preencherCampos();
-  mudou();
   completarArtes();
 });
 
