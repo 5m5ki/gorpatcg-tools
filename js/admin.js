@@ -74,10 +74,6 @@ registrar({
     'Adicionar etapa': 'Add event',
     Placares: 'Scores',
     'A jogar': 'Not played',
-    'Colar classificação': 'Paste standings',
-    'Uma linha por jogador, do primeiro ao último: nome; deck; campanha. Dá para colar direto da planilha.':
-      'One line per player, first to last: name; deck; record. You can paste straight from a spreadsheet.',
-    'Substituir classificação': 'Replace standings',
     'Pos.': 'Rank',
     Classificação: 'Standings',
     'Adicionar jogador': 'Add player',
@@ -598,22 +594,6 @@ function trazerPainel(x) {
   montarFicha();
 }
 
-function colar(x) {
-  const area = el('textarea', { rows: 5, placeholder: 'Ana Prado; Mono Red; 5-1' });
-  return el('details', { className: 'colar' }, el('summary', {}, t('Colar classificação')),
-    el('label', {}, t('Uma linha por jogador, do primeiro ao último: nome; deck; campanha. Dá para colar direto da planilha.'), area),
-    botao('Substituir classificação', () => {
-      const linhas = area.value.split('\n').filter(l => l.trim());
-      if (!linhas.length) return;
-      x.top = linhas.map((l, i) => {
-        const [nome, deck = '', rec = ''] = l.split(/[;\t]/).map(p => p.trim());
-        return { pos: i + 1, nome, deck, rec };
-      });
-      mudou();
-      montarFicha();
-    }));
-}
-
 function fichaTorneio(x) {
   const linhas = x.top.map(j => el('tr', {},
     celula(j, 'pos', 'Pos.', { ...contagem, curto: true }, inteiro),
@@ -629,7 +609,6 @@ function fichaTorneio(x) {
       campo('Link', x, 'link', { type: 'url', placeholder: 'https://', classe: 'largo' })),
     el('h2', {}, t('Classificação')),
     linhas.length ? tabela(['Pos.', 'Nome', 'Deck', 'Campanha', ''], linhas) : null,
-    colar(x),
     el('div', { className: 'linha acoes' },
       botao('Adicionar jogador', () => adicionar(x.top, { pos: x.top.length + 1, nome: '', deck: '', rec: '' })),
       botao('Trazer do gerador de Top 8', () => trazerPainel(x)),
