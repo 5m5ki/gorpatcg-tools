@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t>Gerador de Top 8 · Cimitarra Astral</title>
+  <meta name="description" content="Monte painéis e thumbnails de Top 8 para torneios de Magic, Pokémon, Yu-Gi-Oh! e One Piece.">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="module" src="js/topo.js"></script>
+  <script type="module" src="js/top8.js"></script>
+</head>
+<body>
+  <header class="topo"></header>
+
+  <div class="barra">
+    <div class="centro">
+      <h1 data-t>Gerador de Top 8</h1>
+      <button type="button" data-exportar="jpg">JPG</button>
+      <button type="button" data-exportar="png" class="principal" data-t>Exportar PNG</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="previa" aria-label="Prévia" data-t-rotulo>
+      <canvas id="painel" role="img" width="1920" height="1080"></canvas>
+      <p id="aviso" role="status"></p>
+      <p class="dica" data-t>Clique em um jogador para editar. Arraste a arte para reposicionar.</p>
+    </section>
+
+    <section class="editor" aria-label="Editor" data-t-rotulo>
+      <fieldset class="jogos">
+        <legend data-t>Jogo</legend>
+        <label><input type="radio" name="jogo" value="magic">Magic</label>
+        <label><input type="radio" name="jogo" value="pokemon">Pokémon</label>
+        <label><input type="radio" name="jogo" value="yugioh">Yu-Gi-Oh!</label>
+        <label><input type="radio" name="jogo" value="onepiece">One Piece</label>
+      </fieldset>
+
+      <div role="tablist" aria-label="Partes do painel" data-t-rotulo>
+        <button role="tab" id="aba-evento" aria-controls="evento" aria-selected="true" type="button" data-t>Evento</button>
+        <button role="tab" id="aba-jogadores" aria-controls="classificacao" aria-selected="false" tabindex="-1" type="button" data-t>Jogadores</button>
+        <button role="tab" id="aba-visual" aria-controls="visual" aria-selected="false" tabindex="-1" type="button" data-t>Visual</button>
+      </div>
+
+      <div id="evento" class="campos" role="tabpanel" aria-labelledby="aba-evento">
+        <label class="largo"><span data-t>Nome do evento</span><input data-campo="evento" maxlength="80"></label>
+        <label><span data-t>Formato</span><input data-campo="formato" list="formatos" maxlength="40"></label>
+        <label><span data-t>Data</span><input data-campo="data" type="date"></label>
+        <label class="largo"><span data-t>Local</span><input data-campo="local" maxlength="60"></label>
+        <label><span data-t>Nº de jogadores</span><input data-campo="jogadores" type="number" min="2" inputmode="numeric"></label>
+        <label><span data-t>Título curto</span><input data-campo="canto" maxlength="20"></label>
+        <label class="largo"><span data-t>Rodapé</span><input data-campo="rodape" maxlength="80" placeholder="Site, @ da loja, próxima data" data-t-placeholder></label>
+        <button id="limpar" class="largo discreto" type="button" data-t>Começar do zero</button>
+        <datalist id="formatos"></datalist>
+      </div>
+
+      <div id="classificacao" role="tabpanel" aria-labelledby="aba-jogadores" hidden>
+        <div class="campos">
+          <label class="largo"><span data-t>Mostrar</span>
+            <select data-campo="top">
+              <option value="2">Top 2</option><option value="3">Top 3</option><option value="4">Top 4</option>
+              <option value="5">Top 5</option><option value="6">Top 6</option><option value="7">Top 7</option>
+              <option value="8">Top 8</option><option value="9">Top 9</option><option value="10">Top 10</option>
+              <option value="11">Top 11</option><option value="12">Top 12</option><option value="13">Top 13</option>
+              <option value="14">Top 14</option><option value="15">Top 15</option><option value="16">Top 16</option>
+            </select>
+          </label>
+        </div>
+        <details class="colar">
+          <summary data-t>Colar classificação</summary>
+          <label><span data-t>Uma linha por jogador: nome; deck; carta</span>
+            <textarea id="colar" rows="5" placeholder="Ana Prado; Mono Red; Lightning Bolt"></textarea>
+          </label>
+          <button id="aplicar" type="button" data-t>Substituir jogadores</button>
+        </details>
+        <div id="jogadores"></div>
+      </div>
+
+      <div id="visual" class="campos" role="tabpanel" aria-labelledby="aba-visual" hidden>
+        <label class="largo"><span data-t>Modelo</span>
+          <select data-campo="layout"></select>
+        </label>
+        <label class="largo"><span data-t>Tamanho</span>
+          <select data-campo="tela">
+            <option value="paisagem" data-t>Paisagem, 1920 × 1080</option>
+            <option value="quadrado" data-t>Quadrado, 1600 × 1600</option>
+            <option value="retrato" data-t>Feed, 1080 × 1350</option>
+            <option value="story" data-t>Story, 1080 × 1920</option>
+          </select>
+        </label>
+        <label><span data-t>Fundo</span>
+          <select data-campo="fundo"></select>
+        </label>
+        <label><span data-t>Cor de destaque</span><input data-campo="cor" type="color"></label>
+        <label class="largo"><span class="linha"><span data-t>Tamanho do texto</span> <output id="valor-texto"></output></span>
+          <input data-campo="texto" type="range" min="70" max="140" step="5">
+        </label>
+        <div class="largo linha">
+          <label class="botao"><span data-t>Enviar logo</span><input id="logo" type="file" accept="image/*"></label>
+          <label class="placa"><input id="placa" type="checkbox"><span data-t>Fundo branco na logo</span></label>
+          <button id="tirar-logo" class="discreto" type="button" hidden data-t>Remover logo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span data-t>Imagens de cartas:</span> <a href="https://scryfall.com">Scryfall</a>, <a href="https://pokemontcg.io">Pokémon TCG API</a>, <a href="https://ygoprodeck.com">YGOPRODeck</a>, <a href="https://optcgapi.com">OPTCG API</a>. <span data-t>As artes pertencem aos donos de cada jogo. Site feito por fãs, sem vínculo com as editoras.</span></p>
+  </footer>
+
+  <dialog id="escolha" aria-labelledby="escolha-titulo">
+    <h2 id="escolha-titulo" tabindex="-1" autofocus data-t>De qual jogo é o torneio?</h2>
+    <p data-t>A escolha define de onde vêm as artes das cartas. Dá para trocar depois.</p>
+    <form method="dialog">
+        <button value="magic">
+          <img src="img/magic.webp" alt="" width="640" height="400">
+          <span>Magic: The Gathering</span>
+          <small data-t hidden>Continuar painel salvo</small>
+        </button>
+        <button value="pokemon">
+          <img src="img/pokemon.webp" alt="" width="640" height="400">
+          <span>Pokémon TCG</span>
+          <small data-t hidden>Continuar painel salvo</small>
+        </button>
+        <button value="yugioh">
+          <img src="img/yugioh.webp" alt="" width="640" height="400">
+          <span>Yu-Gi-Oh!</span>
+          <small data-t hidden>Continuar painel salvo</small>
+        </button>
+        <button value="onepiece">
+          <img src="img/onepiece.webp" alt="" width="640" height="400">
+          <span>One Piece Card Game</span>
+          <small data-t hidden>Continuar painel salvo</small>
+        </button>
+    </form>
+  </dialog>
+
+  <dialog id="busca" aria-labelledby="busca-titulo">
+    <div class="linha">
+      <h2 id="busca-titulo" data-t>Arte</h2>
+      <button id="fechar-busca" class="discreto" type="button" data-t>Fechar</button>
+    </div>
+    <form id="form-busca">
+      <input id="termo" type="search" aria-label="Nome da carta" data-t-rotulo autocomplete="off">
+      <button class="principal" data-t>Buscar</button>
+      <label class="botao"><span data-t>Usar imagem minha</span><input id="propria" type="file" accept="image/*"></label>
+    </form>
+    <p id="estado-busca" role="status"></p>
+    <div id="resultados"></div>
+    <button id="mais" type="button" hidden data-t>Mostrar mais</button>
+  </dialog>
+
+  <template id="modelo-jogador">
+    <details class="jogador">
+      <summary><b class="lugar"></b><span class="quem"></span><span class="qual"></span></summary>
+      <div class="campos">
+        <label class="largo"><span data-t>Nome</span><input data-j="nome" maxlength="50"></label>
+        <label class="largo"><span data-t>Deck</span><input data-j="deck" maxlength="50"></label>
+        <label class="so-chave"><span data-t>Perdeu para</span><select class="algoz"></select></label>
+        <label class="so-chave"><span data-t>Placar</span><input data-j="placar" maxlength="7" placeholder="2-1"></label>
+        <button class="arte largo" type="button"><img alt="" crossorigin="anonymous"><span></span></button>
+        <details class="largo extras">
+          <summary data-t>Mais opções</summary>
+          <div class="campos">
+            <label><span data-t>Posição</span><input data-j="pos" maxlength="5"></label>
+            <label><span data-t>Campanha</span><input data-j="rec" maxlength="12" placeholder="5-1-1"></label>
+            <label class="largo"><span data-t>Time ou @</span><input data-j="time" maxlength="40"></label>
+            <label class="largo"><span data-t>Zoom</span><input data-j="zoom" type="range" min="50" max="300"></label>
+            <label><span data-t>Horizontal</span><input data-j="x" type="range" min="0" max="100"></label>
+            <label><span data-t>Vertical</span><input data-j="y" type="range" min="0" max="100"></label>
+          </div>
+        </details>
+      </div>
+    </details>
+  </template>
+</body>
+</html>

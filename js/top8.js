@@ -1,37 +1,135 @@
-import { TELAS, MODELOS, ESTILOS, desenhar, imagem, carregando, medida } from './painel.js';
+import { TELAS, TEMAS, MODELOS, ALGOZES, vagasNaChave, desenhar, imagem, carregando, medida } from './painel.js';
 import { JOGOS } from './cartas.js';
+import { local, registrar, t, traduzir } from './idioma.js';
 
-const CHAVE = 'top8';
+registrar({
+  en: {
+    'Gerador de Top 8 · Cimitarra Astral': 'Top 8 generator · Cimitarra Astral',
+    'Gerador de Top 8': 'Top 8 generator',
+    'Exportar PNG': 'Export PNG',
+    'Clique em um jogador para editar. Arraste a arte para reposicionar.': 'Click a player to edit. Drag the art to reposition it.',
+    Prévia: 'Preview',
+    'Partes do painel': 'Panel sections',
+    Jogo: 'Game',
+    Evento: 'Event',
+    Jogadores: 'Players',
+    Visual: 'Design',
+    'Nome do evento': 'Event name',
+    Formato: 'Format',
+    Data: 'Date',
+    Local: 'Venue',
+    'Nº de jogadores': 'Attendance',
+    'Título curto': 'Short title',
+    Rodapé: 'Footer',
+    'Site, @ da loja, próxima data': 'Website, store handle, next date',
+    'Começar do zero': 'Start over',
+    Mostrar: 'Show',
+    'Colar classificação': 'Paste standings',
+    'Uma linha por jogador: nome; deck; carta': 'One line per player: name; deck; card',
+    'Substituir jogadores': 'Replace players',
+    Modelo: 'Layout',
+    Tamanho: 'Size',
+    'Paisagem, 1920 × 1080': 'Landscape, 1920 × 1080',
+    'Quadrado, 1600 × 1600': 'Square, 1600 × 1600',
+    Fundo: 'Background',
+    'Cor de destaque': 'Accent color',
+    'Tamanho do texto': 'Text size',
+    'Logo da loja': 'Store logo',
+    'Enviar logo': 'Upload logo',
+    'Remover logo': 'Remove logo',
+    'Fundo branco na logo': 'White plate behind the logo',
+    Nome: 'Name',
+    'Perdeu para': 'Lost to',
+    Placar: 'Score',
+    'Mais opções': 'More options',
+    Posição: 'Place',
+    Campanha: 'Record',
+    'Time ou @': 'Team or handle',
+    Fechar: 'Close',
+    Buscar: 'Search',
+    'Usar imagem minha': 'Use my own image',
+    'Mostrar mais': 'Show more',
+    'Nome da carta': 'Card name',
+    Lâminas: 'Blades',
+    Pódio: 'Podium',
+    Capa: 'Cover',
+    Chave: 'Bracket',
+    Mosaico: 'Mosaic',
+    Grade: 'Grid',
+    Noite: 'Night',
+    Claro: 'Light',
+    Gelo: 'Ice',
+    Roxo: 'Purple',
+    Vermelho: 'Red',
+    'Torneio de exemplo': 'Sample tournament',
+    'Sua loja': 'Your store',
+    'Jogador {n}': 'Player {n}',
+    'Arte de {nome}': 'Art for {nome}',
+    'Escolher arte': 'Choose art',
+    'Imagem própria': 'My own image',
+    'Uma das imagens não carregou. Escolha a arte de novo.': 'One of the images did not load. Choose the art again.',
+    'Sem espaço para salvar neste navegador. Exporte o painel antes de sair.': 'No space to save in this browser. Export the panel before you leave.',
+    'Cartas não encontradas: {nomes}. Confira o nome ou busque a arte.': 'Cards not found: {nomes}. Check the name or search for the art.',
+    'Cole pelo menos duas linhas, uma por jogador.': 'Paste at least two lines, one per player.',
+    'Apagar os dados do evento e dos jogadores?': 'Clear the event and player details?',
+    'Não consegui abrir essa imagem. Use PNG, JPG ou WebP.': 'Could not open that image. Use PNG, JPG or WebP.',
+    'Buscando…': 'Searching…',
+    'De qual jogo é o torneio?': 'Which game is the tournament?',
+    'A escolha define de onde vêm as artes das cartas. Dá para trocar depois.':
+      'This sets where the card art comes from. You can change it later.',
+    'Continuar painel salvo': 'Continue saved panel',
+    'Nenhuma carta encontrada. Confira o nome ou tente só uma parte dele.': 'No cards found. Check the name or try just part of it.',
+    'Carregando as artes. O download começa em seguida.': 'Loading the art. The download starts right after.',
+    'Painel exportado: {tamanho}, {mb} MB.': 'Panel exported: {tamanho}, {mb} MB.',
+  },
+});
+
+const CHAVE = 'painel';
+const LOGO = 'logo';
 const POSICOES = [1, 2, 3, 3, 5, 5, 5, 5, 9, 9, 9, 9, 9, 9, 9, 9];
 const $ = s => document.querySelector(s);
 
 const vaga = i => ({
   nome: '', deck: '', pos: String(POSICOES[i]), rec: '', time: '',
   jogo: '', carta: '', arte: '', artista: '', zoom: 100, x: 50, y: 50,
+  algoz: ALGOZES[i] ?? null, placar: '',
 });
 
 function novo() {
   return {
     jogo: 'magic', exemplo: false, evento: '', formato: '', data: '', local: '', jogadores: '', canto: 'Top 8', rodape: '',
-    top: 8, layout: 'podio', tela: 'paisagem', fundo: 'claro', estilo: 'cimitarra',
-    cor: '#2449b0', texto: 100, creditos: 'rodape', arquivo: 'png', logo: '',
+    top: 8, layout: 'laminas', tela: 'paisagem', fundo: 'noite',
+    cor: TEMAS.noite.destaque, texto: 100, placa: false,
     lista: POSICOES.map((_, i) => vaga(i)),
   };
 }
 
+const NOMES = 'Ana Caio Lívia Rafael Júlia Otávio Bia Téo Marina Davi Helena Igor Nara Bruno Clara Vítor'.split(' ');
+const SOBRENOMES = 'Prado Menezes Torres Nunes Sá Reis Camargo Vasques Lacerda Teles Moura Aguiar Brandão Pires Falcão Rocha'.split(' ');
+
+function sortear(itens, n) {
+  const resto = [...itens];
+  return Array.from({ length: n }, () => resto.splice(Math.floor(Math.random() * resto.length), 1)[0]);
+}
+
 function exemplo(jogo = 'magic') {
   const e = novo();
-  const [formato, jogadores] = JOGOS[jogo].exemplo;
+  const { formato, decks } = JOGOS[jogo].exemplo;
+  const nomes = sortear(NOMES, 8);
+  const sobrenomes = sortear(SOBRENOMES, 8);
   Object.assign(e, {
-    jogo, formato, exemplo: true, evento: 'Torneio de exemplo', local: 'Sua loja', jogadores: '32',
+    jogo, formato: t(formato), exemplo: true, evento: t('Torneio de exemplo'), local: t('Sua loja'), jogadores: '32',
     data: new Date().toLocaleDateString('sv'),
   });
-  jogadores.forEach(([nome, deck, carta], i) => Object.assign(e.lista[i], { nome, deck, carta }));
+  const placares = ['', '2-1', '2-0', '2-1', '2-1', '2-0', '2-1', '2-0'];
+  sortear(decks, 8).forEach(([deck, carta], i) => Object.assign(e.lista[i], {
+    nome: `${nomes[i]} ${sobrenomes[i]}`, deck, carta, placar: placares[i],
+  }));
   return e;
 }
 
-const visual = ({ layout, tela, fundo, estilo, cor, texto, creditos, arquivo, logo }) => (
-  { layout, tela, fundo, estilo, cor, texto, creditos, arquivo, logo });
+const visual = ({ layout, tela, fundo, cor, texto, placa, logo }) => (
+  { layout, tela, fundo, cor, texto, placa, logo });
 
 function usarArte(j, jogo, a) {
   const [x, y, w, h] = JOGOS[jogo]?.janela || [0, 0, 1, 1];
@@ -51,10 +149,11 @@ function lerSalvo() {
 }
 
 let est = lerSalvo() || exemplo();
+est.logo = localStorage.getItem(LOGO) || '';
 let caixas = [];
 let quadro = 0;
 let salvar = 0;
-let baixarDepois = false;
+let exportarDepois = false;
 
 const canvas = $('#painel');
 const aviso = $('#aviso');
@@ -64,11 +163,11 @@ function avisar(texto = '') {
 }
 
 function redesenhar(falhou) {
-  if (typeof falhou === 'string') avisar('Uma das imagens não carregou. Escolha a arte de novo.');
+  if (typeof falhou === 'string') avisar(t('Uma das imagens não carregou. Escolha a arte de novo.'));
   cancelAnimationFrame(quadro);
   quadro = requestAnimationFrame(() => {
     caixas = desenhar(canvas, est, redesenhar);
-    if (baixarDepois && !carregando()) baixar();
+    if (exportarDepois && !carregando()) exportar(exportarDepois);
     const nomes = est.lista.slice(0, est.top).filter(j => j.nome).map(j => `${j.pos} ${j.nome}, ${j.deck}`);
     canvas.setAttribute('aria-label', `${est.evento}. ${nomes.join('; ')}`);
   });
@@ -79,9 +178,9 @@ function mudou() {
   clearTimeout(salvar);
   salvar = setTimeout(() => {
     try {
-      localStorage.setItem(CHAVE, JSON.stringify(est));
+      localStorage.setItem(CHAVE, JSON.stringify({ ...est, logo: undefined }));
     } catch {
-      avisar('Sem espaço para salvar neste navegador. Baixe o painel antes de sair.');
+      avisar(t('Sem espaço para salvar neste navegador. Exporte o painel antes de sair.'));
     }
   }, 300);
 }
@@ -100,7 +199,7 @@ async function completarArtes() {
       const a = achadas[nomes.indexOf(j.carta)];
       if (a) usarArte(j, jogo, a);
     }
-    if (erradas.length) avisar(`Cartas não encontradas: ${erradas.join(', ')}. Confira o nome ou busque a arte.`);
+    if (erradas.length) avisar(t('Cartas não encontradas: {nomes}. Confira o nome ou busque a arte.', { nomes: erradas.join(', ') }));
     montarJogadores();
     mudou();
   } catch (e) {
@@ -113,16 +212,42 @@ function preencherCampos() {
     campo.value = est[campo.dataset.campo];
   }
   $('#valor-texto').textContent = `${est.texto}%`;
-  $('#tirar-logo').hidden = !est.logo;
+  $('#placa').checked = est.placa;
+  mostrarLogo();
   for (const r of document.querySelectorAll('[name=jogo]')) r.checked = r.value === est.jogo;
-  $('#formatos').replaceChildren(...JOGOS[est.jogo].formatos.map(f => new Option(f, f)));
+  $('#formatos').replaceChildren(...JOGOS[est.jogo].formatos.map(f => new Option(t(f), t(f))));
   montarJogadores();
+}
+
+function mostrarLogo() {
+  $('#tirar-logo').hidden = !est.logo;
+  $('.placa').hidden = !est.logo;
 }
 
 function rotular(det, j, i) {
   det.querySelector('.lugar').textContent = j.pos || i + 1;
-  det.querySelector('.quem').textContent = j.nome || `Jogador ${i + 1}`;
+  det.querySelector('.quem').textContent = j.nome || t('Jogador {n}', { n: i + 1 });
   det.querySelector('.qual').textContent = j.deck;
+}
+
+function montarChave(det, j, i) {
+  const fora = est.layout !== 'chave' || !i || i >= vagasNaChave(est.top);
+  for (const campo of det.querySelectorAll('.so-chave')) campo.hidden = fora;
+  if (fora) return;
+  const fase = 2 ** Math.floor(Math.log2(i));
+  const escolha = det.querySelector('.algoz');
+  escolha.replaceChildren(...est.lista.slice(0, fase).map((v, k) => new Option(v.nome || t('Jogador {n}', { n: k + 1 }), k)));
+  escolha.value = j.algoz;
+  escolha.addEventListener('change', () => {
+    // cada um só vence um jogo por fase, então troca com quem estava lá
+    const novo = Number(escolha.value);
+    const outro = est.lista.slice(fase, fase * 2).find(v => v.algoz === novo);
+    outro.algoz = j.algoz;
+    j.algoz = novo;
+    est.exemplo = false;
+    montarJogadores();
+    mudou();
+  });
 }
 
 function montarJogadores() {
@@ -130,6 +255,7 @@ function montarJogadores() {
   const aberto = [...area.children].findIndex(d => d.open);
   const itens = est.lista.slice(0, est.top).map((j, i) => {
     const det = $('#modelo-jogador').content.firstElementChild.cloneNode(true);
+    traduzir(det);
     det.open = i === aberto;
     rotular(det, j, i);
     for (const campo of det.querySelectorAll('[data-j]')) {
@@ -142,10 +268,11 @@ function montarJogadores() {
         mudou();
       });
     }
+    montarChave(det, j, i);
     const botao = det.querySelector('.arte');
     if (j.arte) botao.querySelector('img').src = j.arte;
     else botao.querySelector('img').remove();
-    botao.querySelector('span').textContent = j.arte ? j.carta : 'Escolher arte';
+    botao.querySelector('span').textContent = j.arte ? j.carta : t('Escolher arte');
     botao.addEventListener('click', () => abrirBusca(i));
     return det;
   });
@@ -186,28 +313,48 @@ for (const campo of document.querySelectorAll('[data-campo]')) {
       }
       montarJogadores();
     }
+    if (chave === 'layout') est.fundo = MODELOS[est.layout].tema;
+    if (chave === 'layout' || chave === 'fundo') {
+      est.cor = TEMAS[est.fundo].destaque;
+      preencherCampos();
+    }
     if (chave === 'texto') $('#valor-texto').textContent = `${est.texto}%`;
     mudou();
   });
 }
 
+function trocarJogo(jogo) {
+  if (est.exemplo) est = { ...exemplo(jogo), ...visual(est) };
+  else est.jogo = jogo;
+  avisar();
+  preencherCampos();
+  mudou();
+}
+
 for (const r of document.querySelectorAll('[name=jogo]')) {
   r.addEventListener('change', () => {
-    if (est.exemplo) est = { ...exemplo(r.value), ...visual(est) };
-    else est.jogo = r.value;
-    avisar();
-    preencherCampos();
-    mudou();
+    trocarJogo(r.value);
     completarArtes();
   });
 }
+
+// escolha do jogo ao abrir
+
+const escolha = $('#escolha');
+for (const b of escolha.querySelectorAll('button')) {
+  b.querySelector('small').hidden = est.exemplo || b.value !== est.jogo;
+}
+escolha.addEventListener('close', () => {
+  if (escolha.returnValue && (est.exemplo || escolha.returnValue !== est.jogo)) trocarJogo(escolha.returnValue);
+  completarArtes();
+});
 
 // colar classificação
 
 $('#aplicar').addEventListener('click', () => {
   const linhas = $('#colar').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 16);
   if (linhas.length < 2) {
-    avisar('Cole pelo menos duas linhas, uma por jogador.');
+    avisar(t('Cole pelo menos duas linhas, uma por jogador.'));
     return;
   }
   avisar();
@@ -227,7 +374,7 @@ $('#aplicar').addEventListener('click', () => {
 });
 
 $('#limpar').addEventListener('click', () => {
-  if (!confirm('Apagar os dados do evento e dos jogadores?')) return;
+  if (!confirm(t('Apagar os dados do evento e dos jogadores?'))) return;
   est = { ...novo(), ...visual(est), jogo: est.jogo };
   avisar();
   preencherCampos();
@@ -248,7 +395,7 @@ function reduzir(arquivo, lado, tipo) {
       URL.revokeObjectURL(img.src);
       ok(c.toDataURL(tipo, 0.86));
     };
-    img.onerror = () => erro(new Error('Não consegui abrir essa imagem. Use PNG, JPG ou WebP.'));
+    img.onerror = () => erro(new Error(t('Não consegui abrir essa imagem. Use PNG, JPG ou WebP.')));
     img.src = URL.createObjectURL(arquivo);
   });
 }
@@ -258,9 +405,10 @@ $('#logo').addEventListener('change', async e => {
   e.target.value = '';
   if (!arquivo) return;
   try {
-    est.logo = await reduzir(arquivo, 500, 'image/png');
-    $('#tirar-logo').hidden = false;
-    mudou();
+    est.logo = await reduzir(arquivo, 600, 'image/png');
+    localStorage.setItem(LOGO, est.logo);
+    mostrarLogo();
+    redesenhar();
   } catch (erro) {
     avisar(erro.message);
   }
@@ -268,7 +416,13 @@ $('#logo').addEventListener('change', async e => {
 
 $('#tirar-logo').addEventListener('click', () => {
   est.logo = '';
-  $('#tirar-logo').hidden = true;
+  localStorage.removeItem(LOGO);
+  mostrarLogo();
+  redesenhar();
+});
+
+$('#placa').addEventListener('change', e => {
+  est.placa = e.target.checked;
   mudou();
 });
 
@@ -285,9 +439,9 @@ let proximos = null;
 function abrirBusca(i) {
   alvo = i;
   const j = est.lista[i];
-  $('#busca-titulo').textContent = `Arte de ${j.nome || `Jogador ${i + 1}`}`;
+  $('#busca-titulo').textContent = t('Arte de {nome}', { nome: j.nome || t('Jogador {n}', { n: i + 1 }) });
   $('#termo').value = j.jogo === est.jogo ? j.carta : '';
-  $('#termo').placeholder = JOGOS[est.jogo].dica;
+  $('#termo').placeholder = t(JOGOS[est.jogo].dica);
   resultados.replaceChildren();
   estadoBusca.textContent = '';
   mais.hidden = true;
@@ -331,11 +485,11 @@ async function procurar(texto) {
   const meu = ++pedido;
   resultados.replaceChildren();
   mais.hidden = true;
-  estadoBusca.textContent = 'Buscando…';
+  estadoBusca.textContent = t('Buscando…');
   try {
     const r = await JOGOS[est.jogo].buscar(texto) || { itens: [] };
     if (meu !== pedido) return;
-    estadoBusca.textContent = r.itens.length ? '' : 'Nenhuma carta encontrada. Confira o nome ou tente só uma parte dele.';
+    estadoBusca.textContent = r.itens.length ? '' : t('Nenhuma carta encontrada. Confira o nome ou tente só uma parte dele.');
     listar(r);
   } catch (e) {
     if (meu === pedido) estadoBusca.textContent = e.message;
@@ -367,7 +521,7 @@ $('#propria').addEventListener('change', async e => {
   e.target.value = '';
   if (!arquivo) return;
   try {
-    escolher({ carta: 'Imagem própria', arte: await reduzir(arquivo, 1200, 'image/jpeg'), artista: '' }, '');
+    escolher({ carta: t('Imagem própria'), arte: await reduzir(arquivo, 1200, 'image/jpeg'), artista: '' }, '');
   } catch (erro) {
     estadoBusca.textContent = erro.message;
   }
@@ -382,8 +536,7 @@ function caixaEm(e) {
   const escala = canvas.width / r.width;
   const x = (e.clientX - r.left) * escala;
   const y = (e.clientY - r.top) * escala;
-  // na capa as caixas menores ficam por cima, então procura de trás para frente
-  const i = caixas.findLastIndex(c => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h);
+  const i = caixas.findLastIndex(c => c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h);
   return { i, escala };
 }
 
@@ -434,35 +587,51 @@ canvas.addEventListener('pointerup', () => {
 
 canvas.addEventListener('pointercancel', () => { arraste = null; });
 
-// download
+// exportar
 
-function baixar() {
-  baixarDepois = carregando();
-  if (baixarDepois) {
-    avisar('Carregando as artes. O download começa em seguida.');
+function exportar(tipo) {
+  exportarDepois = carregando() && tipo;
+  if (exportarDepois) {
+    avisar(t('Carregando as artes. O download começa em seguida.'));
     return;
   }
   desenhar(canvas, est, redesenhar);
   const nome = (est.evento || 'top8').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'top8';
-  const jpg = est.arquivo === 'jpg';
   canvas.toBlob(blob => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${nome}.${est.arquivo}`;
+    a.download = `${nome}.${tipo}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    avisar(`Painel baixado: ${TELAS[est.tela].join(' × ')}, ${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB.`);
-  }, jpg ? 'image/jpeg' : 'image/png', 0.9);
+    const mb = (blob.size / 1048576).toLocaleString(local(), { maximumFractionDigits: 1 });
+    avisar(t('Painel exportado: {tamanho}, {mb} MB.', { tamanho: TELAS[est.tela].join(' × '), mb }));
+  }, tipo === 'jpg' ? 'image/jpeg' : 'image/png', 0.9);
 }
 
-$('#baixar').addEventListener('click', baixar);
-
-for (const [campo, opcoes] of [['layout', MODELOS], ['estilo', ESTILOS]]) {
-  $(`[data-campo=${campo}]`).append(...Object.entries(opcoes).map(([v, o]) => new Option(o.nome, v)));
+for (const b of document.querySelectorAll('[data-exportar]')) {
+  b.addEventListener('click', () => exportar(b.dataset.exportar));
 }
+
+function preencherOpcoes() {
+  for (const [campo, opcoes] of [['layout', MODELOS], ['fundo', TEMAS]]) {
+    $(`[data-campo=${campo}]`).replaceChildren(...Object.entries(opcoes).map(([v, o]) => new Option(t(o.nome), v)));
+  }
+}
+
+document.addEventListener('idioma', () => {
+  if (est.exemplo) {
+    const { evento, local: loja, formato } = exemplo(est.jogo);
+    Object.assign(est, { evento, local: loja, formato });
+  }
+  avisar();
+  preencherOpcoes();
+  preencherCampos();
+  mudou();
+});
+
+preencherOpcoes();
 preencherCampos();
-completarArtes();
+escolha.showModal();
 est.lista.forEach(j => imagem(j.arte, redesenhar));
-Promise.all(['700 40px Grenze', '400 20px "Alegreya Sans"', '500 20px "Alegreya Sans"', '700 20px "Alegreya Sans"']
-  .map(f => document.fonts.load(f, 'Aãő'))).finally(redesenhar);
+Promise.all([400, 500, 700, 800].map(p => document.fonts.load(`${p} 20px Archivo`, 'Aãő'))).finally(redesenhar);

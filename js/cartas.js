@@ -1,11 +1,29 @@
+import { registrar, t } from './idioma.js';
+
+registrar({
+  en: {
+    Selado: 'Sealed',
+    'Nome da carta, em português ou inglês': 'Card name',
+    'Nome em inglês ou código, como sv3-125': 'Name or code, such as sv3-125',
+    'Nome em inglês ou código, como OP01-001': 'Name or code, such as OP01-001',
+    Avançado: 'Advanced',
+    Tradicional: 'Traditional',
+    Padrão: 'Standard',
+    Expandido: 'Expanded',
+    'Muitas buscas seguidas. Espere um minuto e tente de novo.': 'Too many searches in a row. Wait a minute and try again.',
+    'O banco de cartas não respondeu. Tente de novo.': 'The card database did not respond. Try again.',
+    'Não consegui abrir a lista de cartas. Tente de novo.': 'Could not open the card list. Try again.',
+  },
+});
+
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const espelho = url => `https://wsrv.nl/?url=${encodeURIComponent(url.replace('https://', ''))}`;
 
 async function pedir(url, opcoes) {
   const r = await fetch(url, opcoes);
   if (r.status === 404) return null;
-  if (r.status === 429) throw new Error('Muitas buscas seguidas. Espere um minuto e tente de novo.');
-  if (!r.ok) throw new Error('O banco de cartas não respondeu. Tente de novo.');
+  if (r.status === 429) throw new Error(t('Muitas buscas seguidas. Espere um minuto e tente de novo.'));
+  if (!r.ok) throw new Error(t('O banco de cartas não respondeu. Tente de novo.'));
   return r.json();
 }
 
@@ -37,16 +55,24 @@ const magic = {
   formatos: ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Commander', 'Duel Commander', 'Draft', 'Selado'],
   dica: 'Nome da carta, em português ou inglês',
   creditos: 'Magic: The Gathering © Wizards of the Coast · Imagens: Scryfall',
-  exemplo: ['Pauper', [
-    ['Ana Prado', 'Izzet Terror', 'Tolarian Terror'],
-    ['Caio Menezes', 'Mono Red', 'Lightning Bolt'],
-    ['Lívia Torres', 'Affinity', 'Myr Enforcer'],
-    ['Rafael Nunes', 'Boros Synthesizer', 'Kor Skyfisher'],
-    ['Júlia Sá', 'Elfos', 'Priest of Titania'],
-    ['Otávio Reis', 'Caw-Gates', 'Squadron Hawk'],
-    ['Bia Camargo', 'Dimir Fadas', 'Spellstutter Sprite'],
-    ['Téo Vasques', 'Jeskai Ephemerate', 'Mulldrifter'],
-  ]],
+  exemplo: { formato: 'Commander', decks: [
+    'Atraxa, Praetors\' Voice',
+    'Edgar Markov',
+    'The Ur-Dragon',
+    'Krenko, Mob Boss',
+    'Kinnan, Bonder Prodigy',
+    'Muldrotha, the Gravetide',
+    'Yuriko, the Tiger\'s Shadow',
+    'Korvold, Fae-Cursed King',
+    'Lathril, Blade of the Elves',
+    'Talrand, Sky Summoner',
+    'Meren of Clan Nel Toth',
+    'Niv-Mizzet, Parun',
+    'Sythis, Harvest\'s Hand',
+    'Omnath, Locus of Creation',
+    'Zur the Enchanter',
+    'Winota, Joiner of Forces',
+  ].map(c => [c, c]) },
 
   async buscar(texto) {
     const url = q => `${SCRYFALL}/cards/search?${new URLSearchParams({ q, unique: 'art' })}`;
@@ -82,7 +108,7 @@ const artesYgo = c => c.card_images.map(i => ({
 async function paginaYgo(filtro, offset = 0) {
   const r = await fetch(`${YGO}?${new URLSearchParams({ ...filtro, num: 24, offset })}`);
   if (r.status === 400) return null;
-  if (!r.ok) throw new Error('O banco de cartas não respondeu. Tente de novo.');
+  if (!r.ok) throw new Error(t('O banco de cartas não respondeu. Tente de novo.'));
   const { data, meta } = await r.json();
   return {
     itens: data.flatMap(artesYgo),
@@ -96,16 +122,24 @@ const yugioh = {
   dica: 'Nome da carta, em português ou inglês',
   creditos: 'Yu-Gi-Oh! © Studio Dice/SHUEISHA, TV TOKYO, KONAMI · Imagens: YGOPRODeck',
   janela: [0, 0.03, 1, 0.8],
-  exemplo: ['Avançado', [
-    ['Ana Prado', 'Olhos Azuis', 'Blue-Eyes White Dragon'],
-    ['Caio Menezes', 'Snake-Eye', 'Snake-Eye Ash'],
-    ['Lívia Torres', 'Mago Negro', 'Dark Magician'],
-    ['Rafael Nunes', 'Sky Striker', 'Sky Striker Ace - Raye'],
-    ['Júlia Sá', 'Kashtira', 'Kashtira Fenrir'],
-    ['Otávio Reis', 'Labrynth', 'Lady Labrynth of the Silver Castle'],
-    ['Bia Camargo', 'Branded', 'Mirrorjade the Iceblade Dragon'],
-    ['Téo Vasques', 'Tearlaments', 'Tearlaments Kitkallos'],
-  ]],
+  exemplo: { formato: 'Avançado', decks: [
+    ['Blue-Eyes', 'Blue-Eyes White Dragon'],
+    ['Snake-Eye', 'Snake-Eye Ash'],
+    ['Dark Magician', 'Dark Magician'],
+    ['Sky Striker', 'Sky Striker Ace - Raye'],
+    ['Kashtira', 'Kashtira Fenrir'],
+    ['Labrynth', 'Lady Labrynth of the Silver Castle'],
+    ['Branded', 'Mirrorjade the Iceblade Dragon'],
+    ['Tearlaments', 'Tearlaments Kitkallos'],
+    ['Red-Eyes', 'Red-Eyes Black Dragon'],
+    ['Salamangreat', 'Salamangreat Heatleo'],
+    ['Eldlich', 'Eldlich the Golden Lord'],
+    ['Stardust', 'Stardust Dragon'],
+    ['Runick', 'Hugin the Runick Wings'],
+    ['Swordsoul', 'Swordsoul of Mo Ye'],
+    ['HERO', 'Elemental HERO Neos'],
+    ['Exodia', 'Exodia the Forbidden One'],
+  ] },
 
   async buscar(texto) {
     return await paginaYgo({ fname: texto }) || paginaYgo({ fname: texto, language: 'pt' });
@@ -130,7 +164,7 @@ function listaLocal(arquivo, montar) {
   const carregar = () => {
     lista ||= pedir(arquivo).then(montar).catch(() => {
       lista = null;
-      throw new Error('Não consegui abrir a lista de cartas. Tente de novo.');
+      throw new Error(t('Não consegui abrir a lista de cartas. Tente de novo.'));
     });
     return lista;
   };
@@ -163,17 +197,25 @@ const pokemon = {
   formatos: ['Padrão', 'Expandido', 'GLC', 'Draft'],
   dica: 'Nome em inglês ou código, como sv3-125',
   creditos: '© Pokémon, Nintendo, Creatures, GAME FREAK · Imagens: Pokémon TCG API',
-  janela: [0.08, 0.13, 0.84, 0.35],
-  exemplo: ['Padrão', [
-    ['Ana Prado', 'Lugia VSTAR', 'swsh12-139'],
-    ['Caio Menezes', 'Gardevoir ex', 'sv1-86'],
-    ['Lívia Torres', 'Miraidon ex', 'sv1-81'],
-    ['Rafael Nunes', 'Charizard ex', 'sv3pt5-199'],
-    ['Júlia Sá', 'Chien-Pao ex', 'sv2-61'],
-    ['Otávio Reis', 'Giratina VSTAR', 'swsh11-131'],
-    ['Bia Camargo', 'Iron Hands ex', 'sv4-70'],
-    ['Téo Vasques', 'Roaring Moon ex', 'sv4-124'],
-  ]],
+  janela: [0.08, 0.15, 0.84, 0.31],
+  exemplo: { formato: 'Padrão', decks: [
+    ['Lugia VSTAR', 'swsh12-139'],
+    ['Gardevoir ex', 'sv1-86'],
+    ['Miraidon ex', 'sv1-81'],
+    ['Charizard ex', 'sv3pt5-199'],
+    ['Chien-Pao ex', 'sv2-61'],
+    ['Giratina VSTAR', 'swsh11-131'],
+    ['Iron Hands ex', 'sv4-70'],
+    ['Roaring Moon ex', 'sv4-124'],
+    ['Dragapult ex', 'sv6-130'],
+    ['Raging Bolt ex', 'sv5-123'],
+    ['Gholdengo ex', 'sv4-139'],
+    ['Mew VMAX', 'swsh8-114'],
+    ['Palkia VSTAR', 'swsh10-40'],
+    ['Pidgeot ex', 'sv3-164'],
+    ['Terapagos ex', 'sv7-128'],
+    ['Archaludon ex', 'sv8-130'],
+  ] },
   ...listaLocal('dados/pokemon.json', d => d.cartas.map(([nome, colecao, numero, artista]) => {
     const [edicao, scrydex] = d.colecoes[colecao];
     const base = scrydex
@@ -197,17 +239,25 @@ const onepiece = {
   dica: 'Nome em inglês ou código, como OP01-001',
   creditos: 'One Piece © Eiichiro Oda/Shueisha, Toei Animation, Bandai · Imagens: OPTCG API',
   // abaixo disso as imagens trazem "SAMPLE" escrito por cima
-  janela: [0.04, 0.09, 0.92, 0.33],
-  exemplo: ['Standard', [
-    ['Ana Prado', 'Shanks vermelho', 'OP09-001'],
-    ['Caio Menezes', 'Luffy roxo', 'OP05-060'],
-    ['Lívia Torres', 'Zoro vermelho', 'OP01-001'],
-    ['Rafael Nunes', 'Bonney verde', 'OP07-019'],
-    ['Júlia Sá', 'Katakuri amarelo', 'OP03-099'],
-    ['Otávio Reis', 'Moria preto', 'OP06-080'],
-    ['Bia Camargo', 'Doflamingo azul', 'OP01-060'],
-    ['Téo Vasques', 'Ace vermelho e azul', 'OP13-002'],
-  ]],
+  janela: [0.04, 0.09, 0.92, 0.315],
+  exemplo: { formato: 'Standard', decks: [
+    ['Shanks', 'OP09-001'],
+    ['Luffy', 'OP05-060'],
+    ['Zoro', 'OP01-001'],
+    ['Bonney', 'OP07-019'],
+    ['Katakuri', 'OP03-099'],
+    ['Moria', 'OP06-080'],
+    ['Doflamingo', 'OP01-060'],
+    ['Ace', 'OP13-002'],
+    ['Law', 'OP01-002'],
+    ['Kaido', 'OP01-061'],
+    ['Newgate', 'OP02-001'],
+    ['Nami', 'OP03-040'],
+    ['Enel', 'OP05-098'],
+    ['Lucci', 'OP07-079'],
+    ['Teach', 'OP09-081'],
+    ['Sabo', 'OP05-001'],
+  ] },
   ...listaLocal('dados/onepiece.json', d => d.cartas.map(([nome, img, detalhe]) => {
     const url = espelho(`https://optcgapi.com/media/static/Card_Images/${img}`);
     return {
