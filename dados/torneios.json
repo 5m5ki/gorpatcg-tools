@@ -11,7 +11,7 @@
       "rodada": "",
       "rodadas": 4,
       "link": "",
-      "challonge": "https://challonge.com/12ydog61",
+      "challonge": "",
       "tipo": "pontos",
       "pontos": [
         3,
@@ -132,7 +132,8 @@
           "desempate": ""
         }
       ],
-      "placares": {}
+      "placares": {},
+      "planilha": "https://docs.google.com/spreadsheets/d/1ulHSjvbLLRf6VG1LvG9wR4wYL-KAn2OqZBe6M6fKev8/edit"
     }
   ],
   "torneios": []

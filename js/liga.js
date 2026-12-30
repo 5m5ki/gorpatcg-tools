@@ -1,4 +1,4 @@
-import { carregar, classificar, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
+import { carregar, classificar, lerPlanilha, ligasAtivas, placar, pontuar, resultado, semAcento } from './banco.js';
 import { JOGOS } from './cartas.js';
 import { local, registrar, t } from './idioma.js';
 import { imagem } from './painel.js';
@@ -13,6 +13,11 @@ registrar({
     'Exportar planilha': 'Export spreadsheet',
     Chave: 'Bracket',
     Torneio: 'Tournament',
+    Mesas: 'Tables',
+    Rodada: 'Round',
+    'Mesa {mesa}': 'Table {mesa}',
+    'Vitória de {nome}': '{nome} won',
+    'Não consegui ler os resultados agora. A tabela pode estar desatualizada.': 'Could not read the results right now. The table may be out of date.',
     'Ver no Challonge': 'View on Challonge',
     Extra: 'Bonus',
     Carta: 'Card',
@@ -239,7 +244,7 @@ function montarPontos() {
       el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j))),
       celula('td', 'so-largo', j.v), celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
       comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local())) : null,
-      celula('td', 'total', j.pontos));
+      celula('td', 'total', j.pontos.toLocaleString(local())));
   });
   return [el('table', { className: 'pontos' },
     el('thead', {}, el('tr', {},
@@ -320,6 +325,45 @@ function montarFolha() {
   $('#folha').replaceChildren(cabecalho(), ...(vazia ? [el('p', {}, t('Esta liga ainda não tem resultados.'))] : MONTAR[liga.tipo]()));
 }
 
+function montarMesas(rodada) {
+  const mesas = liga.mesas || [];
+  const rodadas = [...new Set(mesas.map(m => m.rodada))].sort((a, b) => b - a);
+  const aberta = rodadas.includes(rodada) ? rodada : rodadas[0];
+  $('#mesas').hidden = !mesas.length;
+  $('#rodada').replaceChildren(...rodadas.map(r => new Option(t('Rodada {rodada}', { rodada: r }), r)));
+  $('#rodada').value = aberta;
+  $('#lista-mesas').replaceChildren(...mesas.filter(m => m.rodada === aberta).map(({ mesa, nomes, vencedor }) => (
+    el('div', { className: 'mesa' },
+      el('h3', {}, t('Mesa {mesa}', { mesa }), el('small', {}, vencedor ? (nomes.includes(vencedor) ? '' : t('Empate')) : t('A jogar'))),
+      el('ul', {}, ...nomes.map(nome => (nome === vencedor
+        ? el('li', { className: 'venceu', title: t('Vitória de {nome}', { nome }) }, `${nome} · ${t('Vitória')}`)
+        : el('li', {}, nome))))))));
+}
+
+$('#rodada').addEventListener('change', e => montarMesas(Number(e.target.value)));
+
+async function atualizar() {
+  if (!liga?.planilha || document.hidden) return;
+  const antes = liga;
+  try {
+    const nova = await lerPlanilha(antes);
+    if (liga !== antes) return;
+    avisar();
+    if (JSON.stringify(nova) === JSON.stringify(antes)) return;
+    const vendo = Number($('#rodada').value);
+    liga = nova;
+    montarFolha();
+    // rodada nova abre sozinha; fora isso, fica na que a pessoa escolheu
+    montarMesas(nova.rodada === antes.rodada ? vendo : nova.rodada);
+    completarArtes();
+  } catch {
+    if (liga === antes) avisar(t('Não consegui ler os resultados agora. A tabela pode estar desatualizada.'));
+  }
+}
+
+setInterval(atualizar, 60000);
+document.addEventListener('visibilitychange', atualizar);
+
 // só aceita torneio de usuário; os de organização, em outro subdomínio, não abrem dentro da página
 function moduloChallonge(link) {
   const { hostname, pathname } = new URL(link);
@@ -360,9 +404,12 @@ function abrir(nova) {
   $('#info a').href = liga.link;
   $('#tirar-logo').hidden = !localStorage.getItem('logo');
   $('#folha').hidden = false;
+  $('#planilha').hidden = Boolean(liga.planilha);
   montarFolha();
+  montarMesas();
   montarChaves();
   completarArtes();
+  atualizar();
 }
 
 for (const b of $('#tipos').children) b.addEventListener('click', () => abrir(exemplo(b.dataset.tipo)));

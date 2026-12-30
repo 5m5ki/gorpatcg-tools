@@ -21,7 +21,7 @@ export function pontuar(liga, j) {
 
 export function classificar(liga) {
   return liga.jogadores
-    .map(j => ({ ...j, pontos: pontuar(liga, j) }))
+    .map(j => ({ ...j, pontos: j.pontos ?? pontuar(liga, j) }))
     .sort((a, b) => b.pontos - a.pontos || (b.desempate || 0) - (a.desempate || 0) || b.v - a.v || a.nome.localeCompare(b.nome));
 }
 
@@ -35,4 +35,43 @@ export function resultado(p) {
   if (!p) return 'aberto';
   const [a, b] = p.split('–').map(Number);
   return a > b ? 'vitoria' : a < b ? 'derrota' : 'empate';
+}
+
+// planilha do Google aberta para leitura, com as abas Jogadores e Rodadas
+
+function lerCsv(texto) {
+  const linhas = [[]];
+  for (const [, aspas, solto, fim] of texto.matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/g)) {
+    linhas.at(-1).push((aspas?.replaceAll('""', '"') ?? solto).trim());
+    if (!fim) break;
+    if (fim !== ',') linhas.push([]);
+  }
+  return linhas;
+}
+
+async function lerAba(link, aba, colunas, titulo) {
+  const id = link.match(/\/d\/([\w-]+)/)[1];
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?${new URLSearchParams({ tqx: 'out:csv', headers: 1, sheet: aba, range: colunas })}`, { cache: 'no-store' });
+  const [cabeca, ...linhas] = lerCsv(await r.text());
+  // aba com outro nome não dá erro: o Google devolve a primeira
+  if (!r.ok || cabeca[0] !== titulo) throw new Error(aba);
+  return linhas.filter(l => l[0]);
+}
+
+const numero = v => Number((v || '0').replace(',', '.')) || 0;
+
+export async function lerPlanilha(liga) {
+  const [gente, rodadas] = await Promise.all([
+    lerAba(liga.planilha, 'Jogadores', 'A:G', 'Jogador'), lerAba(liga.planilha, 'Rodadas', 'A:H', 'Rodada'),
+  ]);
+  const mesas = rodadas.map(([rodada, mesa, , a, b, c, d, vencedor]) => (
+    { rodada: numero(rodada), mesa, nomes: [a, b, c, d].filter(Boolean), vencedor })).filter(m => m.nomes.length);
+  return {
+    ...liga,
+    mesas,
+    rodada: Math.max(0, ...mesas.map(m => m.rodada)) || '',
+    jogadores: gente.map(([nome, deck, carta, v, e, d, pontos]) => ({
+      id: nome, nome, deck, carta, v: numero(v), e: numero(e), d: numero(d), extra: 0, desempate: '', pontos: numero(pontos),
+    })),
+  };
 }

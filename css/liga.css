@@ -1,8 +1,15 @@
 main { display: block; }
 main > h1 { margin-bottom: 16px; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
-#chaves { margin-top: 32px; }
-#chaves select { width: auto; max-width: 100%; margin: 0; }
+#mesas, #chaves { margin-top: 32px; }
+#lista-mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.mesa { padding: 16px 18px; background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; }
+.mesa h3 { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 1.05rem; }
+.mesa small { color: var(--apoio); font-size: .9rem; font-weight: 500; }
+.mesa ul { margin: 0; padding: 0; list-style: none; }
+.mesa li { padding: 7px 0; border-top: 1px solid var(--linha); overflow-wrap: anywhere; }
+.mesa .venceu { color: var(--ouro); font-weight: 700; }
+#mesas select, #chaves select { width: auto; max-width: 100%; margin: 0; }
 #chaves iframe { display: block; width: 100%; height: 620px; border: 1px solid var(--linha); border-radius: 6px; }
 .barra a { color: inherit; text-decoration: none; }
 #escolha-liga { display: flex; align-items: center; gap: 10px; }
