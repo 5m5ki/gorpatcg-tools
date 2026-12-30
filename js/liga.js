@@ -34,7 +34,6 @@ registrar({
     'Deck válido, {n} pontos': 'Valid deck, {n} points',
     'Deck inválido': 'Invalid deck',
     'Deck não verificado': 'Deck not checked',
-    'Sem decklist': 'No decklist',
     'Mesa {mesa}': 'Table {mesa}',
     'Não consegui ler os resultados agora. A tabela pode estar desatualizada.': 'Could not read the results right now. The table may be out of date.',
     'Ver no Challonge': 'View on Challonge',
@@ -270,11 +269,11 @@ function linkDeck({ nome, link }) {
 
 // a planilha confere o deck pelo link
 function conferencia({ situacao, pontosDeck }) {
-  if (!situacao) return null;
+  if (!situacao || situacao === 'Sem link') return null;
   const [estado, ...motivo] = situacao.split(': ');
   const invalido = estado === 'Inválido';
   const texto = estado === 'Válido' ? t('Deck válido, {n} pontos', { n: pontosDeck })
-    : t(invalido ? 'Deck inválido' : estado === 'Sem link' ? 'Sem decklist' : 'Deck não verificado');
+    : t(invalido ? 'Deck inválido' : 'Deck não verificado');
   const completo = idioma() === 'pt' && motivo.length ? `${texto}: ${motivo.join(': ')}` : texto;
   return el('span', { className: invalido ? 'conferencia invalido' : 'conferencia' }, completo);
 }
