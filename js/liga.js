@@ -269,7 +269,7 @@ function linkDeck({ nome, link }) {
 
 // a planilha confere o deck pelo link
 function conferencia({ situacao, pontosDeck }) {
-  if (!situacao || situacao === 'Sem link') return null;
+  if (!situacao || situacao === 'Sem YDK') return null;
   const [estado, ...motivo] = situacao.split(': ');
   const invalido = estado === 'Inválido';
   const texto = estado === 'Válido' ? t('Deck válido, {n} pontos', { n: pontosDeck })

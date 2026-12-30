@@ -1,4 +1,5 @@
-"""Atualiza dados/pokemon.json, dados/onepiece.json e dados/genesys.csv."""
+"""Atualiza dados/pokemon.json, dados/onepiece.json e dados/cartas-genesys.csv."""
+import csv
 import json
 import re
 import time
@@ -70,26 +71,20 @@ def onepiece():
     gravar('onepiece.json', {'cartas': cartas})
 
 
-def chave(nome):
-    # o _ impede a planilha de ler a carta "7" como número
-    return '_' + re.sub(r'[^a-z0-9]', '', nome.lower())
-
-
 def genesys():
-    # a planilha da liga lê este arquivo: carta, L (Link) ou P (Pêndulo), nome pelo qual ela conta no deck
+    # a planilha da liga lê este arquivo: código do YDK, carta, L (Link) ou P (Pêndulo), nome pelo qual ela conta no deck
     linhas = {}
     for c in baixar('https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes&format=genesys')['data']:
         info = c['misc_info'][0]
         if 'TCG' not in info['formats'] or c['frameType'] in ('skill', 'token'):
             continue
         tipo = 'L' if c['frameType'] == 'link' else 'P' if 'pendulum' in c['frameType'] else ''
-        nome = chave(c['name'])
-        if nome == '_':
-            continue
-        vale = chave(info.get('treated_as', c['name']))
-        linhas[nome] = f'{nome},{tipo},{vale if vale != nome else ""}'
-    (DADOS / 'genesys.csv').write_text('\n'.join(['carta,tipo,nome', *sorted(linhas.values())]) + '\n', encoding='utf-8')
-    print('genesys.csv', len(linhas))
+        vale = info.get('treated_as', c['name'])
+        for i in c['card_images']:
+            linhas[i['id']] = [i['id'], c['name'], tipo, vale if vale != c['name'] else '']
+    with open(DADOS / 'cartas-genesys.csv', 'w', newline='', encoding='utf-8') as arquivo:
+        csv.writer(arquivo, lineterminator='\n').writerows([['codigo', 'carta', 'tipo', 'nome'], *sorted(linhas.values())])
+    print('cartas-genesys.csv', len(linhas))
 
 
 if __name__ == '__main__':
