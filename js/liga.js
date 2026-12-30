@@ -2,15 +2,20 @@ import { carregar, classificar, ligasAtivas, placar, pontuar, resultado, semAcen
 import { JOGOS } from './cartas.js';
 import { local, registrar, t } from './idioma.js';
 import { imagem } from './painel.js';
+import { gravar, letra } from './planilha.js';
 
 registrar({
   en: {
     'Liga · Cimitarra Astral': 'League · Cimitarra Astral',
     Liga: 'League',
-    'Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga for publicada.':
-      'Sample table with made-up names and results. It goes away once the first league is published.',
-    'Cadastrar liga': 'Add league',
-    'Editar liga e planilha': 'Edit league and spreadsheet',
+    'Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga começar.':
+      'Sample table with made-up names and results. It goes away once the first league starts.',
+    'Exportar planilha': 'Export spreadsheet',
+    Chave: 'Bracket',
+    Torneio: 'Tournament',
+    'Ver no Challonge': 'View on Challonge',
+    Extra: 'Bonus',
+    Carta: 'Card',
     'Mais informações da liga': 'More about the league',
     'Rodada {rodada} de {rodadas}': 'Round {rodada} of {rodadas}',
     'Rodada {rodada}': 'Round {rodada}',
@@ -104,7 +109,7 @@ const artes = {};
 
 function preparar(l) {
   const etapas = dados.torneios.filter(x => x.liga === l.id).sort((a, b) => a.data.localeCompare(b.data));
-  return { ...l, etapas: etapas.map(x => x.top) };
+  return { ...l, etapas: etapas.map(x => x.top), chaves: [l, ...etapas].filter(x => x.challonge) };
 }
 
 function avisar(texto = '') {
@@ -311,9 +316,35 @@ const MONTAR = { pontos: montarPontos, todos: montarTodos, temporada: montarTemp
 
 function montarFolha() {
   const vazia = !LISTA[liga.tipo]().length;
-  $('#baixar').disabled = vazia;
+  $('#baixar').disabled = $('#planilha').disabled = vazia;
   $('#folha').replaceChildren(cabecalho(), ...(vazia ? [el('p', {}, t('Esta liga ainda não tem resultados.'))] : MONTAR[liga.tipo]()));
 }
+
+// só aceita torneio de usuário; os de organização, em outro subdomínio, não abrem dentro da página
+function moduloChallonge(link) {
+  const { hostname, pathname } = new URL(link);
+  const partes = pathname.split('/').filter(Boolean);
+  if (partes.length > 1 && /^[a-z]{2}(_[A-Z]{2})?$/.test(partes[0])) partes.shift();
+  return /^(www\.)?challonge\.com$/.test(hostname) ? `https://challonge.com/${partes[0]}/module?scale_to_fit=1&show_standings=1` : '';
+}
+
+function mostrarChave(i) {
+  const { challonge } = liga.chaves[i];
+  const modulo = moduloChallonge(challonge);
+  $('#challonge').href = challonge;
+  $('#chaves iframe').hidden = !modulo;
+  if (modulo) $('#chaves iframe').src = modulo;
+}
+
+function montarChaves() {
+  const chaves = liga.chaves || [];
+  $('#chaves').hidden = !chaves.length;
+  $('#torneio').hidden = chaves.length < 2;
+  $('#torneio').replaceChildren(...chaves.map((x, i) => new Option(x.nome, i)));
+  if (chaves.length) mostrarChave(0);
+}
+
+$('#torneio').addEventListener('change', e => mostrarChave(e.target.value));
 
 function abrir(nova) {
   liga = nova;
@@ -325,13 +356,12 @@ function abrir(nova) {
   $('#ligas').replaceChildren(...dados.ligas.map(l => new Option(l.nome, l.id)));
   $('#ligas').value = liga.id;
   $('#escolha-liga').hidden = dados.ligas.length < 2;
-  $('#editar').textContent = t(real ? 'Editar liga e planilha' : 'Cadastrar liga');
-  $('#editar').href = real ? `admin.html?liga=${liga.id}` : 'admin.html';
   $('#info').hidden = !/^https?:\/\//.test(liga.link);
   $('#info a').href = liga.link;
   $('#tirar-logo').hidden = !localStorage.getItem('logo');
   $('#folha').hidden = false;
   montarFolha();
+  montarChaves();
   completarArtes();
 }
 
@@ -519,6 +549,57 @@ function posterTemporada(ctx, W, H) {
 
 const POSTER = { pontos: posterPontos, todos: posterTodos, temporada: posterTemporada };
 
+// planilha
+
+const COLUNAS = [
+  ['id', 'ID', 11], ['nome', 'Jogador', 26], ['deck', 'Deck', 26], ['carta', 'Carta', 26], ['v', 'Vitórias', 10], ['e', 'Empates', 10],
+  ['d', 'Derrotas', 10], ['extra', 'Extra', 10], ['desempate', 'Desempate', 12],
+];
+
+const PLANILHA = {
+  pontos() {
+    const [v, e, d] = liga.pontos;
+    return [
+      [...COLUNAS.map(c => t(c[1])), t('Pontos')],
+      ...classificar(liga).map((j, i) => [...COLUNAS.map(([k]) => j[k]), {
+        formula: `E${i + 2}*${v}+F${i + 2}*${e}+G${i + 2}*${d}+H${i + 2}`, valor: j.pontos,
+      }]),
+    ];
+  },
+  todos() {
+    const lista = confrontos();
+    const dados = COLUNAS.slice(0, 4);
+    return [
+      [...dados.map(c => t(c[1])), ...lista.map(j => j.nome)],
+      ...lista.map(j => [...dados.map(([k]) => j[k]), ...lista.map(o => (
+        o === j ? '' : { placar: placar(liga, j.id, o.id).replace('–', '-') }))]),
+    ];
+  },
+  temporada() {
+    const fim = letra(liga.etapas.length);
+    return [
+      [t('Jogador'), ...liga.etapas.map((_, i) => `${t('E')}${i + 1}`), t('Total')],
+      ...somarEtapas().lista.map((g, i) => [g.nome, ...g.etapas, { formula: `SUM(B${i + 2}:${fim}${i + 2})`, valor: g.total }]),
+    ];
+  },
+};
+
+const nomeArquivo = () => semAcento(liga.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'liga';
+
+function salvarArquivo(blob, extensao) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${nomeArquivo()}.${extensao}` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+$('#planilha').addEventListener('click', () => {
+  const linhas = PLANILHA[liga.tipo]();
+  const larguras = linhas[0].map((_, i) => (liga.tipo === 'temporada' ? (i ? 10 : 26) : COLUNAS[i]?.[2] ?? 12));
+  salvarArquivo(gravar(liga.nome, linhas, larguras), 'xlsx');
+});
+
+// png
+
 function esperarArte(url) {
   return new Promise(ok => {
     if (!url || imagem(url, ok)) ok();
@@ -532,11 +613,8 @@ $('#baixar').addEventListener('click', async () => {
   if (tipo === 'pontos') await esperarArte(arteDe(classificar(liga)[0]));
   const canvas = el('canvas', { width: 1080, height: 1350 });
   POSTER[tipo](canvas.getContext('2d'), 1080, 1350);
-  const nome = semAcento(liga.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || tipo;
   canvas.toBlob(blob => {
-    const a = el('a', { href: URL.createObjectURL(blob), download: `${nome}.png` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    salvarArquivo(blob, 'png');
     avisar(t('Imagem exportada: 1080 × 1350.'));
   });
 });

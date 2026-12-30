@@ -15,6 +15,7 @@
   <header class="topo">
     <p class="marca">Cimitarra Astral</p>
     <div class="exportar">
+      <button id="planilha" type="button" data-t disabled>Exportar planilha</button>
       <button id="baixar" class="principal" type="button" data-t disabled>Exportar PNG</button>
     </div>
   </header>
@@ -28,13 +29,20 @@
         <button data-tipo="todos" type="button" data-t>Todos contra todos</button>
         <button data-tipo="temporada" type="button" data-t>Temporada</button>
       </div>
-      <a id="editar" class="botao" href="admin.html"></a>
       <label class="botao"><span data-t>Enviar logo da loja</span><input id="logo" type="file" accept="image/*"></label>
       <button id="tirar-logo" class="discreto" type="button" data-t hidden>Remover logo</button>
     </div>
-    <p id="nota" data-t hidden>Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga for publicada.</p>
+    <p id="nota" data-t hidden>Tabela de exemplo, com nomes e resultados inventados. Ela sai daqui quando a primeira liga começar.</p>
     <p id="aviso" role="status"></p>
     <div id="folha" hidden></div>
+    <section id="chaves" hidden>
+      <div class="barra">
+        <h2 data-t>Chave</h2>
+        <select id="torneio" data-t-rotulo aria-label="Torneio"></select>
+        <a id="challonge" class="botao" target="_blank" rel="noopener" data-t>Ver no Challonge</a>
+      </div>
+      <iframe data-t-rotulo aria-label="Chave" loading="lazy"></iframe>
+    </section>
     <p id="info" hidden><a data-t>Mais informações da liga</a></p>
   </main>
 

@@ -1,6 +1,9 @@
 main { display: block; }
 main > h1 { margin-bottom: 16px; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+#chaves { margin-top: 32px; }
+#chaves select { width: auto; max-width: 100%; margin: 0; }
+#chaves iframe { display: block; width: 100%; height: 620px; border: 1px solid var(--linha); border-radius: 6px; }
 .barra a { color: inherit; text-decoration: none; }
 #escolha-liga { display: flex; align-items: center; gap: 10px; }
 #escolha-liga select { width: auto; max-width: 60vw; margin: 0; }
