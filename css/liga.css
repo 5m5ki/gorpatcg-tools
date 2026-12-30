@@ -59,15 +59,21 @@ main #aviso { margin: 0 0 14px; }
 #folha .total { padding-right: 0; font-size: 1.6rem; font-weight: 800; }
 #folha thead .total { font-size: .92rem; font-weight: 600; }
 #folha .menor { color: var(--cinza); }
-#folha .dentro .lugar { color: var(--azul); }
-#folha .corte > * { border-bottom: 2px solid var(--azul); }
+#folha .pontos .lugar { width: 58px; padding-left: 14px; }
+#folha .dentro > * { background: rgb(255 201 74 / .1); }
+#folha .dentro .lugar { box-shadow: inset 5px 0 var(--ouro); }
+#folha .dentro .lugar, #folha .dentro .total { color: var(--ouro); }
+#folha .pontos .total { padding-right: 14px; }
+#folha .corte > * { border-bottom: 3px solid var(--ouro); }
 
 .pessoa { display: flex; align-items: center; gap: 14px; }
 .pessoa b { display: block; font-size: 1.15rem; font-weight: 700; }
 .pessoa small { display: block; font-size: .95rem; color: var(--cinza); }
 .pessoa .campanha { display: none; }
-.pessoa small a { text-underline-offset: 3px; }
-.pessoa small a:not(:hover) { text-decoration: none; }
+.pessoa .nota { display: block; color: var(--ouro); }
+.decklist { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 6px; color: var(--apoio); }
+.decklist:hover { background: var(--realce); color: var(--tinta); }
+.decklist svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .recorte { position: relative; flex: none; width: 88px; height: 48px; overflow: hidden; border-radius: 4px; background: var(--risco); }
 .recorte img { position: absolute; max-width: none; }
 
@@ -126,10 +132,14 @@ main #aviso { margin: 0 0 14px; }
   .titulo { display: grid; justify-items: start; margin-bottom: 18px; }
   .titulo p { margin: 0; }
   .pontos .so-largo { display: none; }
-  .pessoa .campanha { display: inline; white-space: nowrap; }
-  .pessoa { gap: 12px; }
-  .pontos .recorte { width: 60px; height: 44px; }
-  #folha .pontos .lugar { width: 34px; }
+  .pessoa .campanha { display: inline; }
+  .campanha span { white-space: nowrap; }
+  .pessoa { gap: 10px; }
+  .pessoa > span:not(.recorte) { min-width: 0; }
+  .pontos .decklist { width: 34px; margin-left: auto; }
+  #folha .pontos .nome { padding-inline: 4px; }
+  .pontos .recorte { width: 54px; height: 44px; }
+  #folha .pontos .lugar { width: 42px; }
   .completa, .legenda { display: none; }
   .individual { display: block; }
   .ganho { width: 40px; }

@@ -20,8 +20,11 @@ registrar({
     'resultados até {data}': 'results through {data}',
     Casual: 'Casual',
     'não conta': 'not counted',
-    'Em azul, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.':
-      'In blue, who is heading to the final table: the top {vagas} with at least {minimo} games.',
+    'Em dourado, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.':
+      'In gold, who is heading to the final table: the top {vagas} with at least {minimo} games.',
+    'Decklist de {nome}': 'Decklist: {nome}',
+    'faltam {n} partidas': '{n} games to go',
+    'falta 1 partida': '1 game to go',
     'Classificação parcial': 'Standings so far',
     'Mesa {mesa}': 'Table {mesa}',
     'Não consegui ler os resultados agora. A tabela pode estar desatualizada.': 'Could not read the results right now. The table may be out of date.',
@@ -179,6 +182,19 @@ function somarEtapas() {
   return { lista, tom };
 }
 
+// quem está indo para a mesa final e a linha em que as vagas acabam
+function vagas(lista) {
+  const { corte, regras } = liga;
+  const dentro = regras ? lista.filter(j => j.partidas >= regras.minimo).slice(0, regras.vagas) : lista.slice(0, corte);
+  const fim = regras ? Math.max(regras.vagas - 1, lista.indexOf(dentro.at(-1))) : corte - 1;
+  return { dentro, fim };
+}
+
+function faltam({ partidas }) {
+  const n = liga.regras.minimo - partidas;
+  return t(n === 1 ? 'falta 1 partida' : 'faltam {n} partidas', { n });
+}
+
 const LISTA = { pontos: () => classificar(liga), todos: confrontos, temporada: () => somarEtapas().lista };
 const arteDe = j => artes[`${liga.jogo} ${j.carta}`];
 
@@ -232,10 +248,16 @@ async function completarArtes() {
 const celula = (tag, classe, texto) => el(tag, { className: classe }, texto);
 const coluna = (texto, classe = '') => el('th', { scope: 'col', className: classe }, texto);
 
-function identificar(j, rec) {
-  const nome = j.link ? el('a', { href: j.link, target: '_blank', rel: 'noopener' }, j.deck || 'Deck') : j.deck;
-  const deck = [nome, rec && el('span', { className: 'campanha' }, nome ? `, ${rec}` : rec)].filter(Boolean);
-  return el('div', { className: 'pessoa' }, recorte(j), el('span', {}, el('b', {}, j.nome), el('small', {}, ...deck)));
+const ICONE_DECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13"/><rect x="4" y="6.5" width="12.5" height="14" rx="1.5"/><path d="M7.5 10.5h5.5M7.5 13.5h5.5M7.5 16.5h3"/></svg>';
+
+function linkDeck({ nome, link }) {
+  const titulo = t('Decklist de {nome}', { nome });
+  return el('a', { className: 'decklist', href: link, target: '_blank', rel: 'noopener', title: titulo, 'aria-label': titulo, innerHTML: ICONE_DECK });
+}
+
+function identificar(j, rec, nota) {
+  const deck = [j.deck, rec && el('span', { className: 'campanha' }, j.deck ? ', ' : '', el('span', {}, rec)), nota && el('span', { className: 'nota' }, nota)].filter(Boolean);
+  return el('div', { className: 'pessoa' }, recorte(j), el('span', {}, el('b', {}, j.nome), el('small', {}, ...deck)), j.link ? linkDeck(j) : null);
 }
 
 const acoes = $('.acoes');
@@ -252,12 +274,13 @@ function montarPontos() {
   const lista = classificar(liga);
   const comDesempate = lista.some(j => j.desempate !== '');
   const comPartidas = lista.some(j => j.partidas != null);
-  const { corte, regras } = liga;
-  const finalistas = regras ? lista.filter(j => j.partidas >= regras.minimo).slice(0, regras.vagas) : lista.slice(0, corte);
+  const { regras } = liga;
+  const final = vagas(lista);
+  const nota = (j, i) => regras && i <= final.fim && !final.dentro.includes(j) && faltam(j);
   const linhas = lista.map((j, i) => (
-    el('tr', { className: [finalistas.includes(j) && 'dentro', i === corte - 1 && i < lista.length - 1 && 'corte'].filter(Boolean).join(' ') },
+    el('tr', { className: [final.dentro.includes(j) && 'dentro', i === final.fim && i < lista.length - 1 && 'corte'].filter(Boolean).join(' ') },
       celula('td', 'lugar', i + 1),
-      el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j))),
+      el('th', { scope: 'row', className: 'nome' }, identificar(j, campanha(j), nota(j, i))),
       celula('td', 'so-largo', j.v), celula('td', 'so-largo', j.e), celula('td', 'so-largo', j.d),
       comPartidas ? celula('td', 'so-largo', j.partidas) : null,
       comDesempate ? celula('td', 'so-largo menor', j.desempate === '' ? '' : j.desempate.toLocaleString(local()) + (comPartidas ? '%' : '')) : null,
@@ -272,7 +295,7 @@ function montarPontos() {
       comDesempate ? coluna(t(comPartidas ? '% de vitórias' : 'Desempate'), 'so-largo') : null,
       comPartidas ? coluna(t('Soma total'), 'so-largo') : null, coluna(t('Pontos'), 'total'))),
     el('tbody', {}, ...linhas)), regras ? el('p', { className: 'final' },
-    t('Em azul, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.', regras)) : ''];
+    t('Em dourado, quem está indo para a mesa final: os {vagas} primeiros com pelo menos {minimo} partidas.', regras)) : ''];
 }
 
 function montarTodos() {
@@ -477,7 +500,9 @@ function risco(ctx, y, cor, alt = 1) {
 }
 
 function posterPontos(ctx, W, H) {
-  const [lider, ...resto] = classificar(liga);
+  const lista = classificar(liga);
+  const final = vagas(lista);
+  const [lider, ...resto] = lista;
   const outros = resto.slice(0, 11);
   const [claro, apoio, ouro] = ['#ffffff', '#b4becc', '#ffc94a'];
   ctx.fillStyle = '#0e1116';
@@ -507,12 +532,20 @@ function posterPontos(ctx, W, H) {
   outros.forEach((j, i) => {
     const y = inicio + i * alt;
     const linha = y + alt / 2 + tam * 0.35;
-    escrever(ctx, i + 2, 60, linha, 60, tam * 1.05, { ...FORTE, cor: apoio });
+    const dentro = final.dentro.includes(j);
+    if (dentro) {
+      ctx.fillStyle = 'rgb(255 201 74 / .12)';
+      ctx.fillRect(40, y, W - 80, alt - 1);
+      ctx.fillStyle = ouro;
+      ctx.fillRect(40, y, 6, alt - 1);
+    }
+    escrever(ctx, i + 2, 60, linha, 60, tam * 1.05, { ...FORTE, cor: dentro ? ouro : apoio });
     const n = escrever(ctx, j.nome, 128, linha, 420, tam, { ...NOME, cor: claro });
     escrever(ctx, j.deck, 146 + n, linha, 640 - n, tam * 0.68, { cor: apoio });
     escrever(ctx, campanha(j), 924, linha, 130, tam * 0.7, { cor: apoio, lado: 'right' });
-    escrever(ctx, j.pontos, W - 60, linha, 90, tam * 1.16, { ...FORTE, cor: claro, lado: 'right' });
-    risco(ctx, y + alt - 1, '#323a47');
+    escrever(ctx, j.pontos, W - 60, linha, 90, tam * 1.16, { ...FORTE, cor: dentro ? ouro : claro, lado: 'right' });
+    if (i + 1 === final.fim) risco(ctx, y + alt - 3, ouro, 3);
+    else risco(ctx, y + alt - 1, '#323a47');
   });
   escrever(ctx, liga.nome, 60, H - 78, 960, 36, { ...FORTE, largura: 'semi-expanded', cor: claro });
   escrever(ctx, detalhe(), 60, H - 44, 960, 22, { cor: apoio });
@@ -655,6 +688,7 @@ function posterDia(ctx, W, H, dia) {
     const titulo = jogadas < mesas.length ? 'Classificação parcial' : 'Classificação até {data}';
     escrever(ctx, t(titulo, { data: nomeDia(dia) }), 60, inicio, 960, 34, { ...FORTE, cor: claro });
     const lista = classificar({ jogadores: apurar(liga, dia) }).filter(j => j.partidas);
+    const final = vagas(lista);
     const cabem = Math.floor((fim - inicio - 20) / 42);
     const lados = lista.length > cabem ? 2 : 1;
     const porLado = Math.min(cabem, Math.ceil(lista.length / lados));
@@ -665,12 +699,20 @@ function posterDia(ctx, W, H, dia) {
       const x = 60 + Math.floor(i / porLado) * 500;
       const y = inicio + 20 + (i % porLado) * alt;
       const linha = y + alt / 2 + letra * 0.35;
-      escrever(ctx, i + 1, x, linha, 50, letra * 1.05, { ...FORTE, cor: i ? apoio : ouro });
+      const dentro = final.dentro.includes(j);
+      if (dentro) {
+        ctx.fillStyle = 'rgb(255 201 74 / .12)';
+        ctx.fillRect(x - 14, y, larg + 28, alt - 1);
+        ctx.fillStyle = ouro;
+        ctx.fillRect(x - 14, y, 5, alt - 1);
+      }
+      escrever(ctx, i + 1, x, linha, 50, letra * 1.05, { ...FORTE, cor: dentro ? ouro : apoio });
       escrever(ctx, j.nome, x + 58, linha, larg - 230, letra, { ...NOME, cor: claro });
       escrever(ctx, campanha(j), x + larg - 84, linha, 80, letra * 0.72, { cor: apoio, lado: 'right' });
-      escrever(ctx, j.pontos.toLocaleString(local()), x + larg, linha, 74, letra * 1.12, { ...FORTE, cor: i ? claro : ouro, lado: 'right' });
-      ctx.fillStyle = '#323a47';
-      ctx.fillRect(x, y + alt - 1, larg, 1);
+      escrever(ctx, j.pontos.toLocaleString(local()), x + larg, linha, 74, letra * 1.12, { ...FORTE, cor: dentro ? ouro : claro, lado: 'right' });
+      const corte = i === final.fim;
+      ctx.fillStyle = corte ? ouro : '#323a47';
+      ctx.fillRect(x, y + alt - (corte ? 3 : 1), larg, corte ? 3 : 1);
     });
   }
 }
