@@ -1,4 +1,139 @@
 {
-  "ligas": [],
+  "ligas": [
+    {
+      "id": "gbcwnwkb",
+      "nome": "edh500teste",
+      "jogo": "magic",
+      "formato": "",
+      "local": "",
+      "inicio": "",
+      "fim": "",
+      "rodada": "",
+      "rodadas": 4,
+      "link": "",
+      "challonge": "https://challonge.com/12ydog61",
+      "tipo": "pontos",
+      "pontos": [
+        3,
+        1,
+        0
+      ],
+      "corte": 0,
+      "premios": "",
+      "jogadores": [
+        {
+          "id": "khxcmywb",
+          "nome": "Nathan",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "cdsbbqdh",
+          "nome": "Mazurech",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "bxzvddyw",
+          "nome": "Dino",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "dxrcqbjp",
+          "nome": "Mayandro",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "xgcpwvjv",
+          "nome": "Rodolfo",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "hfmtfnvc",
+          "nome": "Nakano",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "bsbxwpzw",
+          "nome": "Mateus",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "xzpwqxxf",
+          "nome": "Valenga",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "rpcrzvnc",
+          "nome": "Lucão",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        },
+        {
+          "id": "cqxygphv",
+          "nome": "Juca",
+          "deck": "",
+          "carta": "",
+          "v": 0,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": ""
+        }
+      ],
+      "placares": {}
+    }
+  ],
   "torneios": []
 }
