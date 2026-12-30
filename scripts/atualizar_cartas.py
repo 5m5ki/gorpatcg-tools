@@ -71,7 +71,8 @@ def onepiece():
 
 
 def chave(nome):
-    return re.sub(r'[^a-z0-9]', '', nome.lower())
+    # o _ impede a planilha de ler a carta "7" como número
+    return '_' + re.sub(r'[^a-z0-9]', '', nome.lower())
 
 
 def genesys():
