@@ -3,9 +3,18 @@ import { registrar } from './idioma.js';
 registrar({
   en: {
     'Regras do deck': 'Deck rules',
-    'As regras de montagem do deck entram aqui em breve.': 'Deck building rules are coming here soon.',
-    'Liga suíça de Commander em mesas de quatro, com um evento por rodada, feita para quem nem sempre consegue aparecer.':
-      'A Swiss Commander league played in four-player tables, one event per round, made for people who can’t always show up.',
+    'Valem as regras normais do Commander: 100 cartas contando o comandante, sem repetir nenhuma além dos terrenos básicos, só com cores da identidade do comandante e respeitando a lista oficial de banidas.':
+      'Normal Commander rules apply: 100 cards including the commander, no repeats other than basic lands, only colors in the commander’s identity, and the official banned list.',
+    'O que muda é o preço: o deck pode custar no máximo R$ 500, somando o menor preço de cada carta na LigaMagic. O comandante não entra na conta.':
+      'What changes is the price: the deck can cost at most R$ 500, adding up the lowest price of each card on LigaMagic, a Brazilian card marketplace. The commander doesn’t count.',
+    'Os preços são travados na inscrição. Se uma carta subir depois disso, o deck inscrito continua valendo.':
+      'Prices are locked when you sign up. If a card goes up after that, your registered deck is still legal.',
+    'Meu comandante custa mais de R$ 500. Pode?':
+      'My commander costs more than R$ 500. Is that allowed?',
+    'Pode. O preço do comandante não conta. O teto vale para as outras 99 cartas.':
+      'Yes. The commander’s price doesn’t count. The cap applies to the other 99 cards.',
+    'Commander com deck de até R$ 500, em uma liga suíça de mesas de quatro, feita para quem nem sempre consegue aparecer.':
+      'Commander with decks up to R$ 500, in a Swiss league of four-player tables made for people who can’t always show up.',
     'eventos em um ou dois meses': 'events over one or two months',
     'jogadores por mesa, todos contra todos': 'players per table, free for all',
     'melhores eventos contam para cada jogador': 'best events count for each player',
