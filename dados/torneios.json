@@ -183,8 +183,8 @@
       "local": "",
       "inicio": "",
       "fim": "",
-      "rodada": "3",
-      "rodadas": "3",
+      "rodada": "4",
+      "rodadas": "4",
       "link": "",
       "challonge": "",
       "tipo": "suico",
@@ -199,42 +199,42 @@
           "carta": "Blue-Eyes White Dragon",
           "v": 2,
           "e": 0,
-          "d": 1,
+          "d": 2,
           "extra": 0,
-          "desempate": 55.6
+          "desempate": 60.4
         },
         {
           "id": "ferpaqwz",
           "nome": "Ferpa",
           "deck": "Blue-Eyes",
           "carta": "Blue-Eyes White Dragon",
-          "v": 1,
+          "v": 2,
           "e": 0,
           "d": 2,
           "extra": 0,
-          "desempate": 44.4
+          "desempate": 27.8
         },
         {
           "id": "juliobnt",
           "nome": "Julio",
           "deck": "Blue-Eyes",
           "carta": "Blue-Eyes White Dragon",
-          "v": 1,
+          "v": 2,
           "e": 0,
           "d": 2,
           "extra": 0,
-          "desempate": 55.6
+          "desempate": 41.7
         },
         {
           "id": "gianxrtp",
           "nome": "Gian",
-          "deck": "Toon",
+          "deck": "Toon Ryzeal",
           "carta": "Funny Dark Rabbit",
-          "v": 0,
+          "v": 1,
           "e": 0,
           "d": 3,
           "extra": 0,
-          "desempate": 44.4
+          "desempate": 55.6
         },
         {
           "id": "mateusvd",
@@ -243,9 +243,9 @@
           "carta": "Sky Striker Ace - Raye",
           "v": 3,
           "e": 0,
-          "d": 0,
+          "d": 1,
           "extra": 0,
-          "desempate": 55.6
+          "desempate": 54.2
         },
         {
           "id": "brucelmk",
@@ -254,9 +254,20 @@
           "carta": "Mirrorjade the Iceblade Dragon",
           "v": 2,
           "e": 0,
-          "d": 1,
+          "d": 2,
           "extra": 0,
-          "desempate": 44.4
+          "desempate": 69.4
+        },
+        {
+          "id": "bagremxz",
+          "nome": "Bagreman",
+          "deck": "Darklord",
+          "carta": "Darklord Morningstar",
+          "v": 4,
+          "e": 0,
+          "d": 0,
+          "extra": 0,
+          "desempate": 39.6
         }
       ],
       "placares": {},
