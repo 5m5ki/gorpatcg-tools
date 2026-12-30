@@ -223,46 +223,87 @@ export function ligarSorteio(ligaAberta, arteDe) {
     if (animar) distribuir();
   }
 
-  // as cartas se juntam no centro, embaralham e vão uma a uma para as mesas
-  function distribuir() {
+  // as cartas entram viradas, embaralham no centro, abrem em leque, vão uma a uma para as mesas e viram juntas
+  async function distribuir() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const { left, top, width, height } = palco.getBoundingClientRect();
-    const mesas = [...palco.querySelectorAll('section')].map(s => [...s.querySelectorAll('.carta')]);
-    const ordem = [0, 1, 2, 3].flatMap(lugar => mesas.map(m => m[lugar]).filter(Boolean));
-    const passo = Math.min(110, 1600 / ordem.length);
-    palco.classList.add('sorteando');
-    const voos = ordem.map((c, i) => {
-      const r = c.getBoundingClientRect();
-      const x = left + width / 2 - r.left - r.width / 2;
-      const y = top + height / 2 - r.top - r.height / 2;
-      const lado = i % 2 ? 1 : -1;
-      const monte = (dx = 0, giro = 0) => ({ transform: `translate(${x + dx}px, ${y - i * 1.5}px) rotate(${giro}deg)` });
-      const abre = Math.min(150, width * 0.24);
-      const torto = (i * 37) % 9 - 4;
-      c.style.zIndex = ordem.length - i;
-      const espera = 1700 + i * passo;
-      c.querySelector('.virar').animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0)' }],
-        { duration: 480, delay: espera + 380, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
-      const voo = c.animate([monte(), { transform: `translate(${x * 0.35}px, ${y * 0.35 - 40}px) rotate(${lado * 14}deg) scale(1.12)`, offset: 0.5 }, { transform: 'none' }],
-        { duration: 620, delay: espera, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
-      // criada depois do voo para valer enquanto ele não começa
-      c.animate([
-        { transform: `translate(${x + lado * width * 0.7}px, ${y + (i % 5 - 2) * 60}px) rotate(${lado * 50}deg)`, easing: 'cubic-bezier(.2,.8,.3,1)' },
-        { ...monte(0, torto), offset: 0.28 },
-        { ...monte(lado * abre, lado * 9), offset: 0.42, easing: 'ease-in' },
-        { ...monte(0, torto), offset: 0.55 },
-        { ...monte(-lado * abre, -lado * 9), offset: 0.69, easing: 'ease-in' },
-        { ...monte(0, torto), offset: 0.82 },
-        monte(),
-      ], { duration: 1700, easing: 'ease-out' });
-      return voo.finished.then(() => { c.style.zIndex = ''; });
-    });
     const estas = palco.querySelector('.mesas');
-    // um toque pula a animação
-    estas.addEventListener('click', () => estas.getAnimations({ subtree: true }).forEach(a => a.finish()), { once: true });
-    Promise.allSettled(voos).then(() => {
-      if (palco.contains(estas)) palco.classList.remove('sorteando');
+    palco.classList.add('sorteando');
+    estas.style.visibility = 'hidden';
+    // arte decodificada antes, para não travar na hora de virar
+    await Promise.race([
+      Promise.allSettled([...estas.querySelectorAll('img')].map(img => img.decode())),
+      new Promise(ok => { setTimeout(ok, 800); }),
+    ]);
+    if (!palco.contains(estas)) return;
+    estas.style.visibility = '';
+
+    const { left, top, width, height } = palco.getBoundingClientRect();
+    const mesas = [...estas.children].map(s => [...s.querySelectorAll('.carta')]);
+    const ordem = [0, 1, 2, 3].flatMap(lugar => mesas.map(m => m[lugar]).filter(Boolean));
+    const n = ordem.length;
+    const lugares = ordem.map(c => c.getBoundingClientRect());
+    const larg = Math.min(150, width * 0.3);
+    const abre = larg * 0.62;
+    const abertura = Math.min(76, n * 11);
+    // o leque inteiro cabe na largura da tela
+    const raio = Math.min(larg * 2.4, (width / 2 - larg * 0.76) / Math.sin(abertura * Math.PI / 360));
+    const passo = Math.min(120, 1500 / n);
+    const saida = 2750;
+    const virada = saida + (n - 1) * passo + 640;
+    const [suave, solta, puxa] = ['cubic-bezier(.45, 0, .25, 1)', 'cubic-bezier(.2, .7, .2, 1)', 'cubic-bezier(.5, 0, .8, .5)'];
+
+    const voos = ordem.map((c, i) => {
+      const r = lugares[i];
+      const x = left + width / 2 - r.left - r.width / 2;
+      const y = top + height * 0.46 - r.top - r.height / 2;
+      const lado = i % 2 ? 1 : -1;
+      const parte = n > 1 ? i / (n - 1) : 0.5;
+      const torto = (i * 37) % 7 - 3;
+      const maior = larg / r.width;
+      const pose = (dx, dy, giro, escala = maior) => ({ transform: `translate(${x + dx}px, ${y + dy}px) rotate(${giro}deg) scale(${escala})` });
+      const monte = pose(0, -i * 1.2, torto);
+      const metade = pose(lado * abre, -i * 1.2, lado * 7);
+      const cai = pose(lado * abre * 0.3, -larg * 0.22 - i * 1.2, lado * 3);
+      const giro = (parte - 0.5) * abertura;
+      const angulo = giro * Math.PI / 180;
+      const leque = pose(Math.sin(angulo) * raio, (1 - Math.cos(angulo)) * raio - larg * 0.1, giro);
+      const sai = saida + i * passo;
+      const chega = sai + 580;
+      const atraso = parte * 180;
+      const quadros = [
+        [0, { ...pose(lado * width * 0.25, height * 0.75, lado * 40), opacity: 0 }, solta],
+        [atraso, { ...pose(lado * width * 0.25, height * 0.75, lado * 40), opacity: 1 }, solta],
+        [520 + atraso, monte, suave],
+        [760, monte, suave],
+        [1000, metade, suave],
+        [1040 + atraso, metade, puxa],
+        [1130 + atraso, cai, solta],
+        [1260 + atraso, monte, suave],
+        [1460, monte, suave],
+        [1690, metade, suave],
+        [1720 + atraso, metade, puxa],
+        [1810 + atraso, cai, solta],
+        [1930 + atraso, monte, suave],
+        [2120, monte, suave],
+        [2420, leque, suave],
+        [2480, leque, suave],
+        [saida - 10, pose(0, -i * 1.2, 0), 'linear'],
+        [sai, pose(0, -i * 1.2, 0), suave],
+        [chega, { transform: 'translate(0px, 0px) rotate(360deg) scale(1)' }, 'linear'],
+      ];
+      c.style.zIndex = n - i;
+      const voo = c.animate(quadros.map(([quando, quadro, easing]) => ({ opacity: 1, ...quadro, easing, offset: quando / chega })), { duration: chega });
+      const vira = c.querySelector('.virar').animate([
+        { transform: 'rotateY(180deg) scale(1)', easing: 'cubic-bezier(.5, 0, .9, .6)' },
+        { transform: 'rotateY(90deg) scale(1.1)', easing: 'cubic-bezier(.1, .5, .3, 1)' },
+        { transform: 'rotateY(0deg) scale(1)' },
+      ], { duration: 720, delay: virada, fill: 'backwards' });
+      return Promise.allSettled([voo.finished, vira.finished]).then(() => { c.style.zIndex = ''; });
     });
+    // um toque pula a animação
+    palco.addEventListener('click', () => estas.getAnimations({ subtree: true }).forEach(a => a.finish()), { once: true });
+    await Promise.all(voos);
+    if (palco.contains(estas)) palco.classList.remove('sorteando');
   }
 
   document.querySelector('#abrir-sorteio').addEventListener('click', () => {
