@@ -19,8 +19,8 @@ function cartao(liga) {
   const e = document.createElement('a');
   e.className = 'liga';
   e.href = `liga.html?id=${liga.id}`;
-  const capa = new Image(640, 400);
-  capa.src = `img/${liga.jogo}.webp`;
+  const capa = new Image(840, 360);
+  capa.src = `img/liga-${liga.jogo}.webp`;
   capa.alt = '';
   const nome = document.createElement('h2');
   nome.textContent = liga.nome;
